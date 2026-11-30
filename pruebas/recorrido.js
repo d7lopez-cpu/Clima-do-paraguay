@@ -37,6 +37,14 @@ const iconoDe = (p, sel) => p.$eval(sel, e => { const u = e.querySelector('use')
       return `${await nombreCiudad(p)}, ${items} filas`;
     });
     await captura(p, 'escritorio-oscuro', { fullPage: true });
+    await paso('Compartir postal: arma una imagen PNG de 1080 × 1350 (sin hoja de compartir, se descarga)', async () => {
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-postal]')]);
+      const ruta = await dl.path(), buf = require('fs').readFileSync(ruta);
+      ok(buf.slice(1, 4).toString() === 'PNG', 'no es un PNG');
+      const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20); ok(w === 1080 && h === 1350, `tamaño ${w}×${h}`);
+      ok(/^clima-[a-z0-9-]+\.png$/.test(dl.suggestedFilename()), 'nombre: ' + dl.suggestedFilename());
+      return `${dl.suggestedFilename()}, ${Math.round(buf.length / 1024)} KB`;
+    });
     await paso('Índice tereré: nota de 0 a 10, frase y barra', async () => {
       const t = await p.$eval('#terereDato', e => ({ txt: e.innerText, on: e.querySelectorAll('.terere-barra i.on').length, tramos: e.querySelectorAll('.terere-barra i').length }));
       const n = Number((t.txt.match(/(\d+)\/10/) || [])[1]);

@@ -173,6 +173,7 @@
         <div class="estado">${w.svg}<span>${w.texto}</span></div>
         ${mm}
         ${sens}
+        ${d ? `<button type="button" class="btn btn-postal" data-postal="1" title="Una imagen con el paisaje y el clima de ahora, para WhatsApp o los estados">${icono('postal')}<span>Compartir postal</span></button>` : ''}
         ${d && d.rangoDia && d.rangoDia.max[0] ? `<div class="rango-prob" title="Rango del 10 % al 90 % de las simulaciones de 4 modelos">Máx. probable ${Math.round(aU(d.rangoDia.max[0][0])) === Math.round(aU(d.rangoDia.max[0][1])) ? grados(d.rangoDia.max[0][0]) + ' (muy segura)' : grados(d.rangoDia.max[0][0]) + '–' + grados(d.rangoDia.max[0][1])}</div>` : ''}
       </div>`;
   }
@@ -406,12 +407,78 @@
     menuCompartir(false);
     aviso(await copiarTexto(texto + ' ' + url) ? 'Enlace copiado' : 'No se pudo copiar el enlace');
   }
+  // ---- Postal: una imagen (1080 × 1350) con la ciudad, el ñandutí con la temperatura, el estado y el paisaje de este momento ----
+  // Se arma en un canvas aparte copiando el paisaje que ya está dibujado (#escenaCv). Con la hoja de compartir del sistema que acepta
+  // archivos (casi todos los celulares) se comparte la imagen; si no, se descarga.
+  const cargarImg = src => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+  async function generarPostal() {
+    const { c, d } = detalleActual, a = d.current, W = 1080, H = 1350, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = W; cv.height = H;
+    try { await Promise.all(['500 64px Fraunces', '300 160px Fraunces', '500 34px Inter', '600 28px Inter'].map(f => document.fonts.load(f))); } catch (_) {}
+    const navidad = document.documentElement.classList.contains('navidad');
+    // fondo: la noche azul que baja al verde del monte, como la app
+    const gf = g.createLinearGradient(0, 0, 0, H); gf.addColorStop(0, '#0a1433'); gf.addColorStop(0.45, '#14305c'); gf.addColorStop(1, '#0f3a33');
+    g.fillStyle = gf; g.fillRect(0, 0, W, H);
+    // el paisaje de ahora, abajo, de borde a borde (se recorta el cielo de arriba si sobra) y fundido con el fondo
+    const esc = $('escenaCv'), yE = 560;
+    if (esc && esc.width && esc.height) {
+      const hE = H - yE, sw = esc.width, sh = Math.min(esc.height, sw * hE / W), sy = esc.height - sh;
+      g.drawImage(esc, 0, sy, sw, sh, 0, H - sh * W / sw, W, sh * W / sw);
+      const gv = g.createLinearGradient(0, H - sh * W / sw, 0, H - sh * W / sw + 260); gv.addColorStop(0, '#14305c'); gv.addColorStop(1, 'rgba(20,48,92,0)');
+      g.fillStyle = gv; g.fillRect(0, H - sh * W / sw - 2, W, 262);
+    }
+    const sombra = (b, col = 'rgba(5,10,30,0.75)') => { g.shadowColor = col; g.shadowBlur = b; g.shadowOffsetY = b ? 2 : 0; };
+    g.textAlign = 'center'; g.fillStyle = '#ffffff';
+    // encabezado: marca, ciudad y departamento
+    try { const logo = await cargarImg(navidad ? 'img/icono-navidad.svg' : 'img/icono.svg'); g.drawImage(logo, W / 2 - 118, 46, 44, 44); } catch (_) {}
+    g.font = '600 28px Inter'; g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('CLIMA PY', W / 2 - 62, 78); g.textAlign = 'center';
+    sombra(18); g.fillStyle = '#ffffff';
+    let tam = 68; g.font = `500 ${tam}px Fraunces`; while (g.measureText(c.n).width > W - 120 && tam > 40) { tam -= 4; g.font = `500 ${tam}px Fraunces`; }
+    g.fillText(c.n, W / 2, 170);
+    g.font = '500 32px Inter'; g.fillStyle = '#d2daf6'; g.fillText(c.dep === 'Asunción' ? 'Capital del país' : c.dep, W / 2, 218);
+    // el ñandutí con la temperatura
+    sombra(0);
+    try { const nd = await cargarImg(navidad ? 'img/nanduti-navidad-hilos.svg' : 'img/logo-nanduti-hilos.svg'); g.globalAlpha = 0.85; g.drawImage(nd, W / 2 - 170, 240, 340, 340); g.globalAlpha = 1; } catch (_) {}
+    const t = esNumero(a.temperature_2m) ? `${Math.round(aU(a.temperature_2m))}°` : '--';
+    const gc = g.createRadialGradient(W / 2, 410, 0, W / 2, 410, 150); gc.addColorStop(0, 'rgba(10,20,51,0.8)'); gc.addColorStop(0.7, 'rgba(10,20,51,0.45)'); gc.addColorStop(1, 'rgba(10,20,51,0)');
+    g.fillStyle = gc; g.fillRect(W / 2 - 150, 260, 300, 300);                               // detrás del número los hilos se atenúan (como en la app)
+    sombra(30); g.fillStyle = '#ffffff'; g.font = '300 150px Fraunces'; g.fillText(t, W / 2 + 8, 462);
+    // estado y máxima / mínima, sobre el cielo del paisaje
+    const w = clima(a.weather_code, a.is_day);
+    sombra(16); g.font = '500 40px Inter'; g.fillStyle = '#ffffff'; g.fillText(w.texto, W / 2, 640);
+    g.font = '500 32px Inter'; g.fillStyle = '#eef2ff';
+    g.fillText(`Máx ${grados(d.daily.temperature_2m_max[0])}  ·  Mín ${grados(d.daily.temperature_2m_min[0])}  ·  Sensación ${grados(a.apparent_temperature)}`, W / 2, 690);
+    // pie: fecha y hora, y de dónde sale
+    sombra(0); g.fillStyle = 'rgba(5,10,30,0.55)'; g.fillRect(0, H - 76, W, 76);
+    const p = {}; new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    g.font = '500 26px Inter'; g.fillStyle = '#eef2ff'; g.textAlign = 'left'; g.fillText(`${p.day} de ${p.month}, ${p.hour}:${p.minute}`, 36, H - 28);
+    g.textAlign = 'right'; g.fillStyle = '#f4a3c6'; g.fillText('d7lopez-cpu.github.io/Clima-do-paraguay', W - 36, H - 28);
+    return new Promise(ok => cv.toBlob(ok, 'image/png'));
+  }
+  async function compartirPostal(boton) {
+    if (!detalleActual || !detalleActual.d) return;
+    if (boton) { boton.disabled = true; boton.setAttribute('aria-busy', 'true'); }
+    try {
+      const blob = await generarPostal(), nombre = 'clima-' + detalleActual.c.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+      const archivo = typeof File === 'function' ? new File([blob], nombre, { type: 'image/png' }) : null, { texto, url } = datosCompartir();
+      if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        try { await navigator.share({ files: [archivo], title: 'Clima PY', text: texto + ' ' + url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const enl = document.createElement('a'); enl.href = URL.createObjectURL(blob); enl.download = nombre; document.body.appendChild(enl); enl.click(); enl.remove();
+      setTimeout(() => URL.revokeObjectURL(enl.href), 4000);
+      aviso('Postal guardada en Descargas');
+    } catch (_) { aviso('No se pudo armar la postal'); }
+    finally { if (boton) { boton.disabled = false; boton.removeAttribute('aria-busy'); } }
+  }
   // el menú de compartir se cierra al tocar afuera o con Escape
   document.addEventListener('click', e => { const m = $('menuCompartir'); if (m && !m.hidden && !e.target.closest('.compartir-caja')) menuCompartir(false); });
   document.addEventListener('keydown', e => { const m = $('menuCompartir'); if (e.key === 'Escape' && m && !m.hidden) { menuCompartir(false); const b = document.querySelector('#detalle [data-compartir="1"]'); if (b) b.focus(); } });
   $('detalle').addEventListener('click', e => {
     const comp = e.target.closest('[data-compartir]');
     if (comp) { compartir(comp.dataset.compartir); return; }
+    const postal = e.target.closest('[data-postal]');
+    if (postal) { compartirPostal(postal); return; }
     const fav = e.target.closest('[data-fav]');
     if (fav) { alternarFav(fav.dataset.fav); return; }
     const tab = e.target.closest('[data-tab]');
