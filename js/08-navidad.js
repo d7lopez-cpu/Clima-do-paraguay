@@ -17,6 +17,8 @@
     const f = new Date(); return { a: f.getFullYear(), m: f.getMonth() + 1, d: f.getDate() };
   }
   const enNavidad = ({ m, d } = fechaPY()) => m === 12 || (m === 1 && d <= 6);
+  // 8 de diciembre: día de la Virgen de Caacupé (todo el día, con la fecha de Paraguay). Con 'clima-py-caacupe' = 'si' se fuerza (para probar).
+  const esCaacupe = ({ m, d } = fechaPY()) => (m === 12 && d === 8) || leer('clima-py-caacupe', '') === 'si';
   const LOGO_NORMAL = 'img/icono.svg', LOGO_NAVIDAD = 'img/icono-navidad.svg';
   // Preferencias de la temporada (panel ⚙️, pestaña Navidad), cada una en su clave: 'si' | 'no'
   const prefNv = (clave, base) => leer('clima-py-navidad-' + clave, base) === 'si';
@@ -36,13 +38,15 @@
   // Guirnalda del borde superior: cable en festones (4 en celular, más en pantallas anchas) con bombillas de 4 colores en
   // tres grupos que se encienden por turnos (estilos.css; quietas con html.navidad-quieta o «reducir movimiento»)
   // y tres ñandutí navideños (verde, rojo y dorado) colgando de hilos finos.
-  const COLORES_LUZ = ['#ef4444', '#fbbf24', '#22c55e', '#60a5fa'];
-  let anchoGuirnalda = 0;
+  const COLORES_LUZ = ['#ef4444', '#fbbf24', '#22c55e', '#60a5fa'], COLORES_MARIA = ['#7cc4ff', '#ffffff', '#fbbf24', '#bfe3ff'];   // el 8: celeste y blanco
+  let anchoGuirnalda = '';
   function armarGuirnalda() {
     const caja = $('guirnalda'), W = document.documentElement.clientWidth;
-    if (!document.documentElement.classList.contains('navidad')) { caja.textContent = ''; anchoGuirnalda = 0; return; }
-    if (W === anchoGuirnalda) return;
-    anchoGuirnalda = W;
+    if (!document.documentElement.classList.contains('navidad')) { caja.textContent = ''; anchoGuirnalda = ''; return; }
+    const maria = document.documentElement.classList.contains('caacupe'), clave = W + (maria ? 'm' : '');
+    if (clave === anchoGuirnalda) return;
+    anchoGuirnalda = clave;
+    const colores = maria ? COLORES_MARIA : COLORES_LUZ;
     const F = W < 600 ? 4 : W < 1000 ? 6 : 8, an = W / F, f = n => n.toFixed(1);
     let cable = '', focos = ['', '', ''];
     for (let k = 0; k < F; k++) {
@@ -50,7 +54,7 @@
       cable += `M${f(x0)} 6Q${f(cx)} 44 ${f(x1)} 6`;
       for (let j = 1; j <= 5; j++) {
         const t = j / 6, x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) ** 2 * 6 + 2 * (1 - t) * t * 44 + t * t * 6;
-        const i = k * 5 + j, c = COLORES_LUZ[i % 4];
+        const i = k * 5 + j, c = colores[i % 4];
         focos[i % 3] += `<circle cx="${f(x)}" cy="${f(y + 7)}" r="7" fill="${c}" opacity=".28"/><rect x="${f(x - 3.5)}" y="${f(y + 1.5)}" width="7" height="10.5" rx="3.5" fill="${c}"/><rect x="${f(x - 2)}" y="${f(y - 0.5)}" width="4" height="3" rx="1" fill="#1f3326"/>`;
       }
     }
@@ -63,13 +67,18 @@
   function aplicarNavidad() {
     const hoy = fechaPY(), activa = modoNavidad === 'si' || (modoNavidad === 'auto' && enNavidad(hoy)), raiz = document.documentElement;
     raiz.classList.toggle('navidad', activa);
+    const caacupe = esCaacupe(hoy); raiz.classList.toggle('caacupe', caacupe);
     raiz.classList.toggle('navidad-quieta', !prefNv('parpadeo', 'si'));
     raiz.classList.toggle('sin-fuegos', !prefNv('fuegos', 'si'));
     const logo = document.querySelector('header .logo'), ico = document.querySelector('link[rel="icon"]');
     if (logo && !logo.getAttribute('src').endsWith(activa ? LOGO_NAVIDAD : LOGO_NORMAL)) logo.src = activa ? LOGO_NAVIDAD : LOGO_NORMAL;
     if (ico && !ico.getAttribute('href').endsWith(activa ? LOGO_NAVIDAD : LOGO_NORMAL)) ico.href = activa ? LOGO_NAVIDAD : LOGO_NORMAL;
-    const clave = `${hoy.a}-${hoy.m}-${hoy.d}`, cuenta = prefNv('cuenta', 'si') ? textoCuenta(hoy) : '';
-    $('saludoNavidad').hidden = !activa || leer('clima-py-navidad-saludo', '') === clave;
+    const clave = `${hoy.a}-${hoy.m}-${hoy.d}`, cuenta = caacupe ? 'Tupãsy Caacupe · 8 de diciembre' : prefNv('cuenta', 'si') ? textoCuenta(hoy) : '';
+    // el 8 de diciembre el saludo es el de la Virgen de Caacupé (aunque la decoración navideña esté apagada)
+    const sal = $('saludoNavidad'), tit = sal.querySelector('.saludo-titulo'), img = sal.querySelector('img');
+    if (tit) tit.textContent = caacupe ? 'Día de la Virgen de Caacupé' : 'Felices fiestas';
+    if (img) { const src = caacupe ? 'img/virgen-caacupe.svg' : 'img/logo-navidad.svg'; if (!img.getAttribute('src').endsWith(src)) img.src = src; }
+    sal.hidden = !(activa || caacupe) || leer('clima-py-navidad-saludo', '') === clave;
     $('saludoCuenta').textContent = cuenta; $('saludoCuenta').hidden = !cuenta;
     armarGuirnalda();
     marcarRadio('daNavidad', modoNavidad);
@@ -96,5 +105,5 @@
   });
   $('btnAjustesAnim').addEventListener('click', () => aplicarNavidad());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarNavidad(); });   // por si la página quedó abierta de un día para otro
-  setInterval(aplicarNavidad, 5 * 60e3);   // cada 5 min: el saludo cambia a tiempo a las 23:30 del 24 y del 31
+  setInterval(aplicarNavidad, 5 * 60e3);   // cada 5 min: el saludo cambia a tiempo a las 23:30 del 24 y del 31 (y el 8 de diciembre)
   aplicarNavidad();

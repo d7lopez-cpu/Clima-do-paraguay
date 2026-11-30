@@ -81,6 +81,7 @@
     "Copiar enlace": "Ekopia enlace", "Compartir postal": "Compartir postal", "Postal guardada en Descargas": "Postal oñeñongatu Descargas-pe", "No se pudo armar la postal": "Ndaikatúi ojejapo postal",
     "Acerca de Clima PY": "Clima PY rehegua", "Clima de la ciudad elegida": "Ára táva poravopyrépe", "Mapa del clima": "Ára mapa",
     "Vista previa:": "Jehecha ypy:", "Volver al clima real": "Ejevy ára añeteguápe", "Lluvia, helada, fumigación y suelo": "Ama, ro'ysã, fumigación ha yvy",
+    "Día de la Virgen de Caacupé": "Tupãsy Caacupe ára", "La medianoche del 8 (Caacupé), del 24 y del 31": "Pyhare mbytépe 8 (Caacupe), 24 ha 31",
     "Edición de fiestas": "Arete rehegua", "Felices fiestas": "Vy'apavẽ arete", "¡Feliz Navidad!": "¡Vy'apavẽ Tupã Ñuãhẽme!", "¡Feliz Año Nuevo!": "¡Vy'apavẽ Ary Pyahúpe!",
     "Sensación de frío intenso: abrígate bien": "Ñandu ro'y hatã: eñemoĩ porã ao", "Viento fuerte": "Yvytu hatã",
     "Alta probabilidad de lluvia en las próximas horas": "Ikatupyry ama aravo oúvape", "Tormenta eléctrica en la zona ahora": "Aratiri oĩ ko'ág̃a ko henda",

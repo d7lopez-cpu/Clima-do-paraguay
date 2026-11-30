@@ -388,6 +388,24 @@ const iconoDe = (p, sel) => p.$eval(sel, e => { const u = e.querySelector('use')
     await ctx.close();
   }
 
+  // ===================== 8 DE DICIEMBRE: VIRGEN DE CAACUPÉ =====================
+  {
+    const { ctx, p, errs } = await abrir(b, PUERTO, { celular: true, navidad: 'auto' });
+    await paso('8 de diciembre: decoración de Caacupé todo el día y fuegos a la medianoche', async () => {
+      const ver = () => p.evaluate(() => ({ kqp: document.documentElement.classList.contains('caacupe'), titulo: document.querySelector('.saludo-titulo').textContent, oculto: document.getElementById('saludoNavidad').hidden }));
+      await p.clock.setFixedTime(new Date('2026-12-08T00:01:30-03:00')); await p.reload(); await p.waitForTimeout(2500);
+      const m = await ver(), f = await p.evaluate(() => document.documentElement.classList.contains('fuegos-vivos'));
+      ok(m.kqp && !m.oculto && m.titulo === 'Día de la Virgen de Caacupé', 'a las 00:01 del 8: ' + JSON.stringify(m)); ok(f, 'sin fuegos a la medianoche del 8');
+      await p.clock.setFixedTime(new Date('2026-12-08T15:00:00-03:00')); await p.reload(); await p.waitForTimeout(2000);
+      const t = await ver(); ok(t.kqp && !await p.evaluate(() => document.documentElement.classList.contains('fuegos-vivos')), 'a las 15:00 del 8: decoración sí, fuegos no');
+      await p.clock.setFixedTime(new Date('2026-12-09T10:00:00-03:00')); await p.reload(); await p.waitForTimeout(2000);
+      const d = await ver(); ok(!d.kqp && d.titulo === 'Felices fiestas', 'el 9 vuelve la navideña: ' + JSON.stringify(d));
+      return 'el 8 sí (fuegos a las 00:01), el 9 no';
+    });
+    errs.forEach(e => todosErrores.push('caacupé: ' + e));
+    await ctx.close();
+  }
+
   await b.close();
   let fallas = 0;
   for (const [bien, n, extra] of resultados) { if (!bien) fallas++; console.log(`${bien ? '✅' : '❌'} ${n}${extra ? ' — ' + extra : ''}`); }

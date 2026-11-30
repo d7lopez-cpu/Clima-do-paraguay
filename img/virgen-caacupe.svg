@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Virgen de Caacupé, estilizada (para el saludo del 8 de diciembre): la Inmaculada con manto celeste, túnica blanca,
+     manos juntas, corona y aureola de estrellas, de pie sobre la media luna. Dibujada a mano para Clima PY. -->
+<defs>
+  <radialGradient id="vcFondo" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#2a5aa8"/><stop offset="1" stop-color="#0d1f4a"/></radialGradient>
+  <radialGradient id="vcHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="vcManto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb8ff"/><stop offset=".55" stop-color="#3f86e8"/><stop offset="1" stop-color="#2459b8"/></linearGradient>
+  <linearGradient id="vcTunica" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7f5"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="14" fill="url(#vcFondo)"/>
+<circle cx="32" cy="17" r="15" fill="url(#vcHalo)"/>
+<g fill="#ffd66b">
+  <circle cx="20" cy="15" r="1.1"/><circle cx="22.5" cy="9.8" r="1.1"/><circle cx="27" cy="6.3" r="1.1"/><circle cx="32" cy="5.2" r="1.1"/>
+  <circle cx="37" cy="6.3" r="1.1"/><circle cx="41.5" cy="9.8" r="1.1"/><circle cx="44" cy="15" r="1.1"/>
+</g>
+<!-- manto celeste, con forma de campana -->
+<path d="M32 13c-6.5 0-9 5-9.6 10.5C21.6 31 19 44 16.5 54h31C45 44 42.4 31 41.6 23.5 41 18 38.5 13 32 13z" fill="url(#vcManto)"/>
+<!-- túnica blanca -->
+<path d="M32 25c-3.4 0-4.6 2.5-5 6-.6 6.2-1.6 14.5-2.6 23h15.2c-1-8.5-2-16.8-2.6-23-.4-3.5-1.6-6-5-6z" fill="url(#vcTunica)"/>
+<!-- velo blanco y rostro -->
+<path d="M32 12.2c-4.2 0-6.4 3-6.4 6.6 0 2.4.6 4.6 1.4 6.2h10c.8-1.6 1.4-3.8 1.4-6.2 0-3.6-2.2-6.6-6.4-6.6z" fill="#f4f7fd"/>
+<ellipse cx="32" cy="19.4" rx="3.5" ry="4.2" fill="#f1cfae"/>
+<path d="M30.6 19.2h.9M32.5 19.2h.9" stroke="#7a4f3a" stroke-width=".7" stroke-linecap="round"/>
+<path d="M31.3 21.7q.7.4 1.4 0" stroke="#b8705a" stroke-width=".6" fill="none" stroke-linecap="round"/>
+<!-- manos juntas -->
+<path d="M32 30.2l-1.6 3.6h3.2z" fill="#f1cfae"/>
+<!-- corona -->
+<path d="M28.2 12.6l.8-3 1.6 1.8L32 8.4l1.4 3 1.6-1.8.8 3z" fill="#ffd66b" stroke="#c9922a" stroke-width=".4"/>
+<!-- media luna a los pies -->
+<path d="M17 55.5c5 4 25 4 30 0-4 2.2-26 2.2-30 0z" fill="#dfe6ef" stroke="#b9c4d4" stroke-width=".5"/>
+</svg>
