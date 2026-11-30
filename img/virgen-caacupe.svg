@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<!-- Virgen de Caacupé (saludo del 8 de diciembre), según la imagen de la Basílica: corona imperial dorada y aureola de doce
+     estrellas, cabello castaño en rulos largos, manos juntas en oración, vestido blanco bordado en plata y manto azul rey de
+     terciopelo con ancho ribete plateado, bordados y piedras de colores, de pie sobre la luna dorada. Dibujada a mano para Clima PY. -->
+<defs>
+  <radialGradient id="f" cx=".5" cy=".32" r=".85"><stop offset="0" stop-color="#4a7bd0"/><stop offset=".55" stop-color="#1d3b86"/><stop offset="1" stop-color="#0a1638"/></radialGradient>
+  <radialGradient id="luz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c8" stop-opacity=".85"/><stop offset=".6" stop-color="#ffe9a8" stop-opacity=".25"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#a8741c"/></linearGradient>
+  <linearGradient id="manto" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101a6e"/><stop offset=".25" stop-color="#2537b4"/><stop offset=".5" stop-color="#1a2896"/><stop offset=".75" stop-color="#2a3dbd"/><stop offset="1" stop-color="#0e165e"/></linearGradient>
+  <linearGradient id="vestido" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd6e4"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".7" stop-color="#f7f9fd"/><stop offset="1" stop-color="#c9d1e0"/></linearGradient>
+  <radialGradient id="piel" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#fbe1c8"/><stop offset=".7" stop-color="#efc6a2"/><stop offset="1" stop-color="#d9a57e"/></radialGradient>
+  <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3f1c"/><stop offset="1" stop-color="#a65a28"/></linearGradient>
+  <linearGradient id="plata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8c0cf"/></linearGradient>
+  <g id="estrella"><path d="M0-3.2L.9-1 3.2-1 1.4.4 2 2.8 0 1.4-2 2.8-1.4.4-3.2-1-.9-1z"/></g>
+  <g id="rulo"><path d="M0 0c3.4 0 4.6 2.6 3.4 4.6-1.2 2-4.2 1.6-4.4-.4-.2-1.6 1.6-2.4 2.6-1.4" fill="none" stroke="#5e2c12" stroke-width="1" stroke-linecap="round"/></g>
+</defs>
+<rect width="200" height="200" rx="40" fill="url(#f)"/>
+<!-- nicho de luz y rayos suaves -->
+<circle cx="100" cy="58" r="58" fill="url(#luz)"/>
+<g stroke="#fff3c8" stroke-opacity=".12" stroke-width="2">
+  <path d="M100 58L30 0M100 58L170 0M100 58L0 40M100 58L200 40M100 58L60 0M100 58L140 0"/>
+</g>
+<!-- aureola con doce estrellas -->
+<circle cx="100" cy="50" r="37" fill="none" stroke="url(#oro)" stroke-width="1.6"/>
+<g fill="#ffe08a">
+  <use href="#estrella" x="63" y="50"/><use href="#estrella" x="68" y="31.5"/><use href="#estrella" x="81.5" y="18"/><use href="#estrella" x="100" y="13"/>
+  <use href="#estrella" x="118.5" y="18"/><use href="#estrella" x="132" y="31.5"/><use href="#estrella" x="137" y="50"/><use href="#estrella" x="132" y="68.5"/>
+  <use href="#estrella" x="68" y="68.5"/>
+</g>
+<!-- cabello: masa de rulos por detrás de los hombros -->
+<path d="M100 40c-17 0-25 12-25 27 0 9-2 15-6 22-4 8 0 17 8 19 5 1 8-3 9-8l28 0c1 5 4 9 9 8 8-2 12-11 8-19-4-7-6-13-6-22 0-15-8-27-25-27z" fill="url(#pelo)"/>
+<!-- manto azul rey: cae de los hombros y se abre hacia abajo -->
+<path d="M100 84c-14 0-22 5-26 14L36 182h128L126 98c-4-9-12-14-26-14z" fill="url(#manto)"/>
+<!-- bordados plateados y piedras del manto -->
+<g fill="none" stroke="#dfe5f0" stroke-width="1.3" stroke-linecap="round" opacity=".9">
+  <path d="M62 128c-6 4-7 10-2 12 4 2 7-3 3-5M57 152c-7 3-8 9-3 11 4 2 7-2 3-5M50 172c5-6 12-4 11 1"/>
+  <path d="M138 128c6 4 7 10 2 12-4 2-7-3-3-5M143 152c7 3 8 9 3 11-4 2-7-2-3-5M150 172c-5-6-12-4-11 1"/>
+  <path d="M68 108c-3 3-3 7 1 7M132 108c3 3 3 7-1 7"/>
+  <path d="M70 140c-5 2-5 7-1 8M130 140c5 2 5 7 1 8M64 166c-4 3-3 8 1 8M136 166c4 3 3 8-1 8M76 124c-3 2-3 5 0 6M124 124c3 2 3 5 0 6"/>
+</g>
+<g fill="#eef2f8">
+  <path d="M60 118l2-4 2 4-2 4z"/><path d="M140 118l2-4 2 4-2 4z"/><path d="M53 141l2-4 2 4-2 4z"/><path d="M147 141l2-4 2 4-2 4z"/>
+  <circle cx="58" cy="164" r="1.4"/><circle cx="142" cy="164" r="1.4"/><circle cx="66" cy="140" r="1.1"/><circle cx="134" cy="140" r="1.1"/>
+</g>
+<g><circle cx="64" cy="130" r="1.8" fill="#4fb3ff"/><circle cx="136" cy="130" r="1.8" fill="#4fb3ff"/><circle cx="56" cy="158" r="1.8" fill="#f2a33a"/><circle cx="144" cy="158" r="1.8" fill="#f2a33a"/>
+  <circle cx="71" cy="115" r="1.5" fill="#e25b6a"/><circle cx="129" cy="115" r="1.5" fill="#e25b6a"/><circle cx="49" cy="176" r="1.6" fill="#7ad3a8"/><circle cx="151" cy="176" r="1.6" fill="#7ad3a8"/></g>
+<!-- vestido blanco con bordado de plata -->
+<path d="M100 86c-8 0-12 5-13.5 12L75 182h50L113.5 98c-1.5-7-5.5-12-13.5-12z" fill="url(#vestido)"/>
+<g fill="none" stroke="#b3bccd" stroke-width="1" stroke-linecap="round">
+  <path d="M100 120v58"/>
+  <path d="M100 132c-6-2-10 1-9 5 1 3 5 3 6 0M100 132c6-2 10 1 9 5-1 3-5 3-6 0"/>
+  <path d="M100 150c-8-2-13 2-11 7 1 3 6 3 7 0M100 150c8-2 13 2 11 7-1 3-6 3-7 0"/>
+  <path d="M100 166c-8-2-13 3-10 8M100 166c8-2 13 3 10 8"/>
+  <path d="M88 176c-2-6 0-11 4-13M112 176c2-6 0-11-4-13"/>
+</g>
+<g fill="#c3cbdb"><circle cx="93" cy="125" r=".9"/><circle cx="107" cy="125" r=".9"/><circle cx="89" cy="145" r=".9"/><circle cx="111" cy="145" r=".9"/><circle cx="86" cy="162" r=".9"/><circle cx="114" cy="162" r=".9"/></g>
+<!-- ancho ribete plateado del manto, con festón -->
+<path d="M87 98L74 181M113 98l13 83" stroke="url(#plata)" stroke-width="5" fill="none"/>
+<g fill="#ffffff"><circle cx="84.6" cy="113" r="1"/><circle cx="82.4" cy="127" r="1"/><circle cx="80.2" cy="141" r="1"/><circle cx="78" cy="155" r="1"/><circle cx="75.8" cy="169" r="1"/>
+  <circle cx="115.4" cy="113" r="1"/><circle cx="117.6" cy="127" r="1"/><circle cx="119.8" cy="141" r="1"/><circle cx="122" cy="155" r="1"/><circle cx="124.2" cy="169" r="1"/></g>
+<path d="M36 182h128" stroke="url(#plata)" stroke-width="3"/>
+<!-- cuello de encaje -->
+<path d="M88 88q12 8 24 0l-2 6q-10 6-20 0z" fill="#eef2f8" stroke="#b9c2d3" stroke-width=".6"/>
+<!-- rulos de adelante, sobre los hombros -->
+<g fill="#93501f">
+  <ellipse cx="78" cy="74" rx="5" ry="6"/><ellipse cx="76" cy="84" rx="5" ry="6"/><ellipse cx="79" cy="94" rx="4.6" ry="5.6"/><ellipse cx="74" cy="102" rx="4.4" ry="5"/>
+  <ellipse cx="122" cy="74" rx="5" ry="6"/><ellipse cx="124" cy="84" rx="5" ry="6"/><ellipse cx="121" cy="94" rx="4.6" ry="5.6"/><ellipse cx="126" cy="102" rx="4.4" ry="5"/>
+</g>
+<g>
+  <use href="#rulo" x="75" y="71"/><use href="#rulo" x="73" y="81"/><use href="#rulo" x="76" y="91"/><use href="#rulo" x="71" y="99"/>
+  <use href="#rulo" x="119" y="71"/><use href="#rulo" x="121" y="81"/><use href="#rulo" x="118" y="91"/><use href="#rulo" x="123" y="99"/>
+</g>
+<!-- cuello y rostro -->
+<path d="M94 74h12v12q-6 4-12 0z" fill="#e6b48e"/>
+<ellipse cx="100" cy="62" rx="14.5" ry="18" fill="url(#piel)"/>
+<path d="M86 56q2-12 14-13 12 1 14 13-6-6-14-6-8 0-14 6z" fill="url(#pelo)"/>
+<!-- ojos mirando apenas hacia abajo, cejas, nariz y boca -->
+<path d="M89.5 58.5q3.5-2 7 0M103.5 58.5q3.5-2 7 0" stroke="#6b3a1e" stroke-width=".9" fill="none" stroke-linecap="round"/>
+<path d="M90 62.5q3.5-2.4 7 0q-3.5 1.6-7 0z" fill="#ffffff"/><path d="M103 62.5q3.5-2.4 7 0q-3.5 1.6-7 0z" fill="#ffffff"/>
+<circle cx="93.6" cy="62.6" r="1.5" fill="#4a2a18"/><circle cx="106.4" cy="62.6" r="1.5" fill="#4a2a18"/>
+<path d="M90 62.3q3.5-2.6 7 0M103 62.3q3.5-2.6 7 0" stroke="#3d2214" stroke-width=".8" fill="none"/>
+<path d="M100 63v6.5q-1.6 1-2.6.6" stroke="#c98d68" stroke-width=".8" fill="none" stroke-linecap="round"/>
+<ellipse cx="91.5" cy="68.5" rx="3" ry="1.8" fill="#f2a3a0" opacity=".45"/><ellipse cx="108.5" cy="68.5" rx="3" ry="1.8" fill="#f2a3a0" opacity=".45"/>
+<path d="M96.8 73.6q3.2 1.6 6.4 0q-3.2 2.6-6.4 0z" fill="#c4545a"/>
+<!-- aros -->
+<circle cx="85.6" cy="68" r="1.3" fill="url(#oro)"/><circle cx="114.4" cy="68" r="1.3" fill="url(#oro)"/>
+<!-- manos juntas en oración -->
+<path d="M100 96c-3.6 3-5.4 9-5 16l1 4h8l1-4c.4-7-1.4-13-5-16z" fill="url(#piel)" stroke="#c9946f" stroke-width=".6"/>
+<path d="M100 97v18M97.4 103l1.2 9M102.6 103l-1.2 9" stroke="#c9946f" stroke-width=".5" fill="none"/>
+<path d="M93 114q7 4 14 0l1 4q-8 4-16 0z" fill="#eef2f8" stroke="#b9c2d3" stroke-width=".5"/>
+<!-- corona imperial: aro con piedras, arcos, orbe y cruz -->
+<path d="M82 46l2-9 5 4 4-8 7 6 7-6 4 8 5-4 2 9z" fill="url(#oro)" stroke="#8f6216" stroke-width=".7"/>
+<path d="M84 37q16-16 32 0" fill="none" stroke="url(#oro)" stroke-width="2.4"/>
+<path d="M92 34q8-12 16 0" fill="none" stroke="url(#oro)" stroke-width="1.8"/>
+<rect x="82" y="43" width="36" height="5" rx="1.5" fill="url(#oro)" stroke="#8f6216" stroke-width=".6"/>
+<circle cx="100" cy="45.5" r="1.7" fill="#8e5bd1"/><circle cx="91" cy="45.5" r="1.2" fill="#e25b6a"/><circle cx="109" cy="45.5" r="1.2" fill="#4fb3ff"/>
+<circle cx="100" cy="24.5" r="2.4" fill="url(#oro)" stroke="#8f6216" stroke-width=".5"/>
+<path d="M100 22v-7M97 18h6" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round"/>
+<!-- luna dorada a los pies -->
+<path d="M40 184c20 12 100 12 120 0-16 5-104 5-120 0z" fill="url(#oro)" stroke="#8f6216" stroke-width=".6"/>
+</svg>

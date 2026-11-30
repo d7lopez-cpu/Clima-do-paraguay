@@ -498,7 +498,9 @@
     return { cx: x, cy: y - h * 0.72, ancho: w * 0.42, suelo: y };
   }
   // ---- Temporada (grupo «especiales») ----
-  const COL_GUIR = ['239,68,68', '251,191,36', '34,197,94', '96,165,250'];   // rojo, dorado, verde y azul (#ef4444 #fbbf24 #22c55e #60a5fa)
+  const COL_NAV = ['239,68,68', '251,191,36', '34,197,94', '96,165,250'];   // rojo, dorado, verde y azul (#ef4444 #fbbf24 #22c55e #60a5fa)
+  const COL_MARIA = ['125,196,255', '255,255,255', '251,191,36', '190,226,255'];   // el 8 de diciembre: celeste, blanco y dorado
+  let COL_GUIR = COL_NAV;
   // Parpadeo encadenado de las luces de Navidad: tres grupos que se atenúan por turno (~0,9 s cada uno, con transición suave);
   // ninguna se apaga del todo ni destella. `fija` (navidad-quieta, movimiento reducido o escena quieta): todas encendidas.
   function brilloFoco(j, t, fija) {
@@ -642,15 +644,98 @@
     }
     ex.globalAlpha = 1;
   }
-  // ¿Hay fuegos artificiales? En Paraguay se tiran en Nochebuena y en Año Nuevo: el 24 y el 31 de diciembre desde las 23:30
+  // Fuegos de prueba durante `seg` segundos (botón del panel); devuelve si se pueden ver con las preferencias actuales
+  function probarFuegos(seg) {
+    eNuevo.prueba = Date.now() + seg * 1000; eNuevo.t = -1e9;
+    const ok = fuegosPermitidos();
+    if (!ok) eNuevo.prueba = 0; else reanudarCielo();
+    return ok;
+  }
+  // Basílica de Caacupé (8 de diciembre) sobre la colina, vista de frente como en las fotos: blanca, con la gran cúpula gris oscura
+  // sobre un tambor con ventanas en arco y la linterna con su cruz; adelante el medio círculo oscuro con el ventanal en abanico sobre
+  // el pórtico de tres arcos; a los costados las alas con sus cupulitas oscuras. De noche iluminada (paredes cálidas, ventanas
+  // encendidas y un resplandor), y una fila de velitas de peregrinos que suben por la ladera hasta la puerta.
+  function basilicaEsc(t, anim, kLuz, kNb, T, yAgua) {
+    // en la loma más alta cerca del centro, apoyada en su propio terreno (explanada y árboles del monte delante): no flota
+    let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
+    const noche = 1 - kLuz, h = eH * 0.17, w = h * 1.25, base = altColina(x) + eH * 0.03;
+    const pared = mezcla(mezcla(mezcla('#f1eee8', T[1], 0.22 + noche * 0.25), '#f3dfb4', noche * 0.45), '#cfd6da', kNb * 0.4), sombra = oscuro(pared, 0.2);
+    const pizarra = mezcla(mezcla('#3f4652', T[1], 0.2 + noche * 0.3), '#cfd6da', kNb * 0.35), luzVentana = noche > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * noche})` : oscuro(pared, 0.45);
+    const arcoV = (cx, y, ww, hh) => { ex.beginPath(); ex.moveTo(cx - ww / 2, y); ex.lineTo(cx - ww / 2, y - hh + ww / 2); ex.arc(cx, y - hh + ww / 2, ww / 2, Math.PI, 0); ex.lineTo(cx + ww / 2, y); ex.closePath(); ex.fill(); };
+    if (noche > 0.05) {                                             // resplandor de los reflectores
+      const g = ex.createRadialGradient(x, base - h * 0.45, 0, x, base - h * 0.45, h * 1.5); g.addColorStop(0, `rgba(255,214,150,${0.3 * noche})`); g.addColorStop(1, 'rgba(255,214,150,0)');
+      ex.fillStyle = g; ex.fillRect(x - h * 1.5, base - h * 1.95, h * 3, h * 3);
+    }
+    {                                                               // la loma bajo la Basílica: tierra del color de la colina hasta el agua
+      const col = oscuro(T[1], 0.06), L = w * 0.95;
+      ex.fillStyle = col; ex.beginPath(); ex.moveTo(x - L * 1.6, yAgua + 2); ex.quadraticCurveTo(x - L * 0.9, base + h * 0.02, x - L * 0.62, base);
+      ex.lineTo(x + L * 0.62, base); ex.quadraticCurveTo(x + L * 0.9, base + h * 0.02, x + L * 1.6, yAgua + 2); ex.closePath(); ex.fill();
+      ex.fillStyle = mezcla(pared, '#9aa3a8', 0.35); ex.fillRect(x - L * 0.62, base - h * 0.012, L * 1.24, h * 0.03);   // explanada
+    }
+    // alas laterales con sus cupulitas
+    for (const s2 of [-1, 1]) {
+      const cx = x + s2 * w * 0.36;
+      ex.fillStyle = pared; ex.fillRect(cx - w * 0.14, base - h * 0.4, w * 0.28, h * 0.4);
+      ex.fillStyle = pizarra; ex.beginPath(); ex.ellipse(cx + s2 * w * 0.02, base - h * 0.4, w * 0.1, h * 0.09, 0, Math.PI, 0); ex.fill();
+      ex.fillStyle = luzVentana; arcoV(cx - w * 0.05, base - h * 0.14, h * 0.045, h * 0.1); arcoV(cx + w * 0.05, base - h * 0.14, h * 0.045, h * 0.1);
+    }
+    // cuerpo central (fachada) con torrecitas en las esquinas
+    ex.fillStyle = pared; ex.fillRect(x - w * 0.24, base - h * 0.6, w * 0.48, h * 0.6);
+    for (const s2 of [-1, 1]) {
+      const cx = x + s2 * w * 0.21;
+      ex.fillStyle = pared; ex.fillRect(cx - h * 0.035, base - h * 0.68, h * 0.07, h * 0.08);
+      ex.fillStyle = pizarra; ex.beginPath(); ex.arc(cx, base - h * 0.68, h * 0.035, Math.PI, 0); ex.fill();
+    }
+    // tambor con ventanas en arco, cúpula grande gris oscura y linterna con cruz
+    ex.fillStyle = pared; ex.fillRect(x - w * 0.17, base - h * 0.76, w * 0.34, h * 0.16);
+    ex.fillStyle = luzVentana; for (let k = -2; k <= 2; k++) arcoV(x + k * w * 0.065, base - h * 0.63, h * 0.035, h * 0.08);
+    ex.fillStyle = pizarra; ex.beginPath(); ex.ellipse(x, base - h * 0.76, w * 0.17, h * 0.25, 0, Math.PI, 0); ex.fill();
+    ex.fillStyle = claro(pizarra, 0.18); ex.beginPath(); ex.ellipse(x - w * 0.05, base - h * 0.82, w * 0.06, h * 0.15, -0.3, Math.PI * 1.1, Math.PI * 1.75); ex.lineTo(x - w * 0.05, base - h * 0.82); ex.fill();
+    ex.fillStyle = pared; ex.fillRect(x - h * 0.04, base - h * 1.07, h * 0.08, h * 0.07);
+    ex.fillStyle = pizarra; ex.beginPath(); ex.arc(x, base - h * 1.07, h * 0.045, Math.PI, 0); ex.fill();
+    ex.strokeStyle = noche > 0.3 ? '#ffe7a8' : sombra; ex.lineWidth = Math.max(1, h * 0.018); ex.lineCap = 'round'; ex.beginPath();
+    ex.moveTo(x, base - h * 1.11); ex.lineTo(x, base - h * 1.21); ex.moveTo(x - h * 0.035, base - h * 1.17); ex.lineTo(x + h * 0.035, base - h * 1.17); ex.stroke();
+    // medio círculo oscuro de la fachada con el ventanal en abanico
+    const ra = w * 0.17, ya = base - h * 0.3;
+    ex.fillStyle = pizarra; ex.beginPath(); ex.arc(x, ya, ra * 1.12, Math.PI, 0); ex.fill();
+    ex.fillStyle = noche > 0.3 ? `rgba(255,214,150,${0.35 + 0.45 * noche})` : mezcla(pared, pizarra, 0.35); ex.beginPath(); ex.arc(x, ya, ra * 0.92, Math.PI, 0); ex.fill();
+    ex.strokeStyle = pared; ex.lineWidth = Math.max(0.6, h * 0.01); ex.beginPath();
+    for (let k = 1; k < 8; k++) { const a = Math.PI + k * Math.PI / 8; ex.moveTo(x, ya); ex.lineTo(x + Math.cos(a) * ra * 0.92, ya + Math.sin(a) * ra * 0.92); }
+    for (const rr of [0.35, 0.62]) { ex.moveTo(x + ra * rr, ya); ex.arc(x, ya, ra * rr, 0, Math.PI, true); }
+    ex.stroke();
+    ex.fillStyle = pared; ex.fillRect(x - ra * 1.15, ya, ra * 2.3, h * 0.05);
+    // pórtico de tres arcos
+    ex.fillStyle = luzVentana; for (const k of [-1, 0, 1]) arcoV(x + k * w * 0.11, base, h * 0.11, h * 0.2);
+    {                                                               // árboles del monte delante de la base, a los costados
+      const rr = eH * 0.011, R = semilla(88);
+      for (const [col, dx, dy, k] of [[oscuro(T[1], 0.3), 0.15, 0.2, 1], [oscuro(T[1], 0.12), 0, 0, 0.9], [claro(T[1], 0.06), -0.3, -0.35, 0.4]]) {
+        ex.fillStyle = col; ex.beginPath();
+        for (let i = 0; i < 26; i++) { const lado = i % 2 ? 1 : -1, px = x + lado * w * (0.42 + R() * 0.55), py = base + h * (0.02 + R() * 0.12), r = rr * (0.8 + R() * 0.7); ex.moveTo(px + dx * r + r * k, py + dy * r); ex.arc(px + dx * r, py + dy * r, r * k, 0, 6.283); }
+        ex.fill();
+      }
+    }
+    // velitas de los peregrinos: suben por la ladera hasta la puerta; titilan (más visibles de noche)
+    const a = 0.25 + 0.75 * noche;
+    if (a > 0.05) for (let i = 0; i < 22; i++) {
+      const u = i / 21, px = x - eW * 0.17 * (1 - u) + Math.sin(u * 7) * eW * 0.012, py = yAgua - eH * 0.01 - (yAgua - eH * 0.01 - base) * u;
+      const br = anim ? 0.65 + 0.35 * Math.sin(t / 180 + i * 2.3) : 1;
+      ex.fillStyle = `rgba(255,200,110,${0.25 * a * br})`; ex.beginPath(); ex.arc(px, py, Math.max(1.6, eH * 0.009), 0, 6.283); ex.fill();
+      ex.fillStyle = `rgba(255,236,180,${a * br})`; ex.beginPath(); ex.arc(px, py, Math.max(0.6, eH * 0.0032), 0, 6.283); ex.fill();
+    }
+  }
+  // ¿Hay fuegos artificiales? En Paraguay se tiran en Nochebuena y en Año Nuevo, y en Caacupé el 8 de diciembre: el 7, el 24 y el 31 desde las 23:30
   // hasta la 1:00 del día siguiente (hora de Asunción). Devuelve 0 (no), 1 (sí) o 2 (gran final: de las 0:00 a las 0:03).
   // Se consulta cada 15 s.
   function hayFuegos() {
-    const ahora = Date.now(); if (Math.abs(ahora - eNuevo.t) < 15000) return eNuevo.si;
+    const ahora = Date.now();
+    if (eNuevo.prueba > ahora) { eNuevo.caacupe = document.documentElement.classList.contains('caacupe'); return 1; }   // fuegos de prueba (panel)
+    if (Math.abs(ahora - eNuevo.t) < 15000) return eNuevo.si;
     const p = {}; eNuevo.t = ahora;
     try { new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ahora)).forEach(x => { p[x.type] = +x.value; }); } catch (e) { return eNuevo.si = 0; }
-    const vispera = p.month === 12 && (p.day === 24 || p.day === 31) && p.hour * 60 + p.minute >= 23 * 60 + 30;
-    const despues = ((p.month === 12 && p.day === 25) || (p.month === 1 && p.day === 1)) && p.hour < 1;
+    // también la medianoche del 8 de diciembre, día de la Virgen de Caacupé (desde las 23:30 del 7)
+    const vispera = p.month === 12 && (p.day === 7 || p.day === 24 || p.day === 31) && p.hour * 60 + p.minute >= 23 * 60 + 30;
+    const despues = ((p.month === 12 && (p.day === 8 || p.day === 25)) || (p.month === 1 && p.day === 1)) && p.hour < 1;
+    eNuevo.caacupe = p.month === 12 && (p.day === 7 || p.day === 8);
     return eNuevo.si = !(vispera || despues) ? 0 : despues && p.minute < 3 ? 2 : 1;
   }
 
@@ -794,6 +879,7 @@
       }
       ex.globalAlpha = 1;
     }
+    if (esp && document.documentElement.classList.contains('caacupe')) { ex.translate(pX(0.45), 0); basilicaEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
       const y0 = Math.round(eH * 0.47), y1 = Math.round(yAgua), paso = 3;
@@ -895,6 +981,8 @@
     const pa = palmaEsc(eW * 0.08, yAgua - eH * 0.04, eH * 0.7, t, T[3], vp, !anim, T[1]), pb = palmaEsc(eW * 0.17, yAgua - eH * 0.01, eH * 0.44, t + 900, T[3], vp, !anim, T[1]);
     const pc = palmaEsc(eW * 0.92, yAgua - eH * 0.035, eH * 0.62, t + 400, T[3], vp, !anim, T[1]), pd = palmaEsc(eW * 0.84, yAgua - eH * 0.005, eH * 0.4, t + 1600, T[3], vp, !anim, T[1]);
     const navidad = esp && document.documentElement.classList.contains('navidad');
+    const caacupe = esp && document.documentElement.classList.contains('caacupe');
+    { const pal = caacupe ? COL_MARIA : COL_NAV; if (COL_GUIR !== pal) { COL_GUIR = pal; eSprGuir = null; } }   // luces celeste y blanco el día de Caacupé
     if (navidad) {                                                // Navidad: pino decorado, luces en espiral, guirnaldas (todo bajo «especiales»)
       const cab = mezcla(T[3], '#000000', 0.3), fija = !anim || document.documentElement.classList.contains('navidad-quieta');
       const noche = 1 - kLuz;
@@ -1061,6 +1149,7 @@
   // Gran final en los primeros 3 minutos después de la medianoche. Nunca con movimiento reducido, con los efectos apagados,
   // sin «Efectos especiales» o con el interruptor «Fuegos artificiales» apagado (<html class="sin-fuegos">).
   const COL_FUEGOS = ['255,82,70', '255,255,255', '90,140,255', '255,214,102', '120,230,140', '255,140,200', '150,220,255'];
+  const COL_FUEGOS_MARIA = ['150,205,255', '255,255,255', '255,214,102', '200,232,255', '110,165,255'];   // Caacupé: celeste, blanco y dorado
   let cFuegos = [], cProxCohete = 0;
   const fuegosPermitidos = () => fx && !REDUCIDO && efectoActivo('especiales') && !document.documentElement.classList.contains('sin-fuegos') && hayFuegos() > 0;
   function fuegosCielo(t, dt) {
@@ -1073,7 +1162,7 @@
       const meta = cvH * (0.08 + Math.random() * 0.34);
       cFuegos.push({ x: cvW * (0.12 + Math.random() * 0.76), y: cvH + 10, meta, v: (cvH + 10 - meta) / (900 + Math.random() * 400),
         tipo: ['esfera', 'esfera', 'anillo', 'doble', 'sauce'][Math.floor(Math.random() * 5)],
-        c: COL_FUEGOS[Math.floor(Math.random() * COL_FUEGOS.length)], c2: COL_FUEGOS[Math.floor(Math.random() * COL_FUEGOS.length)], estela: [] });
+        ...(() => { const L = eNuevo.caacupe ? COL_FUEGOS_MARIA : COL_FUEGOS; return { c: L[Math.floor(Math.random() * L.length)], c2: L[Math.floor(Math.random() * L.length)] }; })(), estela: [] });
       const ult = cFuegos[cFuegos.length - 1];                       // uno de cada tres cohetes silba al subir (sube en ~1–1,3 s)
       if (Math.random() < 0.35 && window.climaSonido && climaSonido.cohete) climaSonido.cohete((ult.y - ult.meta) / ult.v / 1000 * 0.9);
     }

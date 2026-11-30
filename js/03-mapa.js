@@ -388,10 +388,12 @@
     if (base) {                                                   // primero el archivo compartido (horas.json)
       try {
         const j = await pedir(`${base}/horas.json?v=${Math.floor(Date.now() / 300000)}`, 15000, 0);
-        if (j && j.horas && esNumero(j.t) && Date.now() - j.t < 4 * 3600000) CIUDADES.forEach(c => { if (j.horas[c.n]) nuevas[c.n] = j.horas[c.n]; });
+        // hasta 24 h sirve (trae 2 días por hora); antes se descartaba a las 4 h y se pedían las 263 ciudades directo
+        if (j && j.horas && esNumero(j.t) && Date.now() - j.t < ARCHIVO_MAX_MS) CIUDADES.forEach(c => { if (j.horas[c.n]) nuevas[c.n] = j.horas[c.n]; });
       } catch (e) { /* si falla se pide directo */ }
     }
-    const faltan = CIUDADES.filter(c => !nuevas[c.n]), lotes = [];
+    // directo, como mucho las principales, la elegida y las favoritas: las demás, sin datos por hora, muestran el dato de ahora
+    const faltan = CIUDADES.filter(c => !nuevas[c.n] && (principal(c) || c.n === seleccionada || favoritas.has(c.n))), lotes = [];
     for (let i = 0; i < faltan.length; i += TAM_LOTE) lotes.push(faltan.slice(i, i + TAM_LOTE));
     await Promise.allSettled(lotes.map(async lote => {
       const url = `${OM.clima}?latitude=${lote.map(c => c.lat).join(',')}` +

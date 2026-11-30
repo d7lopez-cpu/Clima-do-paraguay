@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Clima PY: baja el clima actual y el pronóstico por horas de todas las ciudades de la app
-y los guarda en datos.json y horas.json. Lo ejecuta GitHub Actions cada 30 minutos, así cada
-persona que abre la app lee estos archivos en vez de consultar a Open-Meteo por su cuenta.
+y los guarda en datos.json y horas.json. Lo ejecuta GitHub Actions cada hora (lo «despierta» un servicio externo, porque los
+horarios programados de GitHub se atrasan), así cada persona que abre la app lee estos archivos en vez de consultar a
+Open-Meteo por su cuenta.
+
+Para quedar dentro del límite gratuito de Open-Meteo (10 000 consultas por día; cada ciudad de un pedido cuenta como una):
+  · si ya corrió hace menos de 40 min, no consulta nada (así el horario de GitHub queda de respaldo sin gastar de más);
+  · el pronóstico por horas se baja cada 3 h; en el medio se reusa el anterior.
+  Unas 263 consultas por hora más 263 cada 3 h: ~8 400 por día.
 
 Las ciudades se leen de js/geo.js (la lista GEO), así que no hay que mantener otra copia.
 Solo usa la biblioteca estándar de Python (no hay que instalar nada).
@@ -12,6 +18,8 @@ from datetime import datetime, timezone
 BASE = "https://api.open-meteo.com/v1/forecast"
 LOTE = 40                      # ciudades por consulta (como en la app)
 PAUSA = 2.0                    # segundos entre consultas, para no saturar
+MIN_ENTRE = 40 * 60 * 1000     # si los datos publicados tienen menos de esto, no se consulta nada (ms)
+HORAS_CADA = 170 * 60 * 1000   # el pronóstico por horas se renueva cada ~3 h (ms)
 CAMPOS_ACTUAL = "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code,is_day"
 CAMPOS_HORAS = "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation"
 
@@ -121,7 +129,21 @@ def por_lotes(ciudades, campo, extra):
     return salida
 
 
+def leer_json(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            j = json.load(f)
+        return j if isinstance(j, dict) else {}
+    except Exception:
+        return {}
+
+
 def main():
+    ahora = int(datetime.now(timezone.utc).timestamp() * 1000)
+    prev_d, prev_h = leer_json("datos_previos.json"), leer_json("horas_previos.json")
+    if os.environ.get("FORZAR") != "1" and isinstance(prev_d.get("t"), int) and ahora - prev_d["t"] < MIN_ENTRE:
+        print(f"Los datos publicados tienen {(ahora - prev_d['t']) // 60000} min: no se consulta nada.", flush=True)
+        return                                                      # sin archivos nuevos: el flujo no publica
     geo, pendientes = leer_geo()
     ciudades = [(c["n"], c["lat"], c["lon"]) for c in geo["ciudades"]]
     try:
@@ -133,12 +155,16 @@ def main():
     validos = {n: v for n, v in lugares.items() if v}
     ciudades += [(n, v["lat"], v["lon"]) for n, v in validos.items()]
     print(f"{len(ciudades)} ciudades ({len(validos)} localidades extra)", flush=True)
-    ahora = int(datetime.now(timezone.utc).timestamp() * 1000)
 
     print("Clima actual…", flush=True)
     datos = por_lotes(ciudades, "current", f"current={CAMPOS_ACTUAL}")
-    print("Pronóstico por horas…", flush=True)
-    horas = por_lotes(ciudades, "hourly", f"hourly={CAMPOS_HORAS}&forecast_days=2")
+    t_horas, horas = prev_h.get("t"), prev_h.get("horas")
+    if os.environ.get("FORZAR") == "1" or not isinstance(t_horas, int) or not isinstance(horas, dict) or ahora - t_horas >= HORAS_CADA \
+            or len(horas) < len(ciudades) * 0.6:
+        print("Pronóstico por horas…", flush=True)
+        t_horas, horas = ahora, por_lotes(ciudades, "hourly", f"hourly={CAMPOS_HORAS}&forecast_days=2")
+    else:
+        print(f"Pronóstico por horas: se reusa el de hace {(ahora - t_horas) // 60000} min.", flush=True)
 
     # Si casi no llegó nada, no se publica: se conservan los datos anteriores
     if len(datos) < len(ciudades) * 0.6:
@@ -151,7 +177,7 @@ def main():
     with open("lugares.json", "w", encoding="utf-8") as f:
         json.dump(lugares, f, **cod)
     with open("horas.json", "w", encoding="utf-8") as f:
-        json.dump({"t": ahora, "horas": horas}, f, **cod)
+        json.dump({"t": t_horas, "horas": horas}, f, **cod)
     print(f"Listo: datos de {len(datos)} ciudades y horas de {len(horas)}.", flush=True)
 
 
