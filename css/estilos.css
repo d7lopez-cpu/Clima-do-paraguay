@@ -354,6 +354,10 @@ h1 { font-family: var(--fuente-titulo); font-weight: 600; font-size: var(--t-log
 .sensacion-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--e-2); padding: 7px 16px; border-radius: var(--r-pill); font-size: 0.9rem; font-weight: 500;
   background: var(--pill-portada); border: 1px solid var(--borde-fuerte); }
 .sensacion-pill .ic { width: 18px; height: 18px; color: var(--c-sens); }
+/* «Compartir postal»: debajo de la sensación, chico y del color del lapacho */
+.btn-postal { margin-top: var(--e-2); min-height: 44px; padding: 0 var(--e-4); border-radius: var(--r-pill); background: var(--pill-portada); border: 1px solid color-mix(in oklab, var(--acento) 55%, transparent); color: var(--texto); font-size: 0.86rem; font-weight: 500; gap: 8px; }
+.btn-postal .ic { width: 18px; height: 18px; color: var(--acento); }
+.btn-postal[aria-busy=true] { opacity: 0.6; }
 .rango-prob { color: var(--suave); font-size: var(--t-chico); }
 .hero-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-2); margin-top: var(--e-2); }
 .hero-acciones .btn { background: var(--pill-portada); border-color: var(--borde-fuerte); }

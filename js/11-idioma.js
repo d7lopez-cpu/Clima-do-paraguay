@@ -78,6 +78,10 @@
     "Frío intenso: abrígate bien": "Ro'y hatã: eñemoĩ porã ao",
     "Compartir": "Compartir", "Compartir el clima de esta ciudad": "Compartir el clima de esta ciudad", "WhatsApp": "WhatsApp", "Enviar el clima por WhatsApp": "Enviar el clima por WhatsApp",
     "Enlace copiado": "Enlace copiado", "No se pudo copiar el enlace": "No se pudo copiar el enlace",
+    "Copiar enlace": "Ekopia enlace", "Compartir postal": "Compartir postal", "Postal guardada en Descargas": "Postal oñeñongatu Descargas-pe", "No se pudo armar la postal": "Ndaikatúi ojejapo postal",
+    "Acerca de Clima PY": "Clima PY rehegua", "Clima de la ciudad elegida": "Ára táva poravopyrépe", "Mapa del clima": "Ára mapa",
+    "Vista previa:": "Jehecha ypy:", "Volver al clima real": "Ejevy ára añeteguápe", "Lluvia, helada, fumigación y suelo": "Ama, ro'ysã, fumigación ha yvy",
+    "Edición de fiestas": "Arete rehegua", "Felices fiestas": "Vy'apavẽ arete", "¡Feliz Navidad!": "¡Vy'apavẽ Tupã Ñuãhẽme!", "¡Feliz Año Nuevo!": "¡Vy'apavẽ Ary Pyahúpe!",
     "Sensación de frío intenso: abrígate bien": "Ñandu ro'y hatã: eñemoĩ porã ao", "Viento fuerte": "Yvytu hatã",
     "Alta probabilidad de lluvia en las próximas horas": "Ikatupyry ama aravo oúvape", "Tormenta eléctrica en la zona ahora": "Aratiri oĩ ko'ág̃a ko henda",
     // --- sonido ---
@@ -115,6 +119,7 @@
   // Frases completas con datos variables (se aplican al texto entero)
   const UV_CORTO_GN = { "Bajo": "michĩ", "Moderado": "mbytépe", "Alto": "ijyvate", "Muy alto": "ijyvateterei", "Extremo": "hatãeterei" };
   const GN_PATRONES = [
+    [/^Faltan? (\d+) días? para (Navidad|Año Nuevo)$/, m => `Hembyre ${m[1]} ára ${m[2] === 'Navidad' ? 'Tupã Ñuãhẽ' : 'Ary Pyahu'} peve`],
     [/^Próximos (\d+) días$/, m => `Ára oúva (${m[1]})`],
     [/^Sensación (.+)$/, m => `Ñandu ${m[1]}`],
     [/^(\d+) · (Bajo|Moderado|Alto|Muy alto|Extremo)$/, m => `${m[1]} · ${UV_CORTO_GN[m[2]]}`],
