@@ -13,7 +13,7 @@ const horaPY = ms => { const d = new Date(ms - 3 * 3600e3); d.setUTCMinutes(Math
 const clima = (ms, temp) => ({ time: horaPY(ms), interval: 900, temperature_2m: temp, relative_humidity_2m: 60, wind_speed_10m: 10, precipitation: 0, weather_code: 1, is_day: 1 });
 const tipo = f => ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' })[path.extname(f)] || 'application/octet-stream';
 
-async function escenario(b, nombre, { edadArchivo, guardado, consultas }) {
+async function escenario(b, nombre, { edadArchivo, guardado, consultas, sinArchivo }) {
   console.log(nombre);
   const ctx = await b.newContext({ locale: 'es-PY', timezoneId: 'America/Asuncion', serviceWorkers: 'block' });
   const cuenta = { actual: 0, ciudades: 0, archivo: 0 };
@@ -26,6 +26,7 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas }) {
     }
     if (u.host === 'raw.githubusercontent.com' && u.pathname.endsWith('/datos.json')) {
       cuenta.archivo++;
+      if (sinArchivo) return r.fulfill({ status: 404, body: '' });
       const t = Date.now() - edadArchivo, datos = {};
       CIUDADES.forEach(c => { datos[c.n] = clima(t, 10); });                // 10 °C = dato del archivo
       return r.fulfill({ json: { t, datos, lugares: {} } });
@@ -49,9 +50,9 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas }) {
 }
 (async () => {
   const b = await chromium.launch();
-  const gr = CIUDADES.filter(c => c.g < 4).length;
+  const gr = CIUDADES.filter(c => c.g < 4).length, pr = CIUDADES.filter(c => c.g <= 2).length;
   let r = await escenario(b, 'A) Archivo de GitHub con 7 h de atraso', { edadArchivo: 7 * 3600e3 });
-  ok(r.de30 === CIUDADES.length, `todas las ciudades quedan al día con Open-Meteo directo (${r.de30}/${CIUDADES.length}; del archivo viejo: ${r.de10})`);
+  ok(r.ciudades >= pr && r.ciudades <= pr + 2 && r.de30 >= pr, `solo las ${pr} principales (y la elegida) directo a Open-Meteo: ${r.ciudades} ciudades; el resto del archivo (${r.de10})`);
   ok(/En vivo/.test(r.estado), `estado: «${r.estado}»`);
   ok(r.errs.length === 0, 'sin errores de JS ' + r.errs.join(' | '));
   r = await escenario(b, 'B) Archivo de GitHub fresco (5 min)', { edadArchivo: 5 * 60e3 });
@@ -65,10 +66,13 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas }) {
   // D) Datos guardados de hace 40 min: se piden solo los vencidos
   const t40 = Date.now() - 40 * 60e3, g2 = {}; CIUDADES.forEach(c => { g2[c.n] = clima(t40, 20); });
   r = await escenario(b, 'D) Datos guardados de hace 40 min y archivo de 7 h', { edadArchivo: 7 * 3600e3, guardado: { t: t40, datos: g2 } });
-  ok(r.de30 >= gr && r.de10 === 0, `se renuevan las vencidas (${r.de30} al día; localidades chicas cada ~55 min) y el archivo viejo no pisa nada (${r.de10})`);
+  ok(r.de30 >= pr && r.ciudades <= pr + 2 && r.de10 === 0, `se renuevan las principales vencidas (${r.de30} al día, ${r.ciudades} pedidas) y el archivo viejo no pisa nada (${r.de10})`);
   // E) Este dispositivo ya usó 2450 de sus 2500 consultas de la hora: se piden como mucho 50 (más la elegida y las favoritas)
   r = await escenario(b, 'E) Cupo casi agotado (2450 consultas en la última hora)', { edadArchivo: 7 * 3600e3, consultas: 2450 });
   ok(r.ciudades > 0 && r.ciudades <= 51, `respeta el cupo: pidió ${r.ciudades} ciudades (tope 50 + la elegida)`);
+  // G) Sin archivo (GitHub no responde): como antes, todas por importancia y dentro del cupo
+  r = await escenario(b, 'G) Sin archivo de GitHub', { sinArchivo: true });
+  ok(r.de30 === CIUDADES.length, `sin archivo, todas al día directo (${r.de30}/${CIUDADES.length}; ${r.ciudades} pedidas, ${gr} grandes y medianas)`);
   // F) Archivo de 1 h (atrasado, pero de menos de 3 h): el mapa se queda con él y a Open-Meteo va solo la ciudad elegida
   r = await escenario(b, 'F) Archivo de GitHub con 1 h de atraso', { edadArchivo: 3600e3 });
   ok(r.ciudades >= 1 && r.ciudades <= 2, `solo la ciudad elegida (y favoritas) directo a Open-Meteo: ${r.ciudades} ciudades (antes, todas las vencidas)`);
