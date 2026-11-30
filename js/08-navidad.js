@@ -17,8 +17,11 @@
     const f = new Date(); return { a: f.getFullYear(), m: f.getMonth() + 1, d: f.getDate() };
   }
   const enNavidad = ({ m, d } = fechaPY()) => m === 12 || (m === 1 && d <= 6);
-  // 8 de diciembre: día de la Virgen de Caacupé (todo el día, con la fecha de Paraguay). Con 'clima-py-caacupe' = 'si' se fuerza (para probar).
-  const esCaacupe = ({ m, d } = fechaPY()) => (m === 12 && d === 8) || leer('clima-py-caacupe', '') === 'si';
+  // 8 de diciembre: día de la Virgen de Caacupé (todo el día, con la fecha de Paraguay). Se elige en el panel, pestaña Navidad:
+  // «Automática / Siempre / Nunca» ('clima-py-caacupe'); «Siempre» sirve para ver la decoración antes de tiempo.
+  const MODOS_CAACUPE = ['auto', 'si', 'no'];
+  const modoCaacupe = () => { const v = leer('clima-py-caacupe', 'auto'); return MODOS_CAACUPE.includes(v) ? v : 'auto'; };
+  const esCaacupe = ({ m, d } = fechaPY()) => modoCaacupe() === 'si' || (modoCaacupe() === 'auto' && m === 12 && d === 8);
   const LOGO_NORMAL = 'img/icono.svg', LOGO_NAVIDAD = 'img/icono-navidad.svg';
   // Preferencias de la temporada (panel ⚙️, pestaña Navidad), cada una en su clave: 'si' | 'no'
   const prefNv = (clave, base) => leer('clima-py-navidad-' + clave, base) === 'si';
@@ -81,7 +84,7 @@
     sal.hidden = !(activa || caacupe) || leer('clima-py-navidad-saludo', '') === clave;
     $('saludoCuenta').textContent = cuenta; $('saludoCuenta').hidden = !cuenta;
     armarGuirnalda();
-    marcarRadio('daNavidad', modoNavidad);
+    marcarRadio('daNavidad', modoNavidad); marcarRadio('daCaacupe', modoCaacupe());
     $('daNvParpadeo').checked = prefNv('parpadeo', 'si'); $('daNvCuenta').checked = prefNv('cuenta', 'si');
     $('daNvFuegos').checked = prefNv('fuegos', 'si'); $('daNvMusica').checked = prefNv('musica', 'no');
   }
@@ -93,6 +96,16 @@
     if (!r.checked || !MODOS_NAVIDAD.includes(r.value)) return;
     modoNavidad = r.value; guardar('clima-py-navidad', modoNavidad); aplicarNavidad();
   }));
+  $$a('input[name="daCaacupe"]').forEach(r => r.addEventListener('change', () => {
+    if (!r.checked || !MODOS_CAACUPE.includes(r.value)) return;
+    guardar('clima-py-caacupe', r.value); aplicarNavidad();
+  }));
+  // Ver los fuegos artificiales 30 s (en cualquier fecha): se cierra el panel para mirar el cielo
+  $('daProbarFuegos').addEventListener('click', () => {
+    if (!probarFuegos(30)) { aviso('Los fuegos no se pueden ver con los efectos apagados, sin «Efectos especiales», con «Fuegos artificiales» apagado o con «reducir movimiento».'); return; }
+    if (dlgAnim.open) dlgAnim.close();
+    aviso('Mirá el cielo: fuegos artificiales por 30 segundos');
+  });
   [['daNvParpadeo', 'parpadeo'], ['daNvCuenta', 'cuenta'], ['daNvFuegos', 'fuegos']].forEach(([id, clave]) =>
     $(id).addEventListener('change', e => { fijarPrefNv(clave, e.target.checked); aplicarNavidad(); }));
   // Música navideña: la toca la sección de sonido (climaSonido.musicaNavidad); el clic es el gesto que el navegador pide

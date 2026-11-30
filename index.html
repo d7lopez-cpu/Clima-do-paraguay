@@ -341,6 +341,16 @@
         <label class="da-interr"><span class="da-interr-txt"><svg class="ic ic-calendario" aria-hidden="true" focusable="false"><use href="#i-calendario"/></svg><span><span class="da-interr-tit">Cuenta regresiva</span><small>Días que faltan para Navidad y Año Nuevo</small></span></span><input type="checkbox" id="daNvCuenta" role="switch"></label>
         <label class="da-interr"><span class="da-interr-txt"><svg class="ic ic-fuegos" aria-hidden="true" focusable="false"><use href="#i-fuegos"/></svg><span><span class="da-interr-tit">Fuegos artificiales</span><small>La medianoche del 8 (Caacupé), del 24 y del 31</small></span></span><input type="checkbox" id="daNvFuegos" role="switch"></label>
     </fieldset>
+    <fieldset class="da-grupo">
+      <legend>Virgen de Caacupé</legend>
+      <div class="da-seg">
+        <label><input type="radio" name="daCaacupe" value="auto" aria-describedby="daCaacupeAyuda"><span>Automática</span></label>
+        <label><input type="radio" name="daCaacupe" value="si" aria-describedby="daCaacupeAyuda"><span>Siempre</span></label>
+        <label><input type="radio" name="daCaacupe" value="no" aria-describedby="daCaacupeAyuda"><span>Nunca</span></label>
+      </div>
+      <p class="da-ayuda" id="daCaacupeAyuda">Automática: el 8 de diciembre. Con «Siempre» podés ver cómo queda antes de tiempo.</p>
+      <button type="button" class="btn da-probar" id="daProbarFuegos"><svg class="ic ic-fuegos" aria-hidden="true" focusable="false"><use href="#i-fuegos"/></svg><span>Ver los fuegos artificiales (30 s)</span></button>
+    </fieldset>
     </div>
 
     <div class="da-pie">

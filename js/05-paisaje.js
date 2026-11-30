@@ -644,6 +644,13 @@
     }
     ex.globalAlpha = 1;
   }
+  // Fuegos de prueba durante `seg` segundos (botón del panel); devuelve si se pueden ver con las preferencias actuales
+  function probarFuegos(seg) {
+    eNuevo.prueba = Date.now() + seg * 1000; eNuevo.t = -1e9;
+    const ok = fuegosPermitidos();
+    if (!ok) eNuevo.prueba = 0; else reanudarCielo();
+    return ok;
+  }
   // Basílica de Caacupé (8 de diciembre) sobre la colina, vista de frente como en las fotos: blanca, con la gran cúpula gris oscura
   // sobre un tambor con ventanas en arco y la linterna con su cruz; adelante el medio círculo oscuro con el ventanal en abanico sobre
   // el pórtico de tres arcos; a los costados las alas con sus cupulitas oscuras. De noche iluminada (paredes cálidas, ventanas
@@ -720,7 +727,9 @@
   // hasta la 1:00 del día siguiente (hora de Asunción). Devuelve 0 (no), 1 (sí) o 2 (gran final: de las 0:00 a las 0:03).
   // Se consulta cada 15 s.
   function hayFuegos() {
-    const ahora = Date.now(); if (Math.abs(ahora - eNuevo.t) < 15000) return eNuevo.si;
+    const ahora = Date.now();
+    if (eNuevo.prueba > ahora) { eNuevo.caacupe = document.documentElement.classList.contains('caacupe'); return 1; }   // fuegos de prueba (panel)
+    if (Math.abs(ahora - eNuevo.t) < 15000) return eNuevo.si;
     const p = {}; eNuevo.t = ahora;
     try { new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ahora)).forEach(x => { p[x.type] = +x.value; }); } catch (e) { return eNuevo.si = 0; }
     // también la medianoche del 8 de diciembre, día de la Virgen de Caacupé (desde las 23:30 del 7)
