@@ -788,6 +788,7 @@ html.navidad .barra-nav { border-color: rgba(253, 230, 138, 0.22); }
 /* 8 de diciembre, Virgen de Caacupé: el saludo en celeste y blanco */
 html.caacupe .saludo-navidad { background: linear-gradient(120deg, rgba(125, 196, 255, 0.22), rgba(255, 255, 255, 0.08)); border-color: rgba(125, 196, 255, 0.5); }
 html.caacupe .saludo-cuenta, html.caacupe .saludo-navidad .btn { color: #cfe8ff; }
+html.caacupe .saludo-navidad img { width: 76px; height: 76px; border-radius: 16px; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.6); }   /* la Virgen, más grande ese día */
 :root[data-tema=claro].caacupe .saludo-navidad { background: linear-gradient(120deg, rgba(37, 99, 235, 0.12), rgba(255, 255, 255, 0.6)); border-color: rgba(37, 99, 235, 0.35); }
 :root[data-tema=claro].caacupe .saludo-cuenta, :root[data-tema=claro].caacupe .saludo-navidad .btn { color: #1e3a8a; }
 
