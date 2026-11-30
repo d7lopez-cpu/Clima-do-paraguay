@@ -69,6 +69,11 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas }) {
   // E) Este dispositivo ya usó 2450 de sus 2500 consultas de la hora: se piden como mucho 50 (más la elegida y las favoritas)
   r = await escenario(b, 'E) Cupo casi agotado (2450 consultas en la última hora)', { edadArchivo: 7 * 3600e3, consultas: 2450 });
   ok(r.ciudades > 0 && r.ciudades <= 51, `respeta el cupo: pidió ${r.ciudades} ciudades (tope 50 + la elegida)`);
+  // F) Archivo de 1 h (atrasado, pero de menos de 3 h): el mapa se queda con él y a Open-Meteo va solo la ciudad elegida
+  r = await escenario(b, 'F) Archivo de GitHub con 1 h de atraso', { edadArchivo: 3600e3 });
+  ok(r.ciudades >= 1 && r.ciudades <= 2, `solo la ciudad elegida (y favoritas) directo a Open-Meteo: ${r.ciudades} ciudades (antes, todas las vencidas)`);
+  ok(r.de10 >= CIUDADES.length - 2, `el resto del mapa usa el archivo (${r.de10} de ${CIUDADES.length})`);
+  ok(r.errs.length === 0, 'sin errores de JS ' + r.errs.join(' | '));
   await b.close();
   console.log(fallos ? `${fallos} comprobaciones fallaron` : 'Todas las comprobaciones pasaron');
   process.exit(fallos ? 1 : 0);

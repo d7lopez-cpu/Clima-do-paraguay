@@ -51,7 +51,8 @@
   // ---- Frescura de cada dato ----
   // Cada clima trae `time`: el cuarto de hora de Open-Meteo al que corresponde, en hora de Asunción ("2026-11-24T20:45").
   // Con eso se sabe la edad REAL de cada ciudad, venga del archivo compartido, de Open-Meteo o de la memoria del celular.
-  const FRESCO_MS = 25 * 60000;           // un dato con menos de 25 min está al día (Open-Meteo lo renueva cada 15)
+  const FRESCO_MS = 25 * 60000;
+  const ARCHIVO_UTIL_MS = 3 * 3600000;   // hasta 3 h, el archivo del robot alcanza para el mapa (ver cargarTodas)           // un dato con menos de 25 min está al día (Open-Meteo lo renueva cada 15)
   const fmtPY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Asuncion', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   function msDato(d) {
     const m = d && typeof d.time === 'string' && /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(d.time);
@@ -82,9 +83,9 @@
       // Se usa cada ciudad del archivo solo si es MÁS NUEVA que la que ya hay (antes un archivo atrasado pisaba datos más recientes)
       let usadas = 0;
       CIUDADES.forEach(c => { const d = j.datos[c.n]; if (d && esNumero(d.temperature_2m) && (!datos[c.n] || msDato(d) >= msDato(datos[c.n]))) { datos[c.n] = d; usadas++; } });
-      if (!usadas) return null;
+      if (!usadas) return { t: j.t, usadas: 0 };                     // el archivo llegó, aunque lo guardado ya era más nuevo
       usoCompartido = true;
-      return { t: j.t };
+      return { t: j.t, usadas };
     } catch (e) { return null; }
   }
   async function cargarTodas(forzar) {
@@ -96,8 +97,13 @@
     //    favoritas y luego por tamaño. Las localidades chicas (g 4) cada ~55 min. Así, aunque GitHub se atrase horas, el mapa
     //    queda al día; y cuando el archivo llega fresco, no se pide nada.
     const caducan = Date.now() - ultimaExtras > EXTRAS_MS;
+    // Con el archivo del robot de menos de 3 h, el mapa se queda con él y directo a Open-Meteo van SOLO la ciudad elegida y las
+    // favoritas. Antes, con el archivo atrasado (GitHub demora las tareas programadas), cada visita pedía las 263 ciudades: ~280
+    // consultas; y en las redes celulares muchas personas comparten la misma dirección de internet, que es a la que Open-Meteo le
+    // cuenta el límite gratuito. Sin archivo (o más viejo), como antes: por importancia y dentro del cupo.
+    const soloPropias = !!comp && esNumero(comp.t) && Date.now() - comp.t < ARCHIVO_UTIL_MS;
     const primero = c => c.n === seleccionada ? 0 : favoritas.has(c.n) ? 1 : c.g + 1;
-    let lista = CIUDADES.filter(c => viejo(c) && (c.g < 4 || caducan || !datos[c.n] || favoritas.has(c.n) || c.n === seleccionada))
+    let lista = CIUDADES.filter(c => viejo(c) && (soloPropias ? c.n === seleccionada || favoritas.has(c.n) : c.g < 4 || caducan || !datos[c.n] || favoritas.has(c.n) || c.n === seleccionada))
       .sort((a, b) => primero(a) - primero(b));
     const cupo = cupoConsultas();
     if (lista.length > cupo) lista = lista.filter((c, i) => i < cupo || primero(c) <= 1);   // sin cupo, igual la elegida y las favoritas
