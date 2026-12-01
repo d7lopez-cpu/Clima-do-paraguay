@@ -13,7 +13,7 @@ const horaPY = ms => { const d = new Date(ms - 3 * 3600e3); d.setUTCMinutes(Math
 const clima = (ms, temp) => ({ time: horaPY(ms), interval: 900, temperature_2m: temp, relative_humidity_2m: 60, wind_speed_10m: 10, precipitation: 0, weather_code: 1, is_day: 1 });
 const tipo = f => ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' })[path.extname(f)] || 'application/octet-stream';
 
-async function escenario(b, nombre, { edadArchivo, guardado, consultas, sinArchivo }) {
+async function escenario(b, nombre, { edadArchivo, guardado, consultas, sinArchivo, principalesHace }) {
   console.log(nombre);
   const ctx = await b.newContext({ locale: 'es-PY', timezoneId: 'America/Asuncion', serviceWorkers: 'block' });
   const cuenta = { actual: 0, ciudades: 0, archivo: 0 };
@@ -39,6 +39,7 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas, sinArchi
     }
     return r.fulfill({ status: 404, body: '' });                            // el resto (aeropuertos, detalle…) no importa aquí
   });
+  if (principalesHace) await ctx.addInitScript(h => localStorage.setItem('clima-py-principales', String(Date.now() - h)), principalesHace);
   if (consultas) await ctx.addInitScript(n => localStorage.setItem('clima-py-consultas', JSON.stringify([[Date.now() - 60e3, n]])), consultas);
   if (guardado) await ctx.addInitScript(g => localStorage.setItem('clima-py-datos', JSON.stringify(g)), guardado);
   const page = await ctx.newPage(), errs = [];
@@ -70,6 +71,9 @@ async function escenario(b, nombre, { edadArchivo, guardado, consultas, sinArchi
   // E) Este dispositivo ya usó 2450 de sus 2500 consultas de la hora: se piden como mucho 50 (más la elegida y las favoritas)
   r = await escenario(b, 'E) Cupo casi agotado (2450 consultas en la última hora)', { edadArchivo: 7 * 3600e3, consultas: 2450 });
   ok(r.ciudades > 0 && r.ciudades <= 51, `respeta el cupo: pidió ${r.ciudades} ciudades (tope 50 + la elegida)`);
+  // H) Archivo de 7 h, pero este dispositivo ya renovó las principales hace 20 min: solo la elegida (como mucho una vez por hora)
+  r = await escenario(b, 'H) Archivo de 7 h y principales renovadas hace 20 min', { edadArchivo: 7 * 3600e3, principalesHace: 20 * 60e3 });
+  ok(r.ciudades >= 1 && r.ciudades <= 2, `las principales no se repiten antes de 1 h: ${r.ciudades} ciudades pedidas`);
   // G) Sin archivo (GitHub no responde): como antes, todas por importancia y dentro del cupo
   r = await escenario(b, 'G) Sin archivo de GitHub', { sinArchivo: true });
   ok(r.de30 === CIUDADES.length, `sin archivo, todas al día directo (${r.de30}/${CIUDADES.length}; ${r.ciudades} pedidas, ${gr} grandes y medianas)`);
