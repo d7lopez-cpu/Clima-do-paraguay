@@ -1,0 +1,7 @@
+# Cloudflare: archivos del repositorio que no se publican en la web
+.git
+.github
+pruebas
+scripts
+node_modules
+*.md
