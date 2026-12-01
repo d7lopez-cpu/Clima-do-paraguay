@@ -147,7 +147,7 @@
     "Música navideña": "Tupã Ñuãhẽ purahéi", "Caja de música suave mientras la app está abierta": "Purahéi ryru mbeguekatu app ojepe'a aja",
     "Volumen de la música": "Purahéi ipu mbarete", "Cuenta regresiva": "Ára papapy", "Días que faltan para Navidad y Año Nuevo": "Mboy ára hembyre Tupã Ñuãhẽ ha Ary Pyahu peve",
     "Fuegos artificiales": "Tata yvágape", "Automática: el 8 de diciembre. Con «Siempre» podés ver cómo queda antes de tiempo.": "Ijeheguiete: jasypakõi 8-pe. «Akóinte» ndive ikatu rehecha mba'éichapa ojehecha ára og̃uahẽ mboyve.",
-    "Restablecer valores predeterminados": "Emoĩjey ñemboheko ypykue", "Listo": "Oĩma", "El clima de": "Ára reko",
+    "Restablecer valores predeterminados": "Emoĩjey ñemboheko ypykue", "Listo": "Oĩma", "El clima de": "Clima PY oreko",
     ": temperatura, lluvia, viento y pronóstico por horas y por días, con datos para el campo (lluvia acumulada, helada, horas para fumigar y humedad del suelo), en español y en guaraní, con el ñandutí como sello.":
       ": hakuha, ama, yvytu ha ára marandu aravo ha ára rehe, kokuépe g̃uarã marandu ndive (ama oñembyatýva, ro'ysã, pohã ñemosarambi aravo ha yvy humedad), castellano ha guaraníme, ñandutí ndive sello ramo.",
     "Instalarla en el celular": "Emoĩ celular-pe", "Instalar app": "Emoĩ app", "Agregar a la pantalla de inicio": "Emoĩ pantalla ñepyrũháme",
