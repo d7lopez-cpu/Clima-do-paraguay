@@ -250,6 +250,19 @@ const iconoDe = (p, sel) => p.$eval(sel, e => { const u = e.querySelector('use')
       await p.keyboard.press('Escape'); ok(await p.$eval('#dlgAcerca', e => !e.open), 'Escape no cerró');
       return v;
     });
+    await paso('Botón atrás: cierra la hoja abierta sin salir de la app y no deja entradas de más', async () => {
+      const largo0 = await p.evaluate(() => history.length), url0 = p.url();
+      await p.click('#btnAcerca'); await p.waitForTimeout(300);
+      ok(await p.$eval('#dlgAcerca', e => e.open), 'no se abrió');
+      await p.goBack({ waitUntil: 'commit' }).catch(() => {}); await p.waitForTimeout(400);
+      ok(await p.$eval('#dlgAcerca', e => !e.open), 'atrás no cerró la hoja');
+      ok(p.url().split('#')[0] === url0.split('#')[0], 'salió de la página');
+      await p.click('#btnAcerca'); await p.waitForTimeout(300);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);           // cerrada de otra forma: se quita la entrada extra
+      const largo1 = await p.evaluate(() => history.length), estado = await p.evaluate(() => history.state);
+      ok(!(estado && estado.climaPyAtras), 'quedó la entrada extra del historial');
+      return `historial ${largo0} → ${largo1}`;
+    });
     await paso('Avisos de tormenta (🔔)', async () => {
       await p.click('#btnAvisos'); await p.waitForTimeout(300);
       return 'aria-pressed=' + await p.$eval('#btnAvisos', e => e.getAttribute('aria-pressed')) + ' (el navegador de prueba niega notificaciones)';

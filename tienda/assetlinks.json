@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.d7lopez_cpu.climapy",
+      "sha256_cert_fingerprints": [
+        "REEMPLAZAR:CON:LA:HUELLA:DE:LA:LLAVE:DE:PWABUILDER",
+        "REEMPLAZAR:CON:LA:HUELLA:DE:FIRMA:DE:APPS:DE:GOOGLE:PLAY"
+      ]
+    }
+  }
+]
