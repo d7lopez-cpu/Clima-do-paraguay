@@ -32,9 +32,9 @@ function espiar() {                                                 // se inyect
   window.AudioContext = function (...a) { E.contextos++; const c = new AC(...a); E.ctx = c; return c; };
   window.AudioContext.prototype = AC.prototype;
 }
-async function abrir(b, d, prefs) {
+async function abrir(b, d, prefs, extra = {}) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: 'es-PY', timezoneId: 'America/Asuncion' });
-  await ctx.addInitScript(([d, p]) => { localStorage.setItem('clima-py-datos', JSON.stringify({ t: Date.now(), datos: d })); localStorage.setItem('clima-py-anim', JSON.stringify(p)); }, [d, prefs]);
+  await ctx.addInitScript(([d, p, x]) => { localStorage.setItem('clima-py-datos', JSON.stringify({ t: Date.now(), datos: d })); localStorage.setItem('clima-py-anim', JSON.stringify(p)); for (const k in x) localStorage.setItem(k, x[k]); }, [d, prefs, extra]);
   await ctx.addInitScript(espiar);
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
@@ -229,10 +229,10 @@ const PALABRA = { viento: /brisa|\bviento\b(?! fuerte de)|viento fuerte/, lluvia
   await ctx.close();
 
   console.log('D) Música navideña');
-  ({ ctx, page, errs } = await abrir(b, datos, { volumen: 0.6 }));
+  ({ ctx, page, errs } = await abrir(b, datos, { volumen: 0.6 }, { 'clima-py-navidad': 'no' }));   // sin decoración, sea cual sea la fecha de hoy
   const mus = () => page.evaluate(() => { const e = window.climaSonido.estado(); return e && { ...e.musica, contexto: e.contexto, g: e.ganancias }; });
   await page.evaluate(() => localStorage.setItem('clima-py-navidad-musica', 'quizás'));
-  ok(await page.evaluate(() => document.documentElement.classList.contains('navidad')) === false, 'hoy (noviembre) la decoración automática no está activa');
+  ok(await page.evaluate(() => document.documentElement.classList.contains('navidad')) === false, 'con la decoración en «Nunca» no está activa');
   let suena = await page.evaluate(() => window.climaSonido.musicaNavidad(true));
   ok(suena === false && (await espia(page)).contextos === 0 && await page.evaluate(() => localStorage.getItem('clima-py-navidad-musica')) === 'si', 'sin decoración navideña la música no suena ni crea audio (la preferencia sí queda en «si»)');
   await page.evaluate(() => window.climaSonido.musicaNavidad(false));

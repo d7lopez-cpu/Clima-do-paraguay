@@ -315,3 +315,52 @@
   $('acercaInstalar').addEventListener('click', () => { dlgAcerca.close(); $('btnInstalar').click(); });
   dlgAcerca.addEventListener('close', () => { $('btnAcerca').focus(); });
   dlgAcerca.addEventListener('click', e => { if (e.target === dlgAcerca) dlgAcerca.close(); });   // tocar fuera de la hoja la cierra
+
+  // ---- App de Google Play e instalada: sin «Instalar» y con el botón atrás de Android ----
+  // Dentro de la app de Google Play (Trusted Web Activity) Chrome abre la página con document.referrer «android-app://…»;
+  // se recuerda en la pestaña porque al recargar se pierde. Instalada o desde Play, ofrecer «Instalar» no tiene sentido.
+  const enAppPlay = (() => {
+    try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('clima-py-twa', '1'); return sessionStorage.getItem('clima-py-twa') === '1'; }
+    catch (e) { return document.referrer.startsWith('android-app://'); }
+  })();
+  const yaInstalada = enAppPlay || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  document.documentElement.classList.toggle('app-play', enAppPlay);
+  document.documentElement.classList.toggle('instalada', !!yaInstalada);
+  if (yaInstalada) {
+    $('btnInstalar').hidden = true; $('acercaComoInstalar').hidden = true;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = null; $('btnInstalar').hidden = true; });
+  }
+
+  // El botón atrás del celular cierra primero lo que esté abierto (hojas, menús, buscador de lugares, comparación) en vez de
+  // salir de la app. Mientras algo está abierto hay una entrada extra en el historial; al cerrarlo de otra forma, se quita.
+  const abiertos = [
+    { esta: () => dlgAnim.open, cerrar: () => dlgAnim.close() },
+    { esta: () => dlgAcerca.open, cerrar: () => dlgAcerca.close() },
+    { esta: () => { const m = $('menuCompartir'); return !!m && !m.hidden; }, cerrar: () => menuCompartir(false) },
+    { esta: () => !$('lugares').hidden, cerrar: () => { $('lugares').hidden = true; } },
+    { esta: () => cabecera.classList.contains('menu-abierto'), cerrar: () => abrirMenu(false) },
+    { esta: () => !$('comparar').hidden, cerrar: () => { $('comparar').hidden = true; } },
+  ];
+  let guardaAtras = false, quitandoGuarda = false, esperaAtras = 0;
+  function sincronizarAtras() {
+    clearTimeout(esperaAtras);
+    esperaAtras = setTimeout(() => {                 // espera un momento: cerrar el menú y abrir una hoja con el mismo toque cuenta como «sigue abierto»
+      const hay = abiertos.some(a => a.esta());
+      try {
+        if (hay && !guardaAtras) { history.pushState({ climaPyAtras: 1 }, '', location.href); guardaAtras = true; }
+        else if (!hay && guardaAtras && !quitandoGuarda) { quitandoGuarda = true; history.back(); }
+      } catch (e) { /* sin historial (archivo local) */ }
+    }, 60);
+  }
+  window.addEventListener('popstate', () => {
+    guardaAtras = false;
+    if (quitandoGuarda) { quitandoGuarda = false; sincronizarAtras(); return; }
+    const a = abiertos.find(x => x.esta());
+    if (a) a.cerrar();
+    escribirHash();
+    sincronizarAtras();
+  });
+  const vigiaAtras = new MutationObserver(sincronizarAtras);
+  [dlgAnim, dlgAcerca, $('lugares'), cabecera, $('comparar'), $('detalle')].forEach(el => {
+    if (el) vigiaAtras.observe(el, { attributes: true, attributeFilter: ['open', 'hidden', 'class'], subtree: el.id === 'detalle' });
+  });

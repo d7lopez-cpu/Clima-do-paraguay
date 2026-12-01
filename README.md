@@ -49,7 +49,9 @@ sw.js                 service worker: abre la app sin internet (va en la raíz p
 css/estilos.css       el diseño
 js/geo.js             datos geográficos: departamentos, distritos, países vecinos y ciudades (GEO)
 js/01…12-*.js         el código de la app, dividido por temas (ver abajo)
-img/                  logo ñandutí (tricolor y navideño) e íconos de la app instalada
+img/                  logo ñandutí (tricolor y navideño), íconos de la app instalada y capturas (img/capturas/)
+privacidad.html       política de privacidad (la pide Google Play)
+tienda/               Google Play: guía paso a paso, imagen destacada y plantilla de assetlinks.json
 fonts/                Fraunces e Inter (licencia OFL), con las letras del guaraní ĩ ũ ẽ ỹ
 scripts/              herramientas: robot del clima, revisión automática, generadores de íconos y del ñandutí
 pruebas/              pruebas automáticas de la app (ver «Probar que nada esté roto»)
@@ -69,7 +71,7 @@ pruebas/              pruebas automáticas de la app (ver «Probar que nada est�
 | `js/07-ajustes.js` | Panel de ajustes (Animación, Sonido, Navidad) y vista previa de climas |
 | `js/08-navidad.js` | Decoración navideña automática, logo festivo, guirnalda y saludo |
 | `js/09-detalle.js` | Resumen nacional, lista de ciudades y detalle: portada, tarjetas, pronóstico por horas y 7 días |
-| `js/10-acciones.js` | Lo que hace la persona: elegir ciudad, favoritas, compartir, buscar, cerca de mí, avisos, menú |
+| `js/10-acciones.js` | Lo que hace la persona: elegir ciudad, favoritas, compartir, buscar, cerca de mí, avisos, menú; botón atrás de Android y app de Google Play |
 | `js/11-idioma.js` | Español y guaraní (diccionario y frases con datos variables) |
 | `js/12-arranque.js` | Arranque de la app y registro del service worker |
 
