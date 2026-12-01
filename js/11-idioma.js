@@ -10,19 +10,21 @@
   const GN = {
     // --- pantalla principal ---
      "Sin conexión · usando datos guardados": "Ndaipóri internet · oñemoĩ marandu oñeñongatúva",
-     "Instalar": "Emoĩ", "Radar de lluvia": "Radar ama rehegua", "Rutas": "Tape", "Buscar lugar": "Eheka tenda", "Comparar": "Ñembojoja", "Cerca de mí": "Che ag̃ui", "Actualizar": "Mbopyahu",
+     "Instalar": "Emoĩ", "Tema": "Sa'y", "Sonido": "Pu", "Avisos": "Marandu", "Radar de lluvia": "Radar ama rehegua", "Rutas": "Tape", "Buscar lugar": "Eheka tenda", "Comparar": "Ñembojoja", "Cerca de mí": "Che ag̃ui", "Actualizar": "Mbopyahu",
     "Cargando el clima…": "Oñembyaty ára marandu…", 
     "Usa Ctrl + rueda para hacer zoom": "Eipuru Ctrl + rueda embotuicha térã emomichĩ hag̃ua",
     "Ahora": "Ko'ág̃a",   "Pausar": "Mbopyta", "Reanudar": "Eñepyrũ jey",
     "Reproducir": "Emboguata",  "Radar desactivado": "Radar oñemboyke", "Radar sin datos": "Radar ndaipóri marandu",
     "Conectando con el radar…": "Ojejoaju radar ndive…",
+    "Pellizca para hacer zoom · arrastra para mover · toca un departamento para filtrar · con zoom se ven los distritos":
+      "Pellizca embotuicha hag̃ua · egueru emongu'e hag̃ua · epoko peteĩ departamento emoĩporã hag̃ua · embotuicha vove ojehecha umi distrito",
     "Ctrl + rueda o pellizca para zoom · arrastra para mover · toca un departamento para filtrar · con zoom se ven los distritos":
       "Ctrl + rueda térã pellizca embotuicha hag̃ua · egueru emongu'e hag̃ua · epoko peteĩ departamento emoĩporã hag̃ua · embotuicha vove ojehecha umi distrito",
     "Ciudades": "Táva", "Orden: nombre": "Ñemohenda: téra", "Mayor valor primero": "Tuichavéva peteĩha", "Menor valor primero": "Michĩvéva peteĩha",
     "Datos del clima:": "Ára marandu:", "(modelos ECMWF, GFS, ICON y GEM) · observaciones:": "(modelo ECMWF, GFS, ICON ha GEM) · ojehecháva:",
     "(METAR de aeropuertos) · radar:": "(METAR aeropuerto-gua) · radar:", "Límites:": "Rembe'y:", "(dominio público)": "(opavavepegua)",
     "Se actualiza solo cada 30 minutos mientras la página está visible": "Ijehegui oñemopyahu opa 30 minuto ko página ojehecha aja",
-    "Mapa": "Yvy ra'ãnga", "Opacidad": "Opacidad",
+    "Mapa": "Yvy ra'ãnga", "Opacidad": "Hesakã'ỹ",
     // --- textos de ayuda (atributos title / aria-label / placeholder) ---
     "Acercar": "Embotuicha", "Alejar": "Emomichĩ", "Activar el sonido del clima": "Emoñepyrũ ára pu", "Silenciar el sonido del clima": "Emokirirĩ ára pu",
     "Avisar de tormentas en tus ciudades favoritas (con la app abierta)": "Emomarandu aratiri rehe nde táva jeporavopyre-pe (app ojeipe'a aja)",
@@ -76,9 +78,9 @@
     "Sensación térmica muy alta: hidrátate y evita el sol del mediodía": "Ñandu hakuha ijyvate: eñemboy ha ekañy kuarahy mbytépe guive",
     "Calor extremo: hidrátate y evita el sol en las horas centrales del día": "Hakuha tuichaiterei: eñemboy ha ekañy kuarahy mbytépe guive",
     "Frío intenso: abrígate bien": "Ro'y hatã: eñemoĩ porã ao",
-    "Compartir": "Compartir", "Compartir el clima de esta ciudad": "Compartir el clima de esta ciudad", "WhatsApp": "WhatsApp", "Enviar el clima por WhatsApp": "Enviar el clima por WhatsApp",
+    "WhatsApp": "WhatsApp", "Enviar el clima por WhatsApp": "Enviar el clima por WhatsApp",
     "Enlace copiado": "Enlace copiado", "No se pudo copiar el enlace": "No se pudo copiar el enlace",
-    "Copiar enlace": "Ekopia enlace", "Compartir postal": "Compartir postal", "Postal guardada en Descargas": "Postal oñeñongatu Descargas-pe", "No se pudo armar la postal": "Ndaikatúi ojejapo postal",
+    "Copiar enlace": "Ekopia enlace", "Postal guardada en Descargas": "Postal oñeñongatu Descargas-pe", "No se pudo armar la postal": "Ndaikatúi ojejapo postal",
     "Acerca de Clima PY": "Clima PY rehegua", "Clima de la ciudad elegida": "Ára táva poravopyrépe", "Mapa del clima": "Ára mapa",
     "Vista previa:": "Jehecha ypy:", "Volver al clima real": "Ejevy ára añeteguápe", "Lluvia, helada, fumigación y suelo": "Ama, ro'ysã, fumigación ha yvy",
     "Día de la Virgen de Caacupé": "Tupãsy Caacupe ára", "Virgen de Caacupé": "Tupãsy Caacupe", "Ver los fuegos artificiales (30 s)": "Ehecha fuegos artificiales (30 s)", "La medianoche del 8 (Caacupé), del 24 y del 31": "Pyhare mbytépe 8 (Caacupe), 24 ha 31",
@@ -110,16 +112,81 @@
     "Idioma: Español": "Ñe'ẽ: Español", "Idioma: Avañe'ẽ (guaraní)": "Ñe'ẽ: Avañe'ẽ (guaraní)",
     "Menú": "Menu", "Menú: idioma, tema, sonido y más": "Menu: ñe'ẽ, sa'y, ryapu ha hetave", "Pronóstico": "Ára oúva",
     "Visibilidad": "Hecha", "Salida del sol": "Kuarahy osẽ", "Puesta del sol": "Kuarahy oike",
-    "Creado por": "Ojapo", "Para el campo": "Kokuépe guarã", "Lunes": "Arateĩ", "Martes": "Arakõi", "Miércoles": "Araapy", "Jueves": "Ararundy", "Viernes": "Arapo", "Sábado": "Arapokõi", "Domingo": "Arapokõindy"
+    "Creado por": "Ojapo", "Para el campo": "Kokuépe guarã", "Lunes": "Arateĩ", "Martes": "Arakõi", "Miércoles": "Araapy", "Jueves": "Ararundy", "Viernes": "Arapo", "Sábado": "Arapokõi", "Domingo": "Arapokõindy",
+    // --- traducciones propuestas (diciembre 2026): para revisar con alguien bilingüe ---
+    "Cambiar a grados Fahrenheit": "Embohasa gráu Fahrenheit-pe", "Cambiar a grados Celsius": "Embohasa gráu Celsius-pe",
+    "Unidad": "Ha'ãha", "Efectos": "Efecto-kuéra", "Ajustes": "Ñemboheko", "Ajustes de animación": "Ñemboheko ñemomýi rehegua",
+    "Cerrar saludo": "Emboty maitei", "Compartir": "Emoherakuã", "Compartir el clima de esta ciudad": "Emoherakuã ko táva ára reko",
+    "Una imagen con el paisaje y el clima de ahora, para WhatsApp o los estados": "Peteĩ ra'ãnga tenda ha ára reko ko'ág̃agua ndive, WhatsApp térã estado-pe g̃uarã",
+    "Compartir postal": "Emoherakuã postal", "Vista del pronóstico": "Ára marandu jehecha", "¿Cómo se calcula?": "Mba'éicha ojekuaa?",
+    "Lluvia últimos 7 días": "Ama 7 ára ohasávape", "Lluvia prevista 7 días": "Ama oúva 7 árape", "Sin riesgo": "Ndaipóri kyhyjerã",
+    "Seco": "Ipiru", "Adecuado": "Iporã", "Húmedo": "Iñakỹ", "Saturado": "Iñakỹeterei", "Helada": "Ro'ysã", "Humedad del suelo": "Yvy humedad",
+    "Fumigar:": "Pohã ñemosarambi:", "Agua de la semana:": "Y ko semana-pe:", "Siembra:": "Ñemitỹ:",
+    "Suelo con humedad y sin lluvias fuertes cerca: buenas condiciones para sembrar.": "Yvy iñakỹ ha ndaipóri ama hatã ag̃ui: iporã oñemitỹ hag̃ua.",
+    "Suelo muy húmedo o lluvia fuerte cerca: mejor esperar para entrar con máquinas o sembrar.": "Yvy iñakỹeterei térã ama hatã oúta: iporãve eha'arõ eike hag̃ua máquina ndive térã emitỹ hag̃ua.",
+    "Suelo seco y poca lluvia a la vista: atención al riego y a la siembra.": "Yvy ipiru ha sa'i ama ojehecha: ema'ẽ porã ñemboy ha ñemitỹre.",
+    "Orientativo, con datos de modelos de Open-Meteo para este punto. Fumigar: viento de 3 a 15 km/h, sin lluvia, menos de 30 °C y humedad de 45 % o más.":
+      "Ñehesa'ỹijorã, Open-Meteo modelo marandu ndive ko tendápe. Pohã ñemosarambi: yvytu 3 guive 15 km/h peve, ama'ỹre, 30 °C-gui michĩve ha humedad 45 % térã hetave.",
+    "No se pudieron cargar los datos para el campo. Revisa tu conexión.": "Ndaikatúi oñembyaty kokue marandu. Ehecha nde internet.",
+    "(dominio público) · distritos: INE Paraguay": "(opavavéva mba'e) · distrito: INE Paraguay",
+    "Se actualiza solo cada 15 minutos mientras la página está visible": "Oñemopyahu ijehegui 15 minuto rehe, página ojehecha aja",
+    "Secciones de ajustes": "Ñemboheko pehẽ", "Animación": "Ñemomýi", "Navidad": "Tupã Ñuãhẽ",
+    "Tu dispositivo pide reducir el movimiento: la animación se muestra quieta.": "Ne mba'e'oka ojerure sa'ive ñemomýi: ñemomýi ojehechauka oñemomýi'ỹre.",
+    "General": "Tuichakue", "Fondo animado": "Hapykuegua omýiva", "Paisaje animado": "Tenda ra'ãnga omýiva",
+    "Intensidad": "Imbaretekue", "Suave": "Mbegue", "Normal": "Jepiguáicha", "Intensa": "Imbarete",
+    "Calidad": "Iporãkue", "Automática": "Ijeheguiete", "Alta": "Yvate", "Ahorro de batería": "Batería ñeñongatu",
+    "Usa todo el detalle y lo baja sola si tu equipo va lento.": "Oipuru opa mba'emimi ha omboguejy ijehegui nde mba'e'oka mbeguéramo.",
+    "Relámpagos": "Aravera", "Efectos especiales": "Efecto especial-kuéra", "(arcoíris, estrellas fugaces, calor, lapachos)": "(arcoíris, mbyja oguejýva, haku, tajy)",
+    "Vista previa": "Jehecha ypy", "Mira cómo se vería otro clima u otro momento del día. No cambia el pronóstico.": "Ehecha mba'éichapa ojehecháta ambue ára reko térã ambue aravo. Ndomoambuéi ára marandu.",
+    "Momento del día": "Ára aravo", "Mostrando el clima real.": "Ojehechauka ára reko añetegua.",
+    "Volumen": "Ipu mbarete", "El sonido se enciende con el botón de sonido de arriba.": "Pu oñemyendy yvate gotyo oĩva pu votõ rupive.",
+    "Decoración de fiestas del 1 de diciembre al 6 de enero. Todo es opcional.": "Arete jeguaka jasypakõi 1 guive jasyteĩ 6 peve. Opa mba'e ikatu reiporavo.",
+    "Decoración navideña": "Tupã Ñuãhẽ jeguaka", "Siempre": "Akóinte", "Nunca": "Araka'eve",
+    "Automática: del 1 de diciembre al 6 de enero (Reyes).": "Ijeheguiete: jasypakõi 1 guive jasyteĩ 6 peve (Reyes).",
+    "Detalles": "Mba'emimi", "Luces que parpadean": "Tesape omimbipáva", "Parpadeo suave y encadenado de la guirnalda": "Guirnalda omimbi mbeguekatu ha oñondive",
+    "Música navideña": "Tupã Ñuãhẽ purahéi", "Caja de música suave mientras la app está abierta": "Purahéi ryru mbeguekatu app ojepe'a aja",
+    "Volumen de la música": "Purahéi ipu mbarete", "Cuenta regresiva": "Ára papapy", "Días que faltan para Navidad y Año Nuevo": "Mboy ára hembyre Tupã Ñuãhẽ ha Ary Pyahu peve",
+    "Fuegos artificiales": "Tata yvágape", "Automática: el 8 de diciembre. Con «Siempre» podés ver cómo queda antes de tiempo.": "Ijeheguiete: jasypakõi 8-pe. «Akóinte» ndive ikatu rehecha mba'éichapa ojehecha ára og̃uahẽ mboyve.",
+    "Restablecer valores predeterminados": "Emoĩjey ñemboheko ypykue", "Listo": "Oĩma", "El clima de": "Ára reko",
+    ": temperatura, lluvia, viento y pronóstico por horas y por días, con datos para el campo (lluvia acumulada, helada, horas para fumigar y humedad del suelo), en español y en guaraní, con el ñandutí como sello.":
+      ": hakuha, ama, yvytu ha ára marandu aravo ha ára rehe, kokuépe g̃uarã marandu ndive (ama oñembyatýva, ro'ysã, pohã ñemosarambi aravo ha yvy humedad), castellano ha guaraníme, ñandutí ndive sello ramo.",
+    "Instalarla en el celular": "Emoĩ celular-pe", "Instalar app": "Emoĩ app", "Agregar a la pantalla de inicio": "Emoĩ pantalla ñepyrũháme",
+    "botón": "votõ", "Agregar a inicio": "Emoĩ ñepyrũháme", "Instalar Clima PY": "Emoĩ Clima PY",
+    "Instalada abre como una app y funciona aunque no haya internet, con los últimos datos guardados.": "Oñemoĩ rire ojepe'a app-icha ha oiko ndaipóriramo jepe internet, umi marandu ipahaitéva oñeñongatúva ndive.",
+    "Privacidad": "Ñemi",
+    "Clima PY no pide cuenta ni guarda datos personales. Tus favoritas y ajustes quedan solo en tu celular. La ubicación se usa únicamente cuando tocas «Cerca de mí», para elegir la ciudad más cercana, y no se envía a ningún lado.":
+      "Clima PY nomba'eporandúi cuenta ha nonongatúi nde marandu. Ne jeporavopyre ha ñemboheko opyta ne celular-pe añoite. Ne renda ojeporu «Che ag̃ui» repokóramo añoite, ojeporavo hag̃ua táva ag̃uĩvéva, ha nomondói mamove.",
+    "Política de privacidad completa": "Ñemi rehegua política tuichakue", "De dónde salen los datos": "Moõgui ou umi marandu",
+    "Clima y pronóstico:": "Ára reko ha ára marandu:", "(modelos ECMWF, GFS, ICON y GEM)": "(modelo ECMWF, GFS, ICON ha GEM)",
+    "Mediciones de aeropuertos:": "Aeropuerto medición:", "Radar de lluvia:": "Radar ama rehegua:",
+    "263 ciudades y localidades de Paraguay": "263 táva ha tavami Paraguáipe", "Mapas: geoBoundaries, Natural Earth e INE Paraguay": "Mapa: geoBoundaries, Natural Earth ha INE Paraguay",
   };
   const DIAS_GN = { dom: "Arapokõindy", lun: "Arateĩ", mar: "Arakõi", mié: "Araapy", jue: "Ararundy", vie: "Arapo", sáb: "Arapokõi" };
   const diaGN = x => DIAS_GN[x.toLowerCase().replace('.', '')] || x;
   const NIVEL_UV_GN = { "extremo": "hatãeterei", "muy alto": "ijyvateterei", "alto": "ijyvate", "moderado": "mbytépe" };
   const CAPA_GN = { "temperatura": "hakuha", "humedad": "humedad", "viento": "yvytu", "lluvia": "ama" };
+  // modo campo: días y ventanas de horas («hoy de 11:00 a 15:00», «desde hoy 20:00 hasta mañana 06:00»)
+  const diaLargoGN = x => ({ hoy: 'ko árape', 'mañana': "ko'ẽrõ" })[x] || diaGN(x.slice(0, 3).replace('mie', 'mié').replace('sab', 'sáb'));
+  const ventanasGN = t => t.replace(/desde (\S+) (\d\d:\d\d) hasta (\S+) (\d\d:\d\d)/g, (m, a, b, c, d) => `${diaLargoGN(a)} ${b} guive ${diaLargoGN(c)} ${d} peve`)
+    .replace(/(hoy|mañana|domingo|lunes|martes|miércoles|jueves|viernes|sábado) de (\d\d:\d\d) a (\d\d:\d\d)/g, (m, a, b, c) => `${diaLargoGN(a)} ${b} guive ${c} peve`).replace(/ y /g, ' ha ');
+  const MES_GN = { ene: 'jasyteĩ', feb: 'jasykõi', mar: 'jasyapy', abr: 'jasyrundy', may: 'jasypo', jun: 'jasypoteĩ', jul: 'jasypokõi', ago: 'jasypoapy', sep: 'jasyporundy', oct: 'jasypa', nov: 'jasypateĩ', dic: 'jasypakõi' };
+  const MOTIVO_GN = { 'viento fuerte o ráfagas': 'yvytu hatã térã yvytu pochy', 'falta de viento (el producto queda suspendido)': "yvytu'ỹ (pohã opyta yvatégui)",
+    'probabilidad de lluvia': 'ama ikatuha', 'calor': 'haku', 'aire muy seco': 'yvytu ipirueterei' };
   const SUB = x => traducir(x);
   // Frases completas con datos variables (se aplican al texto entero)
   const UV_CORTO_GN = { "Bajo": "michĩ", "Moderado": "mbytépe", "Alto": "ijyvate", "Muy alto": "ijyvateterei", "Extremo": "hatãeterei" };
   const GN_PATRONES = [
+    [/^(dom|lun|mar|mié|jue|vie|sáb) (\d+) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic) · (\d\d:\d\d)$/, m => `${diaGN(m[1])} ${m[2]} ${MES_GN[m[3].slice(0, 3)]} · ${m[4]}`],
+    [/^Máx (.+)$/, m => `Yvate ${m[1]}`], [/^Mín (.+)$/, m => `Iguy ${m[1]}`],
+    [/^Humedad del suelo a 3–9 cm \((.+)\)$/, m => `Yvy humedad 3–9 cm-pe (${m[1]})`],
+    [/^Helada · mínima (.+?) (?:el )?(hoy|mañana|domingo|lunes|martes|miércoles|jueves|viernes|sábado)$/, m => `Ro'ysã · iguyvevéva ${m[1]} ${diaLargoGN(m[2])}`],
+    [/^Helada fuerte (\S+) \((.+)\)$/, m => `Ro'ysã hatã ${diaLargoGN(m[1])} (${m[2]})`],
+    [/^Riesgo (\S+) \((.+)\)$/, m => `Kyhyjerã ${diaLargoGN(m[1])} (${m[2]})`],
+    [/^horas aptas (.+)\.$/, m => `aravo iporãva: ${ventanasGN(m[1])}.`],
+    [/^sin horas aptas en las próximas 24 h, sobre todo por (.+)\.$/, m => `ndaipóri aravo iporãva 24 aravo oúvape, ko'ã mba'ére: ${MOTIVO_GN[m[1]] || m[1]}.`],
+    [/^(sobran|faltan) unos (.+?) \(lluvia prevista menos lo que pierden los cultivos por evaporación\)\.$/,
+      m => `${m[1] === 'sobran' ? 'opytave' : 'oikotevẽve'} ${m[2]} (ama oúva, oñemboykévo y okañýva ñemitỹgui evaporación rupi).`],
+    [/^Suelo seco, pero se esperan (.+?) esta semana: conviene sembrar después de esa lluvia\.$/, m => `Yvy ipiru, ha katu oúta ${m[1]} ko semana-pe: iporãve emitỹ upe ama rire.`],
     [/^Faltan? (\d+) días? para (Navidad|Año Nuevo)$/, m => `Hembyre ${m[1]} ára ${m[2] === 'Navidad' ? 'Tupã Ñuãhẽ' : 'Ary Pyahu'} peve`],
     [/^Próximos (\d+) días$/, m => `Ára oúva (${m[1]})`],
     [/^Sensación (.+)$/, m => `Ñandu ${m[1]}`],
@@ -200,7 +267,7 @@
   const tr = s => idioma === 'gn' ? traducir(s) : s;
 
   // --- aplicar la traducción a la página (y a todo lo que la app dibuje después) ---
-  const memoTxt = new WeakMap(), memoAttr = new WeakMap(), ATRS_TR = ['title', 'aria-label', 'placeholder'];
+  const memoTxt = new WeakMap(), memoAttr = new WeakMap(), ATRS_TR = ['title', 'aria-label', 'placeholder', 'data-txt'];
   const enMapa = el => !!el && el.id !== 'mapa' && !!el.closest('#mapa');           // el dibujo del mapa solo tiene nombres y cifras: se salta
   function traducirTexto(n) {
     const v = n.nodeValue, m = memoTxt.get(n);

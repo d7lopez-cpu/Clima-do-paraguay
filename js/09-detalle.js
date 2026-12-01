@@ -205,7 +205,7 @@
         ${dato('paraguas', 'Prob. de lluvia hoy', v(prob !== null, prob + '%'))}
         ${vis !== null ? dato('ojo', 'Visibilidad', vis >= 10000 ? Math.round(vis / 1000) + ' km' : (vis / 1000).toFixed(1).replace('.', ',') + ' km') : ''}
         ${dato('luna', 'Luna', `${L.t} · ${L.ilum}%`)}
-        ${d ? dato('hoja', 'Calidad del aire', '…', 'aireDato') : ''}
+        ${d ? dato('hoja', 'Calidad del aire', '…', 'aireDato').replace('class="dato"', `class="dato${(8 + (vis !== null ? 1 : 0)) % 2 === 0 ? ' dato-ancho' : ''}"`) : ''}
         ${a && esNumero(a.apparent_temperature) ? htmlTerere(a) : ''}
         ${d ? htmlSol(d) : `${dato('amanecer', 'Amanecer', falta)}${dato('atardecer', 'Atardecer', falta)}`}
       </div>
@@ -288,13 +288,15 @@
     }
     const uvMax = d.daily.uv_index_max[0];
     if (esNumero(uvMax) && uvMax >= 3) {
-      let tramo = '';
+      let tramo = '', paso = false;
       if (Array.isArray(d.hourly.uv_index)) {
         const hoy = String(d.daily.time[0]), hs = [];
         d.hourly.time.forEach((h, k) => { if (String(h).startsWith(hoy) && d.hourly.uv_index[k] >= 3) hs.push(+String(h).slice(11, 13)); });
         if (hs.length) tramo = ` entre las ${String(Math.min(...hs)).padStart(2, '0')}:00 y las ${String(Math.max(...hs) + 1).padStart(2, '0')}:00`;
+        const ahora = a && typeof a.time === 'string' ? +a.time.slice(11, 13) : NaN;   // de noche, cuando el sol fuerte ya pasó, el aviso sobra
+        paso = hs.length > 0 && Number.isFinite(ahora) && String(a.time).startsWith(hoy) && ahora >= Math.max(...hs) + 1;
       }
-      r.push({ ic: 'uv', fuerte: uvMax >= 8, t: `UV ${NIVEL_UV(uvMax)} hoy (${Math.round(uvMax)}): usa protector solar${tramo}${uvMax >= 8 ? ', gorra y busca sombra' : ''}` });
+      if (!paso) r.push({ ic: 'uv', fuerte: uvMax >= 8, t: `UV ${NIVEL_UV(uvMax)} hoy (${Math.round(uvMax)}): usa protector solar${tramo}${uvMax >= 8 ? ', gorra y busca sombra' : ''}` });
     }
     if ([95, 96, 99].includes(a.weather_code)) r.push({ ic: 'tormenta', fuerte: 1, t: 'Tormenta eléctrica en la zona ahora' });
     if (esNumero(a.wind_speed_10m) && a.wind_speed_10m >= UMBRAL_VIENTO_FUERTE) r.push({ ic: 'viento', fuerte: 1, t: `Viento fuerte: ${Math.round(a.wind_speed_10m)} km/h` });

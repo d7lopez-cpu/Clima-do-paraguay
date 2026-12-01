@@ -265,6 +265,8 @@ h1 { font-family: var(--fuente-titulo); font-weight: 600; font-size: var(--t-log
 .buscador input { width: 100%; min-height: 44px; padding: 0 var(--e-4) 0 42px; border-radius: var(--r-m); border: 1px solid var(--borde); background: var(--vidrio); font-size: 0.95rem; }
 :root[data-tema=claro] .buscador input { box-shadow: var(--sombra); }
 .buscador input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.solo-tactil { display: none; }
+@media (pointer: coarse), (hover: none) { .solo-tactil { display: block; } .solo-mouse { display: none; } }
 .lugares { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; }
 @media (max-width: 900px) {
   .cabecera { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "menu marca estado" "buscador buscador buscador" "panel panel panel"; gap: var(--e-3); }
@@ -280,6 +282,8 @@ h1 { font-family: var(--fuente-titulo); font-weight: 600; font-size: var(--t-log
   .cabecera.menu-abierto .menu-panel { display: flex; }
   .pref { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pref .btn { padding: 0 var(--e-2); }
+  .pref .btn[data-txt] { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 4px; }
+  .pref .btn[data-txt]::after { content: attr(data-txt); font-size: var(--t-mini); font-weight: 500; line-height: 1.1; }
   .acciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* las cuatro acciones son una barra de herramientas: ícono arriba, texto corto abajo */
   .acciones button { flex-direction: column; gap: 3px; min-height: 58px; padding: 6px 4px; font-size: var(--t-mini); white-space: normal; overflow-wrap: normal; }
@@ -430,6 +434,7 @@ html.navidad { --nd-trama: #4ade80; --nd-anillo: #f87171; --nd-petalo: #86efac; 
 .dato[data-c=paraguas] { --c: var(--c-par); } .dato[data-c=ojo] { --c: var(--c-vis); } .dato[data-c=luna] { --c: var(--c-luna); }
 .dato[data-c=hoja] { --c: var(--c-aire); } .dato[data-c=amanecer], .dato[data-c=atardecer] { --c: var(--c-uv); }
 /* índice tereré: tarjeta ancha con la guampa, la nota (0 a 10), la frase y una barra de 10 tramos en verde yerba */
+.dato.dato-ancho { grid-column: 1 / -1; }
 .dato.dato-terere { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic txt" "ic barra"; row-gap: 8px; align-items: center; }
 .dato[data-c=guampa] { --c: var(--monte); --ic-2: var(--tierra); }
 .terere-texto { grid-area: txt; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -449,7 +454,7 @@ html.navidad { --nd-trama: #4ade80; --nd-anillo: #f87171; --nd-petalo: #86efac; 
 @media (max-width: 560px) { .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dato { padding: 11px 12px; column-gap: 10px; } .dato > :first-child { width: 26px; height: 26px; } }
 /* celulares angostos (o con letra agrandada por el sistema): ícono arriba y el valor con todo el ancho, así no se parte en 3 líneas */
 @media (max-width: 420px) {
-  .dato { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ic" "val" "lab"; row-gap: 3px; align-items: start; }
+  .dato { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ic" "val" "lab"; row-gap: 3px; align-items: start; align-content: start; }
   .dato > :first-child { width: 22px; height: 22px; margin-bottom: 2px; }
   .dato b { font-size: 1.05rem; }
   .acciones button { font-size: 0.66rem; padding: 6px 2px; }
@@ -617,8 +622,8 @@ button.stat:hover:not(:disabled) { border-color: var(--borde-fuerte); }
 /* ============ 12. LISTA DE CIUDADES ============ */
 .lista-caja { position: relative; min-height: 460px; align-self: stretch; }
 .lista-wrap { position: absolute; inset: 0; padding: var(--e-4); display: flex; flex-direction: column; min-height: 0; }
-.lista-filtros { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
-.lista-filtros select { flex: 1; min-width: 0; }
+.lista-filtros { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-3); }
+.lista-filtros select { flex: 1 1 10.5rem; min-width: 0; }
 #lista { display: flex; flex-direction: column; gap: 6px; margin-top: var(--e-3); overflow-y: auto; flex: 1; min-height: 0; padding-right: var(--e-1); scrollbar-width: thin; scrollbar-color: var(--borde-fuerte) transparent; }
 .sep { display: flex; align-items: center; gap: 6px; font-size: var(--t-mini); font-weight: 600; color: var(--suave); letter-spacing: 0.06em; text-transform: uppercase; margin: var(--e-1) 2px 0; }
 .sep .ic { width: 13px; height: 13px; color: var(--sel); }
@@ -844,9 +849,9 @@ html.caacupe .saludo-navidad img { width: 76px; height: 76px; border-radius: 16p
 @media (max-width: 900px) { .btn-acerca { margin-left: 0; margin-top: var(--e-2); } .menu-panel .sub { display: flex; flex-direction: column; align-items: flex-start; } }
 
 /* ============ MODO CAMPO (caja plegable en el detalle) ============ */
-.campo > summary { list-style: none; cursor: pointer; margin-bottom: 0; min-height: 44px; }
+.campo > summary { list-style: none; cursor: pointer; margin-bottom: 0; min-height: 44px; position: relative; padding-right: 28px; }
 .campo > summary::-webkit-details-marker { display: none; }
-.campo > summary::after { content: ""; width: 10px; height: 10px; margin-left: auto; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); rotate: 45deg; translate: 0 -3px; transition: rotate var(--d-2); }
+.campo > summary::after { content: ""; position: absolute; left: auto; bottom: auto; right: 6px; top: 14px; background: none; -webkit-mask: none; mask: none; width: 10px; height: 10px; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); rotate: 45deg; translate: 0 -3px; transition: rotate var(--d-2); }
 .campo[open] > summary::after { rotate: 225deg; translate: 0 3px; }
 .campo[open] > summary { margin-bottom: var(--e-3); }
 .campo-sub { color: var(--suave); font-size: var(--t-chico); flex: 1 1 100%; order: 3; }
