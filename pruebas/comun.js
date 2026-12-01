@@ -28,7 +28,7 @@ function crear(REPO) {
     const idx = f => time.map((t, i) => t.startsWith(f) ? i : -1).filter(i => i >= 0);
     return {
       current: cur, minutely_15: { time: [], precipitation: [] },
-      hourly: { time, temperature_2m: T, precipitation_probability: P, weather_code: W, is_day: D, uv_index: U },
+      hourly: { time, temperature_2m: T, precipitation_probability: P, weather_code: W, is_day: D, uv_index: U, wind_speed_10m: time.map((t, k) => Math.round(8 + 6 * Math.sin(k / 5))) },
       daily: {
         time: days, weather_code: [95, 3, 61, 1, 0, 2],
         temperature_2m_max: days.map(f => Math.max(...idx(f).map(i => T[i]))), temperature_2m_min: days.map(f => Math.min(...idx(f).map(i => T[i]))),

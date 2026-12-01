@@ -476,6 +476,16 @@ html.navidad { --nd-trama: #4ade80; --nd-anillo: #f87171; --nd-petalo: #86efac; 
 .mini b { color: var(--texto); font-size: 0.95rem; font-weight: 600; }
 .mini .lluvia { display: inline-flex; align-items: center; gap: 2px; color: color-mix(in oklab, var(--c-dato) 70%, var(--texto)); font-size: var(--t-mini); font-weight: 600; font-variant-numeric: tabular-nums; }
 .mini .lluvia .ic { width: 12px; height: 12px; }
+.mini .viento-h { display: inline-flex; align-items: center; gap: 2px; color: var(--suave); font-size: var(--t-mini); font-variant-numeric: tabular-nums; }
+.mini .viento-h .ic { width: 12px; height: 12px; color: var(--c-vie); }
+.mini .viento-h small { font-size: 0.85em; }
+/* «¿Cómo se calcula?»: la explicación de la probabilidad, plegada */
+.como-calc { margin-top: var(--e-2); }
+.como-calc > summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; color: var(--suave); font-size: var(--t-chico); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.como-calc > summary::-webkit-details-marker { display: none; }
+.como-calc .ayuda { margin-top: var(--e-1); }
+/* fecha y hora de Paraguay bajo la ciudad */
+.hora-local { color: var(--suave); font-size: var(--t-chico); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px var(--temp-sombra); }
 .barra-rango { align-self: stretch; height: 5px; border-radius: 3px; background: var(--borde); margin: 4px 4px 2px; position: relative; }
 .barra-rango i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #7dd3fc, #f4a3c6); }
 .barra-rango i.inc { top: -2px; bottom: -2px; background: var(--borde-fuerte); border-radius: 5px; }
