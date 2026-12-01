@@ -222,16 +222,43 @@
         pDia[f] = promedio(ps);
       });
       const pos = new Map(H.time.map((t, i) => [String(t), i]));
-      d.hourly.precipitation_probability = d.hourly.time.map((t, k) => { const i = pos.get(String(t)); return i != null && pHora[i] !== null ? aMultiplo5(pHora[i]) : d.hourly.precipitation_probability[k]; });
-      d.daily.precipitation_probability_max = d.daily.time.map((f, k) => pDia[f] !== undefined ? aMultiplo5(pDia[f]) : d.daily.precipitation_probability_max[k]);
+      // Probabilidad: el promedio de los ensambles y de la probabilidad propia de Open-Meteo (combinar fuentes distintas compensa los
+      // sesgos de cada una: los ensambles solos daban valores más bajos que los demás servicios)
+      const mezclar = (pe, pb) => esNumero(pb) ? (pe + pb / 100) / 2 : pe;
+      d.hourly.precipitation_probability = d.hourly.time.map((t, k) => { const i = pos.get(String(t)), pb = d.hourly.precipitation_probability[k]; return i != null && pHora[i] !== null ? aMultiplo5(mezclar(pHora[i], pb)) : pb; });
+      d.daily.precipitation_probability_max = d.daily.time.map((f, k) => { const pb = d.daily.precipitation_probability_max[k]; return pDia[f] !== undefined ? aMultiplo5(mezclar(pDia[f], pb)) : pb; });
       d.probFuente = 'ensamble';
+      // Temperatura de consenso: mitad el modelo principal y mitad la mediana de los 4 modelos de ensamble (promediar varios modelos suele
+      // errar menos que uno solo). La máxima y la mínima de cada día se corren lo mismo que las horas de ese día.
+      const porModeloT = {};
+      Object.keys(H).forEach(k => {
+        if (!Array.isArray(H[k]) || !(k === 'temperature_2m' || k.startsWith('temperature_2m_'))) return;
+        const m = MODELOS_ENS.find(x => k.endsWith('_' + x)) || 'unico';
+        (porModeloT[m] = porModeloT[m] || []).push(H[k]);
+      });
+      const modT = Object.values(porModeloT);
+      const tEns = H.time.map((_, i) => {
+        const ms = modT.map(ss => { const v = ss.map(s => s[i]).filter(esNumero).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; }).filter(x => x !== null);
+        return ms.length >= 2 ? promedio(ms) : null;
+      });
+      const T = d.hourly.temperature_2m, T0 = T.slice();
+      d.hourly.time.forEach((t, k) => { const i = pos.get(String(t)); if (i != null && tEns[i] !== null && esNumero(T0[k])) T[k] = Math.round((T0[k] + tEns[i]) * 5) / 10; });
+      const porDia = {};
+      d.hourly.time.forEach((t, k) => { const f = String(t).slice(0, 10); (porDia[f] = porDia[f] || []).push(k); });
+      d.daily.time.forEach((f, k) => {
+        const idx = (porDia[f] || []).filter(j => esNumero(T[j]) && esNumero(T0[j]));
+        if (idx.length < 24) return;
+        const mx = a => Math.max(...idx.map(j => a[j])), mn = a => Math.min(...idx.map(j => a[j]));
+        if (esNumero(d.daily.temperature_2m_max[k])) d.daily.temperature_2m_max[k] += mx(T) - mx(T0);
+        if (esNumero(d.daily.temperature_2m_min[k])) d.daily.temperature_2m_min[k] += mn(T) - mn(T0);
+      });
       try { d.rangoDia = rangosTemperatura(d, H); } catch (err2) { d.rangoDia = null; }   // si falla, solo se omite el rango
       return true;
     } catch (err) { return false; }
   }
-  const notaProb = d => `<p class="ayuda">${d.probFuente === 'ensamble'
-    ? 'Probabilidad de lluvia calculada con ensambles de 4 modelos (ECMWF, GFS, ICON y GEM): porcentaje de simulaciones con lluvia (≥ 0,1 mm por hora; ≥ 1 mm en el día).'
-    : 'Probabilidad básica de Open-Meteo (no se pudo consultar el ensamble de modelos).'}${d.rangoDia ? ' La franja clara detrás de cada barra de temperatura es el rango probable (del 10 % al 90 % de las simulaciones); cuanto más ancha, menos seguros están los modelos.' : ''}</p>`;
+  const notaProb = d => `<details class="como-calc"><summary>¿Cómo se calcula?</summary><p class="ayuda">${d.probFuente === 'ensamble'
+    ? 'La probabilidad de lluvia combina los ensambles de 4 modelos (ECMWF, GFS, ICON y GEM: porcentaje de simulaciones con lluvia, ≥ 0,1 mm por hora y ≥ 1 mm en el día) con la probabilidad de Open-Meteo. La temperatura por hora es el promedio del modelo principal y de esos 4 modelos; cerca de un aeropuerto se corrige con lo medido.'
+    : 'Probabilidad básica de Open-Meteo (no se pudo consultar el ensamble de modelos).'}${d.rangoDia ? ' La franja clara detrás de cada barra de temperatura es el rango probable (del 10 % al 90 % de las simulaciones); cuanto más ancha, menos seguros están los modelos.' : ''}</p></details>`;
 
   // El detalle (humedad, viento, horas, días) se pide solo de la ciudad elegida
   async function cargarDetalle(c) {
@@ -239,7 +266,7 @@
     if (guardado && Date.now() - guardado.t < 5 * 60 * 1000) return guardado.d;
     const url = `${OM.clima}?latitude=${c.lat}&longitude=${c.lon}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl,visibility` +
-      `&hourly=temperature_2m,precipitation_probability,weather_code,is_day,uv_index&minutely_15=precipitation` +
+      `&hourly=temperature_2m,precipitation_probability,weather_code,is_day,uv_index,wind_speed_10m&minutely_15=precipitation` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset` +
       `&timezone=America%2FAsuncion&forecast_days=7`;
     const pEns = pedirEnsamble(c);                       // se pide al mismo tiempo que el pronóstico
@@ -247,9 +274,9 @@
     try { d = await pedirClima(url); }
     catch (e) { const v = leerJSON('clima-py-det-' + c.n, null); if (v && typeof v === 'object' && v.current && v.hourly && v.daily) return v; throw e; }   // sin internet: último detalle guardado (validado)
     if (!d || !d.current || !d.hourly || !d.daily) throw new ErrorApi('datos');
-    conObservacionDetalle(c, d);                         // cerca de un aeropuerto: se usan los valores medidos
     d.proxh = resumirProximaHora(d); delete d.minutely_15;
     aplicarEnsamble(d, await pEns);
+    conObservacionDetalle(c, d);                         // después del consenso de modelos: el dato medido manda en las primeras horas
     guardar('clima-py-det-' + c.n, JSON.stringify(d));
     cacheDetalle.set(c.n, { t: Date.now(), d });
     return d;
@@ -260,7 +287,7 @@
   // En el resto del país se muestra cuánto difiere hoy el modelo de lo medido, para que se pueda juzgar si es realista.
   // Si esta fuente falla (sin internet, bloqueada, etc.), la app sigue funcionando solo con el modelo.
   const URL_METAR = 'https://aviationweather.gov/api/data/metar?bbox=-27.7,-62.7,-19.2,-54.2&hours=3&format=json';
-  const RADIO_OBS = 25, RADIO_REF = 250;             // km: usar el dato medido / mostrar la estación de referencia
+  const RADIO_OBS = 25, RADIO_REF = 250, RADIO_AJUSTE = 150;   // km: usar el dato medido / mostrar la estación de referencia / corregir la temperatura
   const EDAD_OBS = 100 * 60, EDAD_MAX = 3 * 3600;    // segundos: observación "fresca" / máxima edad que se guarda
   let estaciones = [];                               // [{id, nombre, lat, lon, t, temp, hum, viento, dir, pres, wx, modelo, dif}]
   const escObs = x => String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -295,8 +322,25 @@
 
   // Devuelve el "current" del modelo corregido con lo medido en el aeropuerto cercano (si hay uno y es reciente)
   const CODIGOS_LLUVIA = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
+  // Entre 25 y 150 km de un aeropuerto, la temperatura del modelo se corrige con parte de su error medido en ese aeropuerto (el error
+  // de un modelo se parece en toda una región): con todo el peso a 25 km y cada vez menos (a 85 km, un 22 %; a 150 km, un 7 %)
+  function ajusteRegional(c) {
+    const e = estacionCerca(c, RADIO_AJUSTE);
+    if (!e || e.km <= RADIO_OBS || !esNumero(e.s.dif) || Date.now() / 1000 - e.s.t > EDAD_OBS) return null;
+    const w = 0.6 * Math.exp(-(e.km - RADIO_OBS) / 60), dif = limitar(e.s.dif, -5, 5);
+    return { s: e.s, km: e.km, dT: -w * dif };
+  }
   function conObservacion(c, a) {
     const e = a && estacionCerca(c, RADIO_OBS);
+    if (a && (!e || Date.now() / 1000 - e.s.t > EDAD_OBS)) {
+      const aj = ajusteRegional(c);
+      if (!aj || Math.abs(aj.dT) < 0.1 || !esNumero(a.temperature_2m)) return a;
+      const b = Object.assign({}, a);
+      b.temperature_2m = Math.round((a.temperature_2m + aj.dT) * 10) / 10;
+      if (esNumero(b.apparent_temperature)) b.apparent_temperature += aj.dT;
+      b.ajuste = { id: aj.s.id, nombre: aj.s.nombre, km: Math.round(aj.km), dT: Math.round(aj.dT * 10) / 10 };
+      return b;
+    }
     if (!e || Date.now() / 1000 - e.s.t > EDAD_OBS) return a;
     const s = e.s, b = Object.assign({}, a), dT = esNumero(a.temperature_2m) ? s.temp - a.temperature_2m : 0;
     b.temperature_2m = s.temp;
@@ -317,7 +361,7 @@
   function conObservacionDetalle(c, d) {
     const antes = d.current && d.current.temperature_2m;
     d.current = conObservacion(c, d.current);
-    if (!d.current || !d.current.obs || !esNumero(antes)) return;
+    if (!d.current || !(d.current.obs || d.current.ajuste) || !esNumero(antes)) return;
     const dT = d.current.temperature_2m - antes, i0 = horaInicio(d), T = d.hourly.temperature_2m;
     for (let k = 0; k < 12 && i0 + k < T.length; k++) if (esNumero(T[i0 + k])) T[i0 + k] += dT * Math.exp(-k / 4);
   }
@@ -356,6 +400,7 @@
       ? `${icono('dato')}<b>Dato medido</b> (temperatura, humedad, viento y presión) en el ${lugar}, a ${km} km, hace ${haceTxt(s.t)}: ${grados(s.temp)}${UT()}.`
       : `${icono('dato')}<b>Referencia real:</b> el ${lugar}, a ${km} km, midió ${grados(s.temp)}${UT()} hace ${haceTxt(s.t)}.`;
     if (esNumero(s.dif)) txt += usada ? ` El modelo calculaba ${grados(s.modelo)}${UT()} (${difTxt(s.dif)}).` : ` En ese punto el modelo calculaba ${grados(s.modelo)}${UT()} (${difTxt(s.dif)}).`;
+    if (a && a.ajuste && a.ajuste.id === s.id) txt += ` Por eso la temperatura de esta ciudad se corrigió ${a.ajuste.dT > 0 ? '+' : ''}${String(usaF ? Math.round(a.ajuste.dT * 18) / 10 : a.ajuste.dT).replace('.', ',')}°${UT()} (más cerca del aeropuerto, más corrección).`;
     const v = estaciones.filter(x => esNumero(x.dif));
     if (v.length >= 3) {
       const err = promedio(v.map(x => Math.abs(x.dif))), sesgo = promedio(v.map(x => x.dif));

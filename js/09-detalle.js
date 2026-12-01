@@ -150,6 +150,12 @@
   // Portada: ubicación, ñandutí a color detrás de la temperatura, estado, máx/mín y sensación. Con datos parciales (solo el clima
   // actual) ya muestra lo que se sabe; `error`: no se pudo cargar el pronóstico. El paisaje animado (#escena) queda debajo, fijo:
   // al cambiar de ciudad solo se reescribe este bloque, el paisaje no se vuelve a armar.
+  // Fecha y hora de Paraguay bajo el nombre de la ciudad («lun 30 nov · 22:40»); se renueva cada minuto
+  function fechaHoraPY() {
+    const p = {}; new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+    return `${String(p.weekday).replace('.', '')} ${p.day} ${String(p.month).replace('.', '')} · ${p.hour}:${p.minute}`;
+  }
+  setInterval(() => { const e = $('horaLocal'); if (e) e.textContent = fechaHoraPY(); }, 30000);
   function htmlCabecera(c, a, d, error) {
     const w = a ? clima(a.weather_code, a.is_day) : { svg: error ? icono('aviso', 'ic-clima') : '', texto: error ? 'Sin datos por ahora' : 'Cargando…' };
     const t = a ? a.temperature_2m : null, fav = favoritas.has(c.n), n = escObs(c.n);
@@ -162,6 +168,7 @@
             (navigator.share ? '' : `<div class="menu-compartir" id="menuCompartir" role="menu" hidden><button role="menuitem" data-compartir="copiar">${icono('enlace')}<span>Copiar enlace</span></button><button role="menuitem" data-compartir="wa">${icono('compartir')}<span>WhatsApp</span></button></div>`) : ''}</span>
           <div class="ciudad-centro">
             <h3 class="ciudad-nombre${c.n.length > 16 ? ' largo' : ''}">${icono('ubicacion')}${n}</h3>
+            <div class="hora-local" id="horaLocal">${fechaHoraPY()}</div>
             <div class="dep-nombre" title="${c.dep === 'Asunción' ? 'Capital del país' : 'Departamento ' + escObs(c.dep)}"><span>${c.dep === 'Asunción' ? 'Capital del país' : escObs(c.dep)}</span></div>
           </div>
           <span class="hero-lado"><button class="btn-redondo estrella${fav ? ' on' : ''}" data-fav="${n}" aria-label="Favorita" aria-pressed="${fav}">${iconoEstrella(fav)}</button></span>
@@ -509,7 +516,8 @@
         const k = inicio + i;
         const w = clima(d.hourly.weather_code[k], d.hourly.is_day[k]);
         return `<div class="mini${i === 0 ? ' ahora' : ''}"><div>${i === 0 ? 'Ahora' : String(h).slice(11, 16)}</div>${w.svg}
-          <b>${grados(d.hourly.temperature_2m[k])}</b><div class="lluvia">${icono('humedad')}${d.hourly.precipitation_probability[k] ?? 0}%</div></div>`;
+          <b>${grados(d.hourly.temperature_2m[k])}</b><div class="lluvia">${icono('humedad')}${d.hourly.precipitation_probability[k] ?? 0}%</div>` +
+          (d.hourly.wind_speed_10m && esNumero(d.hourly.wind_speed_10m[k]) ? `<div class="viento-h">${icono('viento')}${Math.round(d.hourly.wind_speed_10m[k])}<small> km/h</small></div>` : '') + '</div>';
       }).join('') + '</div>';
     }
     return graficoHoras(d, inicio);
