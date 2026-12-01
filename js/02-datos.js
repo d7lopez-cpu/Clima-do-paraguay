@@ -106,9 +106,11 @@
     // Sin archivo (o de más de 24 h), como antes: por importancia y dentro del cupo.
     const edadArchivo = comp && esNumero(comp.t) ? Date.now() - comp.t : Infinity;
     const soloPropias = edadArchivo < ARCHIVO_UTIL_MS, principales = !soloPropias && edadArchivo < ARCHIVO_MAX_MS;
+    // con el archivo atrasado, las 38 principales se renuevan como mucho una vez por hora en cada dispositivo (no cada 15 min)
+    const tPrin = Number(leer('clima-py-principales', 0)) || 0, tocaPrincipales = principales && (forzar || Date.now() - tPrin > 60 * 60000);
     const primero = c => c.n === seleccionada ? 0 : favoritas.has(c.n) ? 1 : c.g + 1;
     const propia = c => c.n === seleccionada || favoritas.has(c.n);
-    let lista = CIUDADES.filter(c => viejo(c) && (soloPropias ? propia(c) : principales ? propia(c) || principal(c) : c.g < 4 || caducan || !datos[c.n] || propia(c)))
+    let lista = CIUDADES.filter(c => viejo(c) && (soloPropias ? propia(c) : principales ? propia(c) || (tocaPrincipales && principal(c)) : c.g < 4 || caducan || !datos[c.n] || propia(c)))
       .sort((a, b) => primero(a) - primero(b));
     const cupo = cupoConsultas();
     if (lista.length > cupo) lista = lista.filter((c, i) => i < cupo || primero(c) <= 1);   // sin cupo, igual la elegida y las favoritas
@@ -128,6 +130,7 @@
       if (!ok && !comp) throw res[0].reason;
     }
     if (caducan) ultimaExtras = Date.now();
+    if (tocaPrincipales && ok) guardar('clima-py-principales', String(Date.now()));
     return { ok: lotes.length ? ok : 1, total: lotes.length || 1 };
   }
 
@@ -136,9 +139,17 @@
   const MODELOS_ENS = ['ecmwf_ifs025', 'gfs025', 'icon_seamless', 'gem_global'];
   const aMultiplo5 = p => Math.round(p * 20) * 5;
   const promedio = a => a.reduce((x, y) => x + y, 0) / a.length;
+  // Es la consulta más pesada (4 modelos con decenas de simulaciones cada uno) y esos modelos se renuevan cada 6 h: se guarda 1 h por
+  // ciudad (antes se repetía con cada actualización, cada 15 min). Así 20 personas en la misma red no agotan el límite de Open-Meteo.
+  const ENS_MS = 60 * 60000, cacheEns = new Map();
   function pedirEnsamble(c) {
+    const g = cacheEns.get(c.n);   // solo en memoria: la respuesta pesa cientos de KB (no entra cómoda en el almacenamiento del navegador)
+    if (g && esNumero(g.t) && Date.now() - g.t < ENS_MS && g.j) return Promise.resolve(g.j);
     const url = `${OM_ENS}?latitude=${c.lat}&longitude=${c.lon}&models=${MODELOS_ENS.join(',')}&hourly=precipitation,temperature_2m&timezone=America%2FAsuncion&forecast_days=7`;
-    return pedir(url, 15000, 0).catch(() => null);   // si falla, se queda con la probabilidad básica
+    return pedir(url, 15000, 0).then(j => {
+      if (j && j.hourly) { cacheEns.delete(c.n); cacheEns.set(c.n, { t: Date.now(), j }); if (cacheEns.size > 6) cacheEns.delete(cacheEns.keys().next().value); }   // como mucho 6 ciudades
+      return j;
+    }).catch(() => (g && g.j) || null);   // si falla: el último guardado, o la probabilidad básica
   }
   // ---- Rango probable de temperatura (ensambles) ----
   // Se mira cuánto se abren las simulaciones: del 10 % al 90 % de la máxima y la mínima de cada día (cada modelo pesa igual).
