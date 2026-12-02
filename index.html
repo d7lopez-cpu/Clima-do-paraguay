@@ -10,6 +10,10 @@
 <meta name="application-name" content="Clima PY">
 <meta name="apple-mobile-web-app-title" content="Clima PY">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+  // Service worker: guarda la app para abrirla sin internet. Se registra apenas carga la página (sin esperar al mapa).
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="alternate icon" href="img/icono-192.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
