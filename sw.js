@@ -7,7 +7,7 @@
  *   y así nunca se muestra un pronóstico viejo como si fuera nuevo.
  * Para publicar una versión nueva de la app, cambia el número de VERSION.
  */
-const VERSION = 'v40';
+const VERSION = 'v41';
 const CACHE = 'clima-py-' + VERSION;
 const APP = ['./', 'index.html', 'css/estilos.css', 'js/geo.js', 'js/01-base.js', 'js/02-datos.js', 'js/03-mapa.js', 
   'js/04-ambiente.js', 'js/05-paisaje.js', 'js/06-sonido.js', 'js/07-ajustes.js', 'js/08-navidad.js', 'js/09-detalle.js', 
@@ -48,6 +48,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;            // APIs externas: directo a la red
+  if (url.pathname.startsWith('/datos/')) return;             // datos del robot de Cloudflare: siempre a la red (la app guarda su copia)
 
   // Páginas: red primero, copia guardada si no hay internet
   if (req.mode === 'navigate') {

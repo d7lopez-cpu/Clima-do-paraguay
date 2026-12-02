@@ -1,0 +1,21 @@
+// Configuración de Cloudflare Workers para Clima PY.
+// La app es estática (carpeta raíz); el Worker (worker/index.js) solo atiende /datos/* y corre el robot del clima.
+// El ID de KV no es secreto: solo dice qué espacio de datos usar dentro de la cuenta.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "clima-do-paraguay",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/datos/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "DATOS", "id": "6212455a18cd4b439a58a3260a07ec85" }
+  ],
+  "triggers": {
+    "crons": ["*/30 * * * *", "7 */3 * * *"]
+  },
+  "observability": { "enabled": true }
+}
