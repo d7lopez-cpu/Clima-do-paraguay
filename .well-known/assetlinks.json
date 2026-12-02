@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.climapy.app",
+      "sha256_cert_fingerprints": [
+        "83:0F:A4:03:19:33:7D:0C:BF:9A:3F:AC:AB:5A:43:52:CB:75:C2:84:B7:C3:F4:DC:F6:50:3E:FD:33:A9:2D:B2"
+      ]
+    }
+  }
+]
