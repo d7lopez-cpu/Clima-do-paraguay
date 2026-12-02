@@ -161,6 +161,20 @@
   sincronizarDia();
   if (datos[seleccionada]) ambiente(datos[seleccionada]);
   actualizarTodo();
+  // Accesos directos del ícono (mantener apretado el ícono de la app): #ir=radar, cerca, mapa o ciudades
+  // (también con la app ya abierta: entonces solo cambia el «#» de la dirección)
+  function irAtajo(ir) {
+    if (!ir) return;
+    const seccion = { radar: 'seccionMapa', mapa: 'seccionMapa', ciudades: 'seccionLista' }[ir];
+    setTimeout(() => {
+      if (seccion && $(seccion)) $(seccion).scrollIntoView({ block: 'start' });
+      if (ir === 'radar' && $('btnRadar').getAttribute('aria-pressed') !== 'true') $('btnRadar').click();
+      if (ir === 'cerca') $('btnUbicacion').click();
+      escribirHash();
+    }, 400);
+  }
+  irAtajo(hashInicial.get('ir'));
+  window.addEventListener('hashchange', e => irAtajo(new URLSearchParams(new URL(e.newURL).hash.slice(1)).get('ir')));   // newURL: el botón atrás reescribe el «#» antes
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
