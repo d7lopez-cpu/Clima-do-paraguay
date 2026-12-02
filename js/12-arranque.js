@@ -176,6 +176,4 @@
   irAtajo(hashInicial.get('ir'));
   window.addEventListener('hashchange', e => irAtajo(new URLSearchParams(new URL(e.newURL).hash.slice(1)).get('ir')));   // newURL: el botón atrás reescribe el «#» antes
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
+// El service worker (sw.js) se registra desde index.html, en el <head>: así lo detectan enseguida el navegador y PWABuilder
