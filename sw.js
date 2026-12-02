@@ -48,6 +48,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;            // APIs externas: directo a la red
+  if (url.pathname.startsWith('/datos/')) return;             // datos del robot de Cloudflare: siempre a la red (la app guarda su copia)
 
   // Páginas: red primero, copia guardada si no hay internet
   if (req.mode === 'navigate') {

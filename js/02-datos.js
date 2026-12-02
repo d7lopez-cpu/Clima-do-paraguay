@@ -40,7 +40,6 @@
   // ---- Datos compartidos ----
   // GitHub Actions baja el clima de todas las ciudades cada 30 min y lo deja en la rama "datos" del repositorio.
   // Así cada visita lee un archivo en vez de pedirle ~200 ciudades a Open-Meteo (cuyo límite gratuito es de 600 consultas por minuto por red).
-  const DATOS_URL_GITHUB = 'https://raw.githubusercontent.com/d7lopez-cpu/Clima-do-paraguay/datos';
   const DATOS_URL_MANUAL = '';          // con un dominio propio: pon aquí la dirección de la carpeta que contiene datos.json (sin "/" al final)
   let usoCompartido = false;
   function baseCompartida() {
@@ -48,7 +47,7 @@
     const h = location.hostname;
     if (/\.github\.io$/i.test(h)) return `https://raw.githubusercontent.com/${h.split('.')[0]}/${location.pathname.split('/')[1] || h}/datos`;
     if (!h || h === 'localhost' || /^127\.|^192\.168\.|^10\./.test(h)) return null;   // en la computadora (pruebas): se consulta directo
-    return DATOS_URL_GITHUB;                                         // en Cloudflare o un dominio propio: el archivo del robot en GitHub
+    return location.origin + '/datos';                               // en Cloudflare (o un dominio propio): el robot de Cloudflare, con GitHub de respaldo
   }
   // ---- Frescura de cada dato ----
   // Cada clima trae `time`: el cuarto de hora de Open-Meteo al que corresponde, en hora de Asunción ("2026-11-24T20:45").

@@ -5,3 +5,5 @@ pruebas
 scripts
 node_modules
 *.md
+worker
+wrangler.jsonc
