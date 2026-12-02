@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// Número de versión: el número de corrida de GitHub Actions (así cada APK nuevo se instala encima del anterior)
+def corrida = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+android {
+    namespace 'py.clima.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'py.clima.app'
+        minSdk 24
+        targetSdk 34
+        versionCode corrida
+        versionName "1.0.${corrida}"
+    }
+    // Firma: la llave NUNCA va en el repositorio. Se pasa por variables de entorno (en GitHub, desde los secretos
+    // ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASS / ANDROID_KEY_ALIAS).
+    signingConfigs {
+        release {
+            storeFile System.getenv('KEYSTORE_FILE') ? file(System.getenv('KEYSTORE_FILE')) : null
+            storePassword System.getenv('KEYSTORE_PASS')
+            keyAlias System.getenv('KEY_ALIAS') ?: 'clima-py'
+            keyPassword System.getenv('KEYSTORE_PASS')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
