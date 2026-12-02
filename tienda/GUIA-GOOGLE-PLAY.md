@@ -1,19 +1,19 @@
 # Publicar Clima PY en Google Play
 
-La app de Google Play es la misma PWA que está en GitHub Pages, envuelta en una **Trusted Web Activity (TWA)**: Chrome la abre a pantalla completa, sin barra de dirección. Cada cambio que se publica en la web llega solo a la app, sin subir una versión nueva a la tienda.
+La app de Google Play es la misma PWA que está en https://clima-do-paraguay.climapy.workers.dev (Cloudflare), envuelta en una **Trusted Web Activity (TWA)**: Chrome la abre a pantalla completa, sin barra de dirección. Cada cambio que se publica en la web llega solo a la app, sin subir una versión nueva a la tienda.
 
 ## Lo que ya está listo en este repositorio
 
 | Qué | Dónde |
 |---|---|
-| Política de privacidad (Google la pide como enlace) | `privacidad.html` → https://d7lopez-cpu.github.io/Clima-do-paraguay/privacidad.html |
+| Política de privacidad (Google la pide como enlace) | `privacidad.html` → https://clima-do-paraguay.climapy.workers.dev/privacidad.html |
 | Capturas de celular 1080 × 1920 (Play pide de 2 a 8) | `img/capturas/captura-1.png` a `captura-4.png` |
 | Imagen destacada 1024 × 500 | `tienda/imagen-destacada.png` |
 | Ícono 512 × 512 | `img/icono-512.png` |
 | Manifiesto con capturas y descripción | `manifest.webmanifest` |
 | Dentro de la app no aparece «Instalar» | `js/10-acciones.js` (detecta la app de Play y la PWA instalada) |
 | El botón atrás de Android cierra menús y hojas antes de salir | `js/10-acciones.js` |
-| Plantilla del archivo de verificación | `tienda/assetlinks.json` |
+| Archivo de verificación publicado | `.well-known/assetlinks.json` → https://clima-do-paraguay.climapy.workers.dev/.well-known/assetlinks.json |
 
 ## Paso 1 · Cuenta de Google Play Console
 
@@ -22,9 +22,9 @@ La app de Google Play es la misma PWA que está en GitHub Pages, envuelta en una
 
 ## Paso 2 · Generar el paquete con PWABuilder
 
-1. Entra a https://www.pwabuilder.com, pega `https://d7lopez-cpu.github.io/Clima-do-paraguay/` y toca **Start**.
+1. Entra a https://www.pwabuilder.com, pega `https://clima-do-paraguay.climapy.workers.dev/` y toca **Start**.
 2. **Package for stores → Android → Generate package**. En **Options**:
-   - **Package ID:** `io.github.d7lopez_cpu.climapy` (no se puede cambiar después de publicar).
+   - **Package ID:** `com.climapy.app` (no se puede cambiar después de publicar).
    - **App name:** `Clima en Paraguay` · **Short name:** `Clima PY`.
    - **Version code:** `1` · **Version name:** `1.0.0`.
    - **Display mode:** `standalone`.
@@ -40,17 +40,9 @@ La app de Google Play es la misma PWA que está en GitHub Pages, envuelta en una
 
 ## Paso 3 · El archivo de verificación (para que no aparezca la barra de dirección)
 
-Android comprueba que la app y la web son del mismo dueño leyendo `/.well-known/assetlinks.json` **en la raíz del dominio**. GitHub Pages de un proyecto vive en una subcarpeta (`/Clima-do-paraguay/`), así que hay dos caminos:
+Android comprueba que la app y la web son del mismo dueño leyendo `/.well-known/assetlinks.json` en la raíz del dominio. Ya está publicado en https://clima-do-paraguay.climapy.workers.dev/.well-known/assetlinks.json con la huella de la llave de PWABuilder (paquete `com.climapy.app`).
 
-- **Sin dominio propio:**
-  1. Crea en GitHub un repositorio público llamado exactamente `d7lopez-cpu.github.io`.
-  2. Sube un archivo vacío llamado `.nojekyll`, para que GitHub publique carpetas que empiezan con punto.
-  3. Sube `.well-known/assetlinks.json` (el que trae el ZIP de PWABuilder).
-  4. Actívale GitHub Pages (Settings → Pages → rama `main`).
-  5. Comprueba que abre https://d7lopez-cpu.github.io/.well-known/assetlinks.json.
-- **Con dominio propio:** el archivo va en `/.well-known/assetlinks.json` de ese dominio, y conviene generar el paquete ya con el dominio nuevo.
-
-Si usas la **firma de apps de Google Play** (recomendado, viene activada), Play vuelve a firmar la app con otra llave. Copia también esa huella: Play Console → tu app → **Prueba y lanzamiento → Configuración → Integridad de la app → Firma de apps → Huella digital del certificado SHA-256**. Agrégala como segunda huella en `assetlinks.json` (mira la plantilla `tienda/assetlinks.json`: lleva las dos).
+Falta una sola cosa, después de subir el primer `.aab`: con la **firma de apps de Google Play** (viene activada), Play vuelve a firmar la app con otra llave. Copia esa huella: Play Console → tu app → **Prueba y lanzamiento → Configuración → Integridad de la app → Firma de apps → Huella digital del certificado SHA-256**, y agrégala como segunda huella en `.well-known/assetlinks.json`.
 
 Si el archivo falta o la huella no coincide, la app funciona igual, pero muestra una barra con la dirección arriba.
 
