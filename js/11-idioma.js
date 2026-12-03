@@ -9,6 +9,11 @@
   let idioma = leer('clima-py-idioma', 'es') === 'gn' ? 'gn' : 'es';
   const GN = {
     // --- pantalla principal ---
+    // --- tarjeta de ubicación al abrir la app ---
+    "Usar tu ubicación": "Eipuru ne renda", "¿Ver el clima de donde estás?": "¿Rehechasépa ára ne rendápe?",
+    "La ubicación se usa solo en tu celular para elegir la ciudad más cercana. No se envía a ningún lado.": "Ne renda ojeporu ne celular-pe añoite, ojeporavo hag̃ua táva ag̃uĩvéva. Nomondói mamove.",
+    "Usar mi ubicación": "Eipuru che renda", "Ahora no": "Ko'ág̃a nahániri",
+    "Cuando quieras, toca «Cerca de mí».": "Reipotávo, epoko «Che ag̃ui».",
      "Sin conexión · usando datos guardados": "Ndaipóri internet · oñemoĩ marandu oñeñongatúva",
      "Instalar": "Emoĩ", "Tema": "Sa'y", "Sonido": "Pu", "Avisos": "Marandu", "Radar de lluvia": "Radar ama rehegua", "Rutas": "Tape", "Buscar lugar": "Eheka tenda", "Comparar": "Ñembojoja", "Cerca de mí": "Che ag̃ui", "Actualizar": "Mbopyahu",
     "Cargando el clima…": "Oñembyaty ára marandu…", 
@@ -154,8 +159,8 @@
     "botón": "votõ", "Agregar a inicio": "Emoĩ ñepyrũháme", "Instalar Clima PY": "Emoĩ Clima PY",
     "Instalada abre como una app y funciona aunque no haya internet, con los últimos datos guardados.": "Oñemoĩ rire ojepe'a app-icha ha oiko ndaipóriramo jepe internet, umi marandu ipahaitéva oñeñongatúva ndive.",
     "Privacidad": "Ñemi",
-    "Clima PY no pide cuenta ni guarda datos personales. Tus favoritas y ajustes quedan solo en tu celular. La ubicación se usa únicamente cuando tocas «Cerca de mí», para elegir la ciudad más cercana, y no se envía a ningún lado.":
-      "Clima PY nomba'eporandúi cuenta ha nonongatúi nde marandu. Ne jeporavopyre ha ñemboheko opyta ne celular-pe añoite. Ne renda ojeporu «Che ag̃ui» repokóramo añoite, ojeporavo hag̃ua táva ag̃uĩvéva, ha nomondói mamove.",
+    "Clima PY no pide cuenta ni guarda datos personales. Tus favoritas y ajustes quedan solo en tu celular. La ubicación se usa solo si das permiso (la app te lo pregunta al abrirla, o al tocar «Cerca de mí»), para elegir la ciudad más cercana, y no se envía a ningún lado.":
+      "Clima PY nomba'eporandúi cuenta ha nonongatúi nde marandu. Ne jeporavopyre ha ñemboheko opyta ne celular-pe añoite. Ne renda ojeporu rehejáramo añoite (app oporandu ndéve reipe'a jave, térã repokóramo «Che ag̃ui»), ojeporavo hag̃ua táva ag̃uĩvéva, ha nomondói mamove.",
     "Política de privacidad completa": "Ñemi rehegua política tuichakue", "De dónde salen los datos": "Moõgui ou umi marandu",
     "Clima y pronóstico:": "Ára reko ha ára marandu:", "(modelos ECMWF, GFS, ICON y GEM)": "(modelo ECMWF, GFS, ICON ha GEM)",
     "Mediciones de aeropuertos:": "Aeropuerto medición:", "Radar de lluvia:": "Radar ama rehegua:",

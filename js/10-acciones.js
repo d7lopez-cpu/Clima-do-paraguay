@@ -82,11 +82,16 @@
   $('orden').addEventListener('change', dibujarLista);
   $('filtroDep').addEventListener('change', e => filtrarDep(e.target.value));
 
-  $('btnUbicacion').addEventListener('click', async () => {
+  // Ubicación: con «Cerca de mí», con la tarjeta del inicio o sola al abrir la app (silencioso) si ya hay permiso.
+  // En modo silencioso no se muestran errores: si algo falla, queda la última ciudad elegida.
+  const CLAVE_UBIC = 'clima-py-ubicacion';                       // 'si' (usarla al abrir) | 'no' (no volver a preguntar)
+  async function ubicarme(silencioso) {
+    const decir = silencioso ? () => {} : aviso;
+    const enfocar = () => { if (!silencioso) $('buscador').focus(); };
     const boton = $('btnUbicacion');
     if (!navigator.geolocation || !window.isSecureContext) {
-      aviso('El navegador solo puede pedir ubicación en un contexto seguro. Abre Clima PY desde una dirección HTTPS (no desde una vista previa) y vuelve a pulsar “Cerca de mí”.');
-      $('buscador').focus();
+      decir('El navegador solo puede pedir ubicación en un contexto seguro. Abre Clima PY desde una dirección HTTPS (no desde una vista previa) y vuelve a pulsar “Cerca de mí”.');
+      enfocar();
       return;
     }
 
@@ -96,7 +101,7 @@
       try {
         const permiso = await navigator.permissions.query({ name: 'geolocation' });
         if (permiso.state === 'denied') {
-          aviso('La ubicación está bloqueada para esta página, por eso el navegador no muestra “Permitir”. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir; después recarga la página y vuelve a pulsar “Cerca de mí”.');
+          decir('La ubicación está bloqueada para esta página, por eso el navegador no muestra “Permitir”. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir; después recarga la página y vuelve a pulsar “Cerca de mí”.');
           return;
         }
       } catch (_) { /* Algunos navegadores no permiten consultar este estado; se intenta normalmente. */ }
@@ -104,15 +109,15 @@
 
     boton.disabled = true;
     boton.setAttribute('aria-busy', 'true');
-    aviso('Solicitando permiso de ubicación… Si aparece el aviso del navegador, pulsa “Permitir”.');
+    decir('Solicitando permiso de ubicación… Si aparece el aviso del navegador, pulsa “Permitir”.');
     navigator.geolocation.getCurrentPosition(pos => {
       boton.disabled = false;
       boton.removeAttribute('aria-busy');
       const lat = pos.coords.latitude, lon = pos.coords.longitude;
       const precision = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : Infinity;
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-        aviso('No pude leer la ubicación. Si hay un error, selecciona tu ciudad manualmente.');
-        $('buscador').focus();
+        decir('No pude leer la ubicación. Si hay un error, selecciona tu ciudad manualmente.');
+        enfocar();
         return;
       }
       let mejor = null, dmin = Infinity;
@@ -121,8 +126,8 @@
         if (Number.isFinite(km) && km < dmin) { dmin = km; mejor = c; }
       });
       if (!mejor) {
-        aviso('No pude encontrar una ciudad cercana. Selecciona tu ciudad manualmente.');
-        $('buscador').focus();
+        decir('No pude encontrar una ciudad cercana. Selecciona tu ciudad manualmente.');
+        enfocar();
         return;
       }
       const segunda = CIUDADES.reduce((best, c) => {
@@ -131,26 +136,51 @@
         return Number.isFinite(km) && km < best ? km : best;
       }, Infinity);
       if (precision > 15000 || (Number.isFinite(precision) && segunda - dmin < precision / 1000)) {
-        aviso(`Ubicación aproximada (±${(precision / 1000).toFixed(1)} km). Si hay un error, selecciona tu ciudad manualmente.`);
-        $('buscador').focus();
+        decir(`Ubicación aproximada (±${(precision / 1000).toFixed(1)} km). Si hay un error, selecciona tu ciudad manualmente.`);
+        enfocar();
         return;
       }
       if (filtroActivo()) limpiarFiltros();
+      guardar(CLAVE_UBIC, 'si');
       elegir(mejor.n, { zoom: true });
-      aviso(`Ciudad encontrada: ${mejor.n}. Si hay un error, selecciona tu ciudad manualmente.`);
+      decir(`Ciudad encontrada: ${mejor.n}. Si hay un error, selecciona tu ciudad manualmente.`);
     }, err => {
       boton.disabled = false;
       boton.removeAttribute('aria-busy');
       if (err && err.code === 1) {
-        aviso('El navegador no concedió el permiso y no puede volver a mostrar “Permitir” mientras siga bloqueado. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir, recarga y vuelve a intentarlo.');
+        guardar(CLAVE_UBIC, 'no');
+        decir('El navegador no concedió el permiso y no puede volver a mostrar “Permitir” mientras siga bloqueado. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir, recarga y vuelve a intentarlo.');
       } else if (err && err.code === 2) {
-        aviso('No se pudo determinar tu ubicación. Activa el GPS o la ubicación del dispositivo; si hay un error, selecciona tu ciudad manualmente.');
+        decir('No se pudo determinar tu ubicación. Activa el GPS o la ubicación del dispositivo; si hay un error, selecciona tu ciudad manualmente.');
       } else {
-        aviso('La ubicación tardó demasiado o no está disponible. Inténtalo otra vez; si hay un error, selecciona tu ciudad manualmente.');
+        decir('La ubicación tardó demasiado o no está disponible. Inténtalo otra vez; si hay un error, selecciona tu ciudad manualmente.');
       }
-      $('buscador').focus();
+      enfocar();
     }, { timeout: 15000, maximumAge: 0, enableHighAccuracy: true });
+  }
+  $('btnUbicacion').addEventListener('click', () => { $('tarjetaUbic').hidden = true; ubicarme(false); });
+  $('ubicSi').addEventListener('click', () => { $('tarjetaUbic').hidden = true; ubicarme(false); });
+  $('ubicNo').addEventListener('click', () => {
+    $('tarjetaUbic').hidden = true;
+    guardar(CLAVE_UBIC, 'no');
+    aviso('Cuando quieras, toca «Cerca de mí».');
   });
+  // Al abrir la app: si ya hay permiso, ir a la ciudad más cercana; si nunca se preguntó, mostrar la tarjeta.
+  // Un enlace compartido (#c= con otra ciudad) o un atajo (#ir=...) mandan: entonces no se toca la ciudad.
+  // (Al recargar, el «#c=» es el que escribió la propia app con la última ciudad: eso no cuenta como enlace compartido.)
+  const ultimaAlCargar = leer('clima-py-ultima', 'Asunción');
+  async function ubicacionAlAbrir() {
+    const cHash = hashInicial.get('c');
+    if ((cHash && cHash !== ultimaAlCargar) || hashInicial.get('ir')) return;
+    if (!navigator.geolocation || !window.isSecureContext) return;
+    const pref = leer(CLAVE_UBIC, '');
+    if (pref === 'no') return;
+    let estado = '';
+    try { if (navigator.permissions && navigator.permissions.query) estado = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) {}
+    if (estado === 'denied') return;
+    if (estado === 'granted' || (!estado && pref === 'si')) { ubicarme(true); return; }
+    $('tarjetaUbic').hidden = false;
+  }
 
 
   // Indicador de estado de los datos (en vivo / viejos / sin conexión)

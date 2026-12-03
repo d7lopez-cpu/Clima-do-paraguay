@@ -800,6 +800,14 @@ html.navidad .barra-nav { border-color: rgba(253, 230, 138, 0.22); }
 .saludo-cuenta { font-size: 0.86rem; color: var(--nv-texto); }
 .saludo-navidad .btn { width: 44px; padding: 0; border: 0; background: transparent; color: var(--nv-texto); box-shadow: none; }
 :root[data-tema=claro] .saludo-navidad { background: linear-gradient(120deg, rgba(220, 38, 38, 0.1), rgba(22, 163, 74, 0.1)); border-color: rgba(180, 83, 9, 0.35); }
+/* Tarjeta para pedir la ubicación la primera vez que se abre la app */
+.tarjeta-ubic { display: flex; align-items: flex-start; gap: var(--e-3); padding: 14px; border-radius: var(--r-l); background: var(--vidrio); border: 1px solid var(--borde-fuerte); color: var(--texto); }
+.tarjeta-ubic[hidden] { display: none; }
+.tarjeta-ubic-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; flex: none; background: var(--vidrio-2); color: var(--acento); }
+.tarjeta-ubic-ic .ic { width: 24px; height: 24px; }
+.tarjeta-ubic-txt { font-size: 0.9rem; color: var(--suave); }
+.tarjeta-ubic-btns { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+.tarjeta-ubic-btns .btn { min-height: 44px; }
 /* 8 de diciembre, Virgen de Caacupé: el saludo en celeste y blanco */
 html.caacupe .saludo-navidad { background: linear-gradient(120deg, rgba(125, 196, 255, 0.22), rgba(255, 255, 255, 0.08)); border-color: rgba(125, 196, 255, 0.5); }
 html.caacupe .saludo-cuenta, html.caacupe .saludo-navidad .btn { color: #cfe8ff; }
