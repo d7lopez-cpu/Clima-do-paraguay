@@ -743,7 +743,7 @@
     const w = ec.clientWidth, h = ec.clientHeight;
     if (!w || !h) return;
     if (!quieto) latidoRayo(t, dt || 0);
-    const simple = !prefsAnim.paisaje || !fx, d = Math.min(window.devicePixelRatio || 1, nivelR() < 0.75 ? 1 : 2);   // con calidad baja, menos píxeles
+    const simple = !prefsAnim.paisaje || !fx, d = Math.min(window.devicePixelRatio || 1, nivelR() < 0.75 ? 1 : 1.5);   // como el cielo: hasta 1,5 píxeles por punto (2 cuadruplica el trabajo en celulares); con calidad baja, 1
     if (w !== eW || h !== eH || d !== eD) { eW = w; eH = h; eD = d; ec.width = Math.round(w * d); ec.height = Math.round(h * d); ex.setTransform(d, 0, 0, d, 0, 0); eClave = ''; eEtqSucio = true; vAst.ok = false; eFundido = 0; }
     const clave = [ambClave, eW, eH, claveFx(), simple ? 1 : 0, amb.granizo ? 1 : 0, Math.round(vientoVis() / 8), Math.round(vientoHojas() / 8), mesLapacho() ? 1 : 0].join('|');
     if (eClave !== clave) {
@@ -1269,12 +1269,14 @@
   const ESCALONES_CAL = [{ nivel: 1, ms: 33 }, { nivel: 0.7, ms: 40 }, { nivel: 0.45, ms: 50 }, { nivel: 0.45, ms: 66 }];
   const CAL_FIJA = { alta: { nivel: 1, ms: 33 }, ahorro: { nivel: 0.5, ms: 50 } };
   const VENTANA_CAL = 2000;                                        // se juzga cada ~2 s de animación, no cuadro a cuadro
-  const autoCal = { escalon: 0, ini: 0, nRaf: 0, sumaRaf: 0, n: 0, costo: 0, base: 0, calentar: 0, lentas: 0, rapidas: 0, espera: 15000, desde: 0, subidaEn: -1e9, pref: prefsAnim.calidad };
+  // En celulares (pantalla táctil) 'auto' arranca un escalón más liviano: la carga es el momento más pesado y un celular rápido sube solo al rato
+  const ESC_INICIAL = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 1 : 0;
+  const autoCal = { escalon: ESC_INICIAL, ini: 0, nRaf: 0, sumaRaf: 0, n: 0, costo: 0, base: 0, calentar: 0, lentas: 0, rapidas: 0, espera: 15000, desde: 0, subidaEn: -1e9, pref: prefsAnim.calidad };
   let msCuadro = 33, ultRaf = 0;
   function aplicarCalidad() {                                      // fija msCuadro y nivelCalidad según la preferencia; rearma el fondo si cambió el nivel
     if (autoCal.pref !== prefsAnim.calidad) {                      // se eligió otra calidad: 'auto' vuelve a empezar desde arriba
       autoCal.pref = prefsAnim.calidad;
-      Object.assign(autoCal, { escalon: 0, lentas: 0, rapidas: 0, espera: 15000, desde: performance.now(), subidaEn: -1e9 });
+      Object.assign(autoCal, { escalon: ESC_INICIAL, lentas: 0, rapidas: 0, espera: 15000, desde: performance.now(), subidaEn: -1e9 });
     }
     const c = CAL_FIJA[prefsAnim.calidad] || ESCALONES_CAL[autoCal.escalon];
     msCuadro = c.ms;
@@ -1294,10 +1296,12 @@
     autoCal.base = autoCal.base ? Math.min(rafMedio, autoCal.base * 1.01) : rafMedio;
     const ritmo = rafMedio / autoCal.base;                         // 1 = el navegador va tan fluido como en su mejor momento
     // lento: los rAF llegan un 30 % más espaciados que lo normal en este equipo, o pintar se come el 40 % del presupuesto del cuadro
-    const lenta = ritmo > 1.3 || medio > msCuadro * 0.4;
-    // holgado: los rAF van a su ritmo normal y pintar usa poco del presupuesto
-    const rapida = ritmo < 1.12 && medio < msCuadro * 0.15;
-    autoCal.lentas = lenta ? autoCal.lentas + 1 : 0;
+    // o, en cualquier equipo, el navegador no llega a ~38 rAF/s: así se nota también un celular que es lento desde el primer cuadro
+    // (comparado solo consigo mismo parecería «normal» y nunca bajaría). Pintar el canvas en pantalla cuesta fuera de JS, por eso se mira el ritmo.
+    const lenta = ritmo > 1.3 || medio > msCuadro * 0.4 || rafMedio > 26;
+    // holgado: los rAF van a su ritmo normal (y de verdad fluidos) y pintar usa poco del presupuesto
+    const rapida = ritmo < 1.12 && rafMedio < 21 && medio < msCuadro * 0.15;
+    autoCal.lentas = lenta ? autoCal.lentas + (rafMedio > 32 ? 2 : 1) : 0;   // muy trabado (menos de ~30 rAF/s): baja ya en la primera ventana
     autoCal.rapidas = rapida ? autoCal.rapidas + 1 : 0;
     if (autoCal.lentas >= 2 && autoCal.escalon < ESCALONES_CAL.length - 1) {   // ~4 s seguidos lento → un escalón más liviano
       if (t - autoCal.subidaEn < 30000) autoCal.espera = Math.min(autoCal.espera * 2, 240000);   // volvió a caer poco después de subir: esperar más antes de reintentar
