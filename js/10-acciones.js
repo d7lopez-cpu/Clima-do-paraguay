@@ -192,7 +192,7 @@
       // la edad que se muestra es la del dato de la ciudad elegida (su cuarto de hora de Open-Meteo), no la del último pedido
       const t = Math.min(msDato(datos[seleccionada]) || ultimaOk, Date.now()), min = Math.round((Date.now() - t) / 60000), hora = fmtHora(new Date(t));
       if (ultimoError) { clase = 'error'; texto = `Sin conexión · datos de las ${hora}`; }
-      else if (min >= 45) { clase = 'viejo'; texto = min >= 90 ? `Datos de hace ${Math.round(min / 60)} h` : `Datos de hace ${min} min`; }
+      else if (min >= 45) { clase = 'viejo'; texto = min >= 48 * 60 ? `Datos de hace ${Math.round(min / 1440)} días` : min >= 90 ? `Datos de hace ${Math.round(min / 60)} h` : `Datos de hace ${min} min`; }
       else { clase = 'ok'; texto = `En vivo · datos de las ${hora}`; }
     }
     el.className = 'pill ' + clase;
