@@ -113,47 +113,8 @@
   pintarFavs();
   pintarCapas();
   dibujarMapaBase();
-  // Actualiza los límites distritales desde la capa oficial del INE (Censo 2022).
-  // Si no hay conexión o el servicio falla, se conserva la cartografía incrustada como respaldo.
-  (async function actualizarCartografiaINE() {
-    const url = 'https://geonode.ine.gov.py/geoserver/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=geonode%3ADistritos_Paraguay_INE_2022&outputFormat=application%2Fjson&srsName=EPSG%3A4326&maxFeatures=500';
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    try {
-      const resp = await fetch(url, { signal: ctrl.signal, cache: 'no-cache' });
-      if (!resp.ok) throw new Error('Servicio cartográfico no disponible');
-      const data = await resp.json();
-      if (!data || !Array.isArray(data.features) || data.features.length < 260) throw new Error('Capa oficial incompleta: se esperaban aproximadamente 263 distritos');
-      const anillos = [];
-      let geometríasValidas = 0;
-      const agregarPoligono = coords => {
-        if (!Array.isArray(coords)) return;
-        // Los límites oficiales pueden sobrepasar ligeramente la caja del país;
-        // validar un margen amplio evita descartar anillos completos por vértices fronterizos.
-        const anilloValido = ring => Array.isArray(ring) && ring.length >= 4 && ring.every(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[0] >= -70 && p[0] <= -50 && p[1] >= -35 && p[1] <= -15);
-        if (coords.length && anilloValido(coords[0])) {
-          coords.forEach(ring => { if (anilloValido(ring)) anillos.push(ring); });
-        } else coords.forEach(agregarPoligono);
-      };
-      data.features.forEach(f => {
-        if (!f || !f.geometry || !Array.isArray(f.geometry.coordinates)) return;
-        const antes = anillos.length;
-        agregarPoligono(f.geometry.coordinates);
-        if (anillos.length > antes) geometríasValidas++;
-      });
-      if (geometríasValidas < 260 || anillos.length < 260) throw new Error(`Geometrías oficiales incompletas (${geometríasValidas} polígonos válidos)`);
-      trazoDistritos = anillos.map(trazo).join('');
-      const pathDist = $('trazoDist');
-      if (pathDist) pathDist.setAttribute('d', trazoDistritos);
-      const avisoMapa = $('estadoMapaINE');
-      if (avisoMapa) avisoMapa.textContent = `Cartografía distrital del INE 2022 cargada: ${geometríasValidas} polígonos válidos (${data.features.length} registros de origen).`;
-      console.info('Cartografía INE 2022 cargada:', data.features.length, 'registros y', geometríasValidas, 'polígonos válidos;', anillos.length, 'anillos.');
-    } catch (e) {
-      const avisoMapa = $('estadoMapaINE');
-      if (avisoMapa) avisoMapa.textContent = 'No se pudo actualizar la cartografía oficial. Se muestra el mapa de respaldo incluido en el archivo.';
-      console.warn('Se mantiene el mapa de respaldo; no se pudo actualizar la capa INE 2022.', e);
-    } finally { clearTimeout(timer); }
-  })();
+  // Los límites de los distritos son los incluidos en js/geo.js. Antes, en cada apertura se bajaba el mapa completo del INE
+  // (geonode.ine.gov.py): gastaba datos móviles y tiempo en cada visita para reemplazar líneas que solo se ven con mucho zoom.
   pintarChip();
   dibujarLista();
   pintarEstado();
