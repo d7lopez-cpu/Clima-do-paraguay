@@ -199,6 +199,7 @@
     [/^En vivo · datos de las (.+)$/, m => `Ko'ág̃agua · ojemopyahu ${m[1]}`],
     [/^Datos de hace (\d+) min$/, m => `Marandu ${m[1]} min ohasámava`],
     [/^Datos de hace (\d+) h$/, m => `Marandu ${m[1]} aravo ohasámava`],
+    [/^Datos de hace (\d+) días$/, m => `Marandu ${m[1]} ára ohasámava`],
     [/^Sin conexión · datos de las (.+)$/, m => `Ndaipóri internet · marandu ${m[1]}-gua`],
     [/^Todo el país \((\d+)\)$/, m => `Tetã tuichakue (${m[1]})`],
     [/^(\d+) ciudades · (\d+) departamentos$/, m => `${m[1]} táva · ${m[2]} departamento`],
