@@ -331,6 +331,8 @@
       if (mi !== tokenDetalle) return;          // el usuario ya eligió otra ciudad
       detalleActual = { c, d };
       datos[c.n] = Object.assign({}, datos[c.n] || {}, d.current);   // la lista y el mapa quedan iguales al detalle
+      if (!d.current.ajuste) delete datos[c.n].ajuste;                  // una corrección vieja no debe quedar colgada del dato nuevo
+      if (!d.current.obs) delete datos[c.n].obs;
       sincronizarDia();
       ambiente(d.current, d);
       pintarDetalle();
@@ -461,7 +463,7 @@
     sombra(0); g.fillStyle = 'rgba(5,10,30,0.55)'; g.fillRect(0, H - 76, W, 76);
     const p = {}; new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
     g.font = '500 26px Inter'; g.fillStyle = '#eef2ff'; g.textAlign = 'left'; g.fillText(`${p.day} de ${p.month}, ${p.hour}:${p.minute}`, 36, H - 28);
-    g.textAlign = 'right'; g.fillStyle = '#f4a3c6'; g.fillText('d7lopez-cpu.github.io/Clima-do-paraguay', W - 36, H - 28);
+    g.textAlign = 'right'; g.fillStyle = '#f4a3c6'; g.fillText(/^(localhost|127\.)/.test(location.hostname) || !location.hostname ? 'clima-do-paraguay.climapy.workers.dev' : location.hostname, W - 36, H - 28);
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
   }
   async function compartirPostal(boton) {
@@ -665,12 +667,12 @@
       if (i % 3 === 0) {
         etiquetas += `<text x="${x(i).toFixed(1)}" y="${Al - 10}" text-anchor="middle">${Hs[i]}</text>`;
         puntos += `<circle cx="${x(i).toFixed(1)}" cy="${y(t).toFixed(1)}" r="3.5" fill="${capaTemp(t)}" stroke="#fff" stroke-width="1"/>` +
-          `<text class="valor" x="${x(i).toFixed(1)}" y="${(y(t) - 9).toFixed(1)}" text-anchor="middle">${Math.round(t)}°</text>`;
+          `<text class="valor" x="${x(i).toFixed(1)}" y="${(y(t) - 9).toFixed(1)}" text-anchor="middle">${Math.round(aU(t))}°</text>`;
       }
     });
     const guias = [tmin, (tmin + tmax) / 2, tmax].map(t =>
       `<line x1="${mI}" x2="${An - mD}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="rgba(148,163,184,0.2)"/>` +
-      `<text x="${mI - 6}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${Math.round(t)}°</text>`).join('');
+      `<text x="${mI - 6}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${Math.round(aU(t))}°</text>`).join('');
     return `<svg class="grafico" viewBox="0 0 ${An} ${Al}" role="img" aria-label="Temperatura de las próximas 24 horas">
       <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347" stop-opacity="0.45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient></defs>
       ${guias}${barras}<path d="${area}" fill="url(#gArea)"/><path d="${linea}" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-linejoin="round"/>${puntos}${etiquetas}

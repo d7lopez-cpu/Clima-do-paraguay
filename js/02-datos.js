@@ -273,14 +273,41 @@
     const pEns = pedirEnsamble(c);                       // se pide al mismo tiempo que el pronóstico
     let d;
     try { d = await pedirClima(url); }
-    catch (e) { const v = leerJSON('clima-py-det-' + c.n, null); if (v && typeof v === 'object' && v.current && v.hourly && v.daily) return v; throw e; }   // sin internet: último detalle guardado (validado)
+    catch (e) { const v = sinDiasPasados(leerJSON('clima-py-det-' + c.n, null)); if (v) return v; throw e; }   // sin internet: último detalle guardado (validado y sin los días que ya pasaron)
     if (!d || !d.current || !d.hourly || !d.daily) throw new ErrorApi('datos');
     d.proxh = resumirProximaHora(d); delete d.minutely_15;
     aplicarEnsamble(d, await pEns);
     conObservacionDetalle(c, d);                         // después del consenso de modelos: el dato medido manda en las primeras horas
-    guardar('clima-py-det-' + c.n, JSON.stringify(d));
+    guardarDetalle(c.n, d);
     cacheDetalle.set(c.n, { t: Date.now(), d });
     return d;
+  }
+  // Un pronóstico guardado hace días empieza en un día que ya pasó: se quitan esos días (si no, «Hoy» mostraba el de otro día).
+  // Si no queda nada de hoy en adelante, no sirve.
+  function sinDiasPasados(v) {
+    if (!v || typeof v !== 'object' || !v.current || !v.hourly || !v.daily || !Array.isArray(v.daily.time) || !Array.isArray(v.hourly.time)) return null;
+    const hoy = horaAsuncion().slice(0, 10), i = v.daily.time.findIndex(f => String(f) >= hoy);
+    if (i < 0 || !v.hourly.time.some(h => String(h).slice(0, 10) >= hoy)) return null;
+    if (i > 0) {
+      for (const k of Object.keys(v.daily)) if (Array.isArray(v.daily[k])) v.daily[k] = v.daily[k].slice(i);
+      if (v.rangoDia) for (const k of ['max', 'min']) if (Array.isArray(v.rangoDia[k])) v.rangoDia[k] = v.rangoDia[k].slice(i);
+    }
+    return v;
+  }
+  // Pronósticos guardados para usar sin internet: las 8 últimas ciudades vistas y las favoritas (antes se guardaba cada ciudad
+  // abierta y nunca se borraba, hasta llenar el almacenamiento del navegador y que fallara guardar favoritas y ajustes)
+  const LS_DET = 'clima-py-det-', LS_DET_ORDEN = 'clima-py-detalles';
+  function guardarDetalle(n, d) {
+    const orden = [n, ...leerJSON(LS_DET_ORDEN, []).filter(x => typeof x === 'string' && x !== n)].slice(0, 8);
+    const quedan = new Set([...orden, ...favoritas]);
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(LS_DET) && !quedan.has(k.slice(LS_DET.length))) localStorage.removeItem(k);
+      }
+    } catch (_) {}
+    guardar(LS_DET_ORDEN, JSON.stringify(orden));
+    guardar(LS_DET + n, JSON.stringify(d));
   }
 
   // ---- Observaciones reales: METAR de los aeropuertos de Paraguay (aviationweather.gov) ----
@@ -332,6 +359,14 @@
     return { s: e.s, km: e.km, dT: -w * dif };
   }
   function conObservacion(c, a) {
+    // Si el dato ya traía la corrección regional, se parte del valor original del modelo: antes, las ciudades que no se volvían
+    // a pedir (dato todavía al día) recibían la corrección otra vez en cada actualización y la temperatura se iba corriendo.
+    if (a && a.ajuste) {
+      if (!esNumero(a.ajuste.t0)) return a;                         // guardado por una versión anterior: no se puede deshacer, se deja igual
+      a = Object.assign({}, a, { temperature_2m: a.ajuste.t0 });
+      if (esNumero(a.ajuste.a0)) a.apparent_temperature = a.ajuste.a0;
+      delete a.ajuste;
+    }
     const e = a && estacionCerca(c, RADIO_OBS);
     if (a && (!e || Date.now() / 1000 - e.s.t > EDAD_OBS)) {
       const aj = ajusteRegional(c);
@@ -339,7 +374,8 @@
       const b = Object.assign({}, a);
       b.temperature_2m = Math.round((a.temperature_2m + aj.dT) * 10) / 10;
       if (esNumero(b.apparent_temperature)) b.apparent_temperature += aj.dT;
-      b.ajuste = { id: aj.s.id, nombre: aj.s.nombre, km: Math.round(aj.km), dT: Math.round(aj.dT * 10) / 10 };
+      b.ajuste = { id: aj.s.id, nombre: aj.s.nombre, km: Math.round(aj.km), dT: Math.round(aj.dT * 10) / 10, t0: a.temperature_2m,
+        a0: esNumero(a.apparent_temperature) ? a.apparent_temperature : null };
       return b;
     }
     if (!e || Date.now() / 1000 - e.s.t > EDAD_OBS) return a;
