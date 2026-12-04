@@ -25,7 +25,7 @@
   // Estas partes del mapa no cambian: se calculan una sola vez
   const trazoVecinos = Object.values(GEO.vecinos).flat().map(trazo);
   const trazoDeps = GEO.deps.map(d => ({ n: d.n, d: d.r.map(trazo).join('') }));
-  let trazoDistritos = GEO.dist.map(rs => rs.map(trazo).join('')).join('');
+  const trazoDistritos = GEO.dist.map(rs => rs.map(trazo).join('')).join('');
   const ROTULOS = [['ARGENTINA', -60.6, -26.2], ['BRASIL', -54.4, -21.2], ['BOLIVIA', -60.2, -18.95]];
 
   // Caja y centro de cada departamento (en unidades del dibujo), para ajustar el zoom y poner su nombre

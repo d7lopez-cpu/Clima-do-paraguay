@@ -242,7 +242,12 @@
       () => "Ama ikatuha: ojekuaa 4 modelo ensamble ndive (ECMWF, GFS, ICON ha GEM): porcentaje simulación oikývape ama (≥ 0,1 mm aravo peteĩ; ≥ 1 mm ára pukukue)."],
     [/La franja clara detrás de cada barra de temperatura es el rango probable \(del 10 % al 90 % de las simulaciones\); cuanto más ancha, menos seguros están los modelos\./g,
       () => "Pe franja hesakã barra hakuha ykére ha'e pe rango ikatúva (10 % guive 90 % peve simulación); ipukuvévo, ndojeroviapyvéi umi modelo."],
-    [/ Se muestran los últimos datos\./g, () => " Ojehechauka umi marandu ipahaitéva."]
+    [/ Se muestran los últimos datos\./g, () => " Ojehechauka umi marandu ipahaitéva."],
+    // texto de «¿Cómo se calcula?» con el ensamble (el de arriba es el de una versión anterior)
+    [/La probabilidad de lluvia combina los ensambles de 4 modelos \(ECMWF, GFS, ICON y GEM: porcentaje de simulaciones con lluvia, ≥ 0,1 mm por hora y ≥ 1 mm en el día\) con la probabilidad de Open-Meteo\./g,
+      () => "Ama ikatuha ombojoaju 4 modelo ensamble (ECMWF, GFS, ICON ha GEM: porcentaje simulación oikývape ama, ≥ 0,1 mm aravo peteĩme ha ≥ 1 mm ára pukukue) Open-Meteo ama ikatuha ndive."],
+    [/La temperatura por hora es el promedio del modelo principal y de esos 4 modelos; cerca de un aeropuerto se corrige con lo medido\./g,
+      () => "Hakuha aravo ha'e modelo tenondegua ha umi 4 modelo mbytere; aeropuerto ypýpe oñemoĩporã umi dato ojemedíva rupi."]
   ];
   const cacheTr = new Map();
   function traducir(s) {
