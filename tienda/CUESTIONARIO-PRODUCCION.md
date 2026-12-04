@@ -53,6 +53,19 @@ Opción sugerida: **«Moderadamente difícil»** (o la que corresponda).
 >
 > No pide cuenta, no tiene publicidad y no recopila datos personales: la ubicación solo se usa en el celular para elegir la ciudad más cercana.
 
+### Si preguntan qué ofrece la app más allá del sitio web
+
+Google rechaza las apps que solo muestran una página web sin aportar nada («funcionalidad mínima»). Si aparece una pregunta sobre funciones de la app, o hay que responder a un rechazo por ese motivo, usar este texto:
+
+> Clima PY no es un acceso directo a una página: es una app instalable que funciona como app nativa del celular.
+> - Abre en pantalla completa, sin barra de navegador, verificada con la firma de Google Play (Trusted Web Activity con Digital Asset Links).
+> - Funciona sin conexión: guarda los últimos datos y los muestra aunque no haya internet.
+> - Envía notificaciones con avisos de tormenta, con el permiso de notificaciones de Android.
+> - Usa la ubicación del celular para abrir directo en la ciudad más cercana. La ubicación se procesa solo en el dispositivo y no se envía a ningún servidor.
+> - Tiene accesos directos en el ícono (al mantenerlo presionado), pantalla de inicio propia y abre los enlaces del sitio dentro de la app.
+> - Ofrece contenido propio: los 263 distritos de Paraguay, pronóstico que combina varios modelos meteorológicos, radar de lluvia, sección para el campo e interfaz en español y en guaraní.
+> - No pide cuenta, no tiene publicidad y no recopila datos personales.
+
 ### ¿Cuántas instalaciones esperas durante el primer año?
 
 Opción sugerida: **la franja más baja o la siguiente** (por ejemplo, «menos de 10 000»). Es mejor ser realista.
