@@ -638,6 +638,26 @@
     .replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'")
     .replace(/\s+/g, ' ').trim().toLocaleLowerCase('es');
 
+  // Dos nombres «casi iguales»: a lo sumo 2 letras distintas (agregadas, quitadas o cambiadas)
+  function casiIgual(a, b) {
+    if (Math.abs(a.length - b.length) > 2 || Math.min(a.length, b.length) < 4) return false;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const fila = [i];
+      for (let j = 1; j <= b.length; j++) fila[j] = Math.min(prev[j] + 1, fila[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = fila;
+    }
+    return prev[b.length] <= 2;
+  }
+
+  // Departamento de un punto según el mapa oficial de la app: el proveedor lo escribe a su manera
+  // («Departamento Central», «Departamento del Guairá») y a veces se equivoca.
+  function departamentoDe(lat, lon) {
+    const enAnillo = r => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [x1, y1] = r[i], [x2, y2] = r[j]; if ((y1 > lat) !== (y2 > lat) && lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) d = !d; } return d; };
+    const d = GEO.deps.find(d => d.r.some(enAnillo));
+    return d ? d.n : '';
+  }
+
   async function buscarLugar() {
     const token = ++tokenBusquedaLugar;
     const q = $('buscador').value.trim(), caja = $('lugares');
@@ -687,9 +707,31 @@
 
       // Si el proveedor devuelve el mismo nombre con otro departamento, conservar el dato local canónico.
       const nombresLocales = new Set(locales.map(x => normalizarNombreLugar(x.name)));
+      // El proveedor a veces nombra distinto una ciudad que ya está en la app: con otra ortografía («Nanawua» por
+      // Nanawa) o con otro nombre en el mismo lugar («Colonia Santa Rosa» por Santa Rosa del Aguaray). En esos
+      // casos se muestra la ciudad propia: nombre casi igual a menos de 5 km, o un pueblo (no un barrio) a menos de 1,5 km.
+      const soloLetras = t => normalizarNombreLugar(t).replace(/[^a-z0-9]/g, '');
+      const propia = x => {
+        const a = soloLetras(x.name);
+        return CIUDADES.find(c => {
+          const b = soloLetras(c.n.split(' (')[0]), d = distanciaKm(x.latitude, x.longitude, c.lat, c.lon);
+          return (d < 5 && (a.includes(b) || b.includes(a) || casiIgual(a, b))) || (d < 1.5 && /^PPL(?!X)/.test(x.feature_code || ''));
+        });
+      };
+      const externosOk = externos.map(x => {
+        const c = propia(x);
+        return c ? { name: c.n, admin1: c.dep, latitude: c.lat, longitude: c.lon, country_code: 'PY', _local: true }
+          : Object.assign({}, x, { admin1: departamentoDe(x.latitude, x.longitude) });
+      })
+        // fuera del mapa de Paraguay (p. ej. del lado brasileño de la frontera): no es un lugar de la app
+        .filter(x => x._local || x.admin1)
+        // Si la búsqueda ya encontró ciudades de la app, de lo externo solo se muestra lo que empieza igual que la
+        // búsqueda: así «Caraguatay» no trae «Compañía Caraguata-í-tý» de otro departamento, pero quien escribe
+        // «compañía» o una localidad que no está en la app la sigue encontrando.
+        .filter(x => x._local || !locales.length || normalizarNombreLugar(x.name).startsWith(nq));
       const vistos = new Set();
       const r = [];
-      for (const x of [...locales, ...externos.filter(x => !nombresLocales.has(normalizarNombreLugar(x.name)))]) {
+      for (const x of [...locales, ...externosOk.filter(x => x._local || !nombresLocales.has(normalizarNombreLugar(x.name)))]) {
         const clave = normalizarNombreLugar(x.name);
         if (vistos.has(clave)) continue;
         vistos.add(clave);
