@@ -1,7 +1,10 @@
 // Clima PY: simplifica los polígonos de geo.js (menos vértices = archivo más liviano).
 // Uso (desde la carpeta del proyecto):
 //   node scripts/simplificar-geo.mjs [--entrada js/geo.js] [--salida js/geo.js] [--eps-dep 0.004] [--eps-vec 0.02] [--radio-ciudad 0.05]
+//                                    [--eps-rel 0] [--eps-min 0.0005]
 // Las tolerancias van en grados de latitud (1° ≈ 111 km): 0.004 ≈ 440 m, 0.02 ≈ 2,2 km.
+// --eps-rel > 0 afina los distritos chicos: cada anillo usa como tolerancia eps-rel × √(su área), entre eps-min y
+// eps-dep; un borde compartido usa la menor tolerancia de los anillos que lo comparten (no se abren rendijas).
 //
 // Cómo funciona (Douglas-Peucker que respeta la topología):
 //  1. Un vértice que comparten varios anillos (por ejemplo, el borde entre dos departamentos o distritos) se
@@ -19,6 +22,7 @@ import vm from 'node:vm';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const ENTRADA = arg('entrada', 'js/geo.js'), SALIDA = arg('salida', 'js/geo.js');
 const EPS_DEP = parseFloat(arg('eps-dep', '0.004')), EPS_VEC = parseFloat(arg('eps-vec', '0.02'));
+const EPS_REL = parseFloat(arg('eps-rel', '0')), EPS_MIN = parseFloat(arg('eps-min', '0.0005'));
 const COS = Math.cos(24.5 * Math.PI / 180);   // misma proyección que la app, para medir distancias parejas
 
 const texto = readFileSync(ENTRADA, 'utf8');
@@ -54,6 +58,10 @@ function agregar(ring, eps, escribir) {
   // Los países vecinos son líneas ABIERTAS (la app las cierra al dibujar): se simplifican sin cerrarlas
   const cerrado = clave(ring[0]) === clave(ring[ring.length - 1]);
   const pts = cerrado ? ring.slice(0, -1) : ring;
+  if (cerrado && EPS_REL > 0 && eps === EPS_DEP) {   // tolerancia según el tamaño del anillo
+    let a = 0; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) a += (pts[j][0] - pts[i][0]) * COS * (pts[j][1] + pts[i][1]);
+    eps = Math.max(EPS_MIN, Math.min(EPS_DEP, EPS_REL * Math.sqrt(Math.abs(a) / 2)));
+  }
   anillos.push({ ring, pts, eps, cerrado, escribir });
 }
 GEO.deps.forEach(d => { d.r = d.r.slice(); d.r.forEach((r, i) => agregar(r, EPS_DEP, nuevo => { d.r[i] = nuevo; })); });
@@ -82,6 +90,8 @@ const esNodo = p => pares.get(clave(p)).size > 1 || protegidos.has(clave(p));
 
 // --- Simplifica cada anillo cortándolo en cadenas entre nodos; las cadenas compartidas se resuelven una sola vez
 const memo = new Map();
+const epsCadena = new Map();   // id canónico de la cadena -> menor tolerancia de los anillos que la usan
+let registrar = true;          // 1.ª pasada: solo anota tolerancias; 2.ª pasada: simplifica
 function cadena(c, eps) {
   // orientación canónica: la cadena se simplifica siempre desde su extremo "menor"
   const k0 = clave(c[0]), k1 = clave(c[c.length - 1]);
@@ -90,40 +100,45 @@ function cadena(c, eps) {
     invertir = c.length > 2 && clave(c[1]) > clave(c[c.length - 2]);
   }
   const base = invertir ? c.slice().reverse() : c;
-  const id = eps + '#' + base.map(clave).join(';');
+  const id = base.map(clave).join(';');
+  if (registrar) { epsCadena.set(id, Math.min(eps, epsCadena.get(id) ?? Infinity)); return c; }
+  eps = epsCadena.get(id);
   let r = memo.get(id);
   if (!r) { r = dp(base, eps); memo.set(id, r); }
   return invertir ? r.slice().reverse() : r;
 }
 
 let antes = 0, despues = 0, conservados = 0;
-for (const a of anillos) {
-  const pts = a.pts, n = pts.length;
-  antes += a.ring.length;
-  if (!a.cerrado) {   // línea abierta: una sola cadena con los extremos fijos
-    const s = n > 2 ? cadena(pts, a.eps) : pts;
-    despues += s.length; a.escribir(s); continue;
+for (const pasada of [1, 2]) {
+  registrar = pasada === 1; antes = despues = conservados = 0;
+  for (const a of anillos) {
+    const pts = a.pts, n = pts.length;
+    antes += a.ring.length;
+    if (!a.cerrado) {   // línea abierta: una sola cadena con los extremos fijos
+      const s = n > 2 ? cadena(pts, a.eps) : pts;
+      despues += s.length; if (!registrar) a.escribir(s); continue;
+    }
+    let nodos = [];
+    pts.forEach((p, i) => { if (esNodo(p)) nodos.push(i); });
+    if (!nodos.length) {   // anillo sin nodos: ancla en el vértice menor (igual para todos los anillos idénticos)
+      let m = 0; pts.forEach((p, i) => { if (clave(p) < clave(pts[m])) m = i; });
+      nodos = [m];
+    }
+    let salida = [];
+    for (let j = 0; j < nodos.length; j++) {
+      const ini = nodos[j], fin = nodos[(j + 1) % nodos.length];
+      const c = [];
+      for (let i = ini; ; i = (i + 1) % n) { c.push(pts[i]); if (i === fin && c.length > 1) break; if (nodos.length === 1 && c.length === n + 1) break; }
+      if (nodos.length === 1 && c[c.length - 1] !== pts[ini]) c.push(pts[ini]);
+      const s = cadena(c, a.eps);
+      salida.push(...(j ? s.slice(1) : s));
+    }
+    // `salida` termina en el vértice inicial (cierre); un anillo válido necesita al menos 4 puntos
+    if (salida.length < 4) { salida = a.ring; conservados++; }
+    else if (clave(salida[0]) !== clave(salida[salida.length - 1])) salida.push(salida[0]);
+    despues += salida.length;
+    if (!registrar) a.escribir(salida);
   }
-  let nodos = [];
-  pts.forEach((p, i) => { if (esNodo(p)) nodos.push(i); });
-  if (!nodos.length) {   // anillo sin nodos: ancla en el vértice menor (igual para todos los anillos idénticos)
-    let m = 0; pts.forEach((p, i) => { if (clave(p) < clave(pts[m])) m = i; });
-    nodos = [m];
-  }
-  let salida = [];
-  for (let j = 0; j < nodos.length; j++) {
-    const ini = nodos[j], fin = nodos[(j + 1) % nodos.length];
-    const c = [];
-    for (let i = ini; ; i = (i + 1) % n) { c.push(pts[i]); if (i === fin && c.length > 1) break; if (nodos.length === 1 && c.length === n + 1) break; }
-    if (nodos.length === 1 && c[c.length - 1] !== pts[ini]) c.push(pts[ini]);
-    const s = cadena(c, a.eps);
-    salida.push(...(j ? s.slice(1) : s));
-  }
-  // `salida` termina en el vértice inicial (cierre); un anillo válido necesita al menos 4 puntos
-  if (salida.length < 4) { salida = a.ring; conservados++; }
-  else if (clave(salida[0]) !== clave(salida[salida.length - 1])) salida.push(salida[0]);
-  despues += salida.length;
-  a.escribir(salida);
 }
 
 const cuerpo = 'const GEO = ' + JSON.stringify(GEO) + ';';
