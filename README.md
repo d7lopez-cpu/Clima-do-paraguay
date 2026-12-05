@@ -101,4 +101,4 @@ pruebas/              pruebas automáticas de la app (ver «Probar que nada est�
 - Clima y pronóstico: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)
 - Observaciones de aeropuertos: [aviationweather.gov](https://aviationweather.gov/)
 - Radar: [RainViewer](https://www.rainviewer.com/)
-- Límites: [geoBoundaries](https://www.geoboundaries.org/), [Natural Earth](https://www.naturalearthdata.com/) e INE Paraguay (distritos 2022)
+- Límites: [geoBoundaries](https://www.geoboundaries.org/), [Natural Earth](https://www.naturalearthdata.com/)

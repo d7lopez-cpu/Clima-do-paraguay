@@ -133,7 +133,6 @@
     "Orientativo, con datos de modelos de Open-Meteo para este punto. Fumigar: viento de 3 a 15 km/h, sin lluvia, menos de 30 °C y humedad de 45 % o más.":
       "Ñehesa'ỹijorã, Open-Meteo modelo marandu ndive ko tendápe. Pohã ñemosarambi: yvytu 3 guive 15 km/h peve, ama'ỹre, 30 °C-gui michĩve ha humedad 45 % térã hetave.",
     "No se pudieron cargar los datos para el campo. Revisa tu conexión.": "Ndaikatúi oñembyaty kokue marandu. Ehecha nde internet.",
-    "(dominio público) · distritos: INE Paraguay": "(opavavéva mba'e) · distrito: INE Paraguay",
     "Se actualiza solo cada 15 minutos mientras la página está visible": "Oñemopyahu ijehegui 15 minuto rehe, página ojehecha aja",
     "Secciones de ajustes": "Ñemboheko pehẽ", "Animación": "Ñemomýi", "Navidad": "Tupã Ñuãhẽ",
     "Tu dispositivo pide reducir el movimiento: la animación se muestra quieta.": "Ne mba'e'oka ojerure sa'ive ñemomýi: ñemomýi ojehechauka oñemomýi'ỹre.",
@@ -164,7 +163,7 @@
     "Política de privacidad completa": "Ñemi rehegua política tuichakue", "De dónde salen los datos": "Moõgui ou umi marandu",
     "Clima y pronóstico:": "Ára reko ha ára marandu:", "(modelos ECMWF, GFS, ICON y GEM)": "(modelo ECMWF, GFS, ICON ha GEM)",
     "Mediciones de aeropuertos:": "Aeropuerto medición:", "Radar de lluvia:": "Radar ama rehegua:",
-    "263 ciudades y localidades de Paraguay": "263 táva ha tavami Paraguáipe", "Mapas: geoBoundaries, Natural Earth e INE Paraguay": "Mapa: geoBoundaries, Natural Earth ha INE Paraguay",
+    "263 ciudades y localidades de Paraguay": "263 táva ha tavami Paraguáipe", "Mapas: geoBoundaries y Natural Earth": "Mapa: geoBoundaries ha Natural Earth",
   };
   const DIAS_GN = { dom: "Arapokõindy", lun: "Arateĩ", mar: "Arakõi", mié: "Araapy", jue: "Ararundy", vie: "Arapo", sáb: "Arapokõi" };
   const diaGN = x => DIAS_GN[x.toLowerCase().replace('.', '')] || x;

@@ -113,8 +113,7 @@
   pintarFavs();
   pintarCapas();
   dibujarMapaBase();
-  // Los límites de los distritos son los incluidos en js/geo.js. Antes, en cada apertura se bajaba el mapa completo del INE
-  // (geonode.ine.gov.py): gastaba datos móviles y tiempo en cada visita para reemplazar líneas que solo se ven con mucho zoom.
+  // Los límites de los distritos son los incluidos en js/geo.js: no se descarga ningún mapa al abrir la app.
   pintarChip();
   dibujarLista();
   pintarEstado();

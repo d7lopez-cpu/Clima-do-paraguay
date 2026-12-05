@@ -1,7 +1,7 @@
 // Caza de errores de Clima PY: recorre la app completa en muchos escenarios y anota errores de JS, avisos de consola y estados raros.
 // Uso: node pruebas/caza-errores.js <puerto> [escenario,...]     (escenarios: normal, celular, vacio, corrupto, faltantes, sinred, rapido, visibilidad, geocoder, extras, bfcache)
 // Open-Meteo NO es accesible desde aquí: sus respuestas se arman con pruebas/datos.json y horas.json;
-// el geocodificador se simula con dos resultados; todo otro dominio se aborta (radar, INE, GitHub…).
+// el geocodificador se simula con dos resultados; todo otro dominio se aborta (radar, GitHub…).
 const { chromium, devices } = require('playwright');
 // En el celular, idioma, tema, sonido, ajustes y los accesos rápidos están dentro del menú (#btnMenu): si el botón buscado está
 // en el menú cerrado, primero se abre (como lo haría una persona).
