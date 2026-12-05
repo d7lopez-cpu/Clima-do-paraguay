@@ -650,6 +650,15 @@
     return prev[b.length] <= 2;
   }
 
+  // Departamento de un punto según el mapa oficial de la app: el proveedor lo escribe a su manera
+  // («Departamento Central», «Departamento del Guairá») y a veces se equivoca.
+  function departamentoDe(lat, lon) {
+    const enAnillo = r => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [x1, y1] = r[i], [x2, y2] = r[j]; if ((y1 > lat) !== (y2 > lat) && lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) d = !d; } return d; };
+    const d = GEO.deps.find(d => d.r.some(enAnillo));
+    return d ? d.n : '';
+  }
+  const limpiarDepartamento = t => String(t || '').replace(/^departamento\s+(de\s+la\s+|del\s+|de\s+)?/i, '').trim();
+
   async function buscarLugar() {
     const token = ++tokenBusquedaLugar;
     const q = $('buscador').value.trim(), caja = $('lugares');
@@ -710,7 +719,8 @@
       };
       const externosOk = externos.map(x => {
         const c = propia(x);
-        return c ? { name: c.n, admin1: c.dep, latitude: c.lat, longitude: c.lon, country_code: 'PY', _local: true } : x;
+        return c ? { name: c.n, admin1: c.dep, latitude: c.lat, longitude: c.lon, country_code: 'PY', _local: true }
+          : Object.assign({}, x, { admin1: departamentoDe(x.latitude, x.longitude) || limpiarDepartamento(x.admin1) });
       });
       const vistos = new Set();
       const r = [];
