@@ -638,6 +638,18 @@
     .replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'")
     .replace(/\s+/g, ' ').trim().toLocaleLowerCase('es');
 
+  // Dos nombres «casi iguales»: a lo sumo 2 letras distintas (agregadas, quitadas o cambiadas)
+  function casiIgual(a, b) {
+    if (Math.abs(a.length - b.length) > 2 || Math.min(a.length, b.length) < 4) return false;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const fila = [i];
+      for (let j = 1; j <= b.length; j++) fila[j] = Math.min(prev[j] + 1, fila[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = fila;
+    }
+    return prev[b.length] <= 2;
+  }
+
   async function buscarLugar() {
     const token = ++tokenBusquedaLugar;
     const q = $('buscador').value.trim(), caja = $('lugares');
@@ -687,9 +699,22 @@
 
       // Si el proveedor devuelve el mismo nombre con otro departamento, conservar el dato local canónico.
       const nombresLocales = new Set(locales.map(x => normalizarNombreLugar(x.name)));
+      // El proveedor a veces escribe distinto una ciudad que ya está en la app (p. ej. «Nanawua» por Nanawa):
+      // si está a menos de 5 km de una ciudad propia con un nombre casi igual, se muestra la ciudad propia.
+      const propia = x => {
+        const a = normalizarNombreLugar(x.name).replace(/[^a-z0-9ñ]/g, '');
+        return CIUDADES.find(c => {
+          const b = normalizarNombreLugar(c.n.split(' (')[0]).replace(/[^a-z0-9ñ]/g, '');
+          return distanciaKm(x.latitude, x.longitude, c.lat, c.lon) < 5 && (a.includes(b) || b.includes(a) || casiIgual(a, b));
+        });
+      };
+      const externosOk = externos.map(x => {
+        const c = propia(x);
+        return c ? { name: c.n, admin1: c.dep, latitude: c.lat, longitude: c.lon, country_code: 'PY', _local: true } : x;
+      });
       const vistos = new Set();
       const r = [];
-      for (const x of [...locales, ...externos.filter(x => !nombresLocales.has(normalizarNombreLugar(x.name)))]) {
+      for (const x of [...locales, ...externosOk.filter(x => x._local || !nombresLocales.has(normalizarNombreLugar(x.name)))]) {
         const clave = normalizarNombreLugar(x.name);
         if (vistos.has(clave)) continue;
         vistos.add(clave);
