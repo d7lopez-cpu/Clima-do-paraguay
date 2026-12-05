@@ -5,8 +5,8 @@
 
 
   // ============ 1) DATOS GEOGRÁFICOS (incrustados) ============
-  // GEO.deps: 18 departamentos | GEO.dist: 247 polígonos de distritos (incluidos en la app) | GEO.vecinos: países vecinos
-  // GEO.ciudades: 263 puntos de localidades/distritos con nombre (n), latitud (lat), longitud (lon), departamento (dep) y tamaño (g: 1 grande, 3 chica)
+  // GEO.deps: 18 departamentos | GEO.dist: 263 distritos oficiales (INE/DGEEC vía HDX, simplificados) | GEO.vecinos: países vecinos
+  // GEO.ciudades: 263 cabeceras de distrito con nombre (n), latitud (lat), longitud (lon), departamento (dep) y tamaño (g: 1 grande, 3 chica)
   const CIUDADES = GEO.ciudades;
   const porNombre = new Map(CIUDADES.map(c => [c.n, c]));
   const $ = id => document.getElementById(id);

@@ -163,7 +163,7 @@
     "Política de privacidad completa": "Ñemi rehegua política tuichakue", "De dónde salen los datos": "Moõgui ou umi marandu",
     "Clima y pronóstico:": "Ára reko ha ára marandu:", "(modelos ECMWF, GFS, ICON y GEM)": "(modelo ECMWF, GFS, ICON ha GEM)",
     "Mediciones de aeropuertos:": "Aeropuerto medición:", "Radar de lluvia:": "Radar ama rehegua:",
-    "263 ciudades y localidades de Paraguay": "263 táva ha tavami Paraguáipe", "Mapas: geoBoundaries y Natural Earth": "Mapa: geoBoundaries ha Natural Earth",
+    "263 ciudades y localidades de Paraguay": "263 táva ha tavami Paraguáipe", "Mapas: INE Paraguay (DGEEC) vía HDX y Natural Earth": "Mapa: INE Paraguay (DGEEC) HDX rupive ha Natural Earth", "INE Paraguay (DGEEC) vía HDX": "INE Paraguay (DGEEC) HDX rupive", "(CC BY-IGO) · países vecinos:": "(CC BY-IGO) · tetã ykeregua:",
   };
   const DIAS_GN = { dom: "Arapokõindy", lun: "Arateĩ", mar: "Arakõi", mié: "Araapy", jue: "Ararundy", vie: "Arapo", sáb: "Arapokõi" };
   const diaGN = x => DIAS_GN[x.toLowerCase().replace('.', '')] || x;

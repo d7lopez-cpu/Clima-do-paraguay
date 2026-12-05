@@ -101,4 +101,5 @@ pruebas/              pruebas automáticas de la app (ver «Probar que nada est�
 - Clima y pronóstico: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)
 - Observaciones de aeropuertos: [aviationweather.gov](https://aviationweather.gov/)
 - Radar: [RainViewer](https://www.rainviewer.com/)
-- Límites: [geoBoundaries](https://www.geoboundaries.org/), [Natural Earth](https://www.naturalearthdata.com/)
+- Límites de departamentos y distritos (263, vigentes desde julio de 2026): INE Paraguay (DGEEC), publicados por OCHA en [HDX](https://data.humdata.org/dataset/cod-ab-pry) (CC BY-IGO). Ubicación de cada ciudad: la cabecera oficial de su distrito, del mismo conjunto de datos.
+- Países vecinos: [Natural Earth](https://www.naturalearthdata.com/) (dominio público)
