@@ -83,13 +83,18 @@ pruebas/              pruebas automáticas de la app (ver «Probar que nada est�
 | `scripts/revisar.mjs` y `.github/workflows/revisar.yml` | Revisión automática en cada cambio: sintaxis, ciudades, archivos que existen, que cada parte del código se cargue en orden y que el service worker la guarde |
 | `scripts/nanduti.mjs` | Dibuja el ñandutí según la técnica de Itauguá y escribe en `img/` el ícono y los logos (tricolor, sin fondo y navideños) y el ñandutí de la portada en `index.html` (colores `--nd-…` de `css/estilos.css`). Con `--png` también los íconos PNG |
 | `scripts/iconos.mjs` | Genera el set de íconos SVG de la interfaz dentro de `index.html` (para cambiar un ícono, edita este script y córrelo) |
+| `scripts/armar-geo-hdx.py` | Arma `js/geo.js` con el mapa oficial del INE (HDX) |
 | `scripts/simplificar-geo.mjs` | Aligera los mapas de `js/geo.js` sin deformar los bordes compartidos |
+| `scripts/verificar-mapa.js` | Comprueba ciudades, distritos, huecos y solapes contra el mapa oficial |
 
 ## Tareas comunes
 
 - **Agregar o mover una ciudad:** edita la lista `ciudades` dentro de `js/geo.js` (`n` nombre, `lat`, `lon`, `dep` departamento, `g` tamaño de 1 a 4). El script lee la misma lista, no hay que cambiarla en otro lugar.
 - **Publicar una versión nueva:** después de cambiar `index.html`, algo en `js/` o `css/estilos.css`, sube el número de `VERSION` en `sw.js` para que los celulares renueven su copia guardada. **Con `js/geo.js` es imprescindible:** se sirve primero desde el caché, así que sin subir `VERSION` cada persona vería el cambio recién en su segunda visita.
-- **Aligerar los mapas:** `js/geo.js` ya está simplificado (−40 % de peso). Si se vuelve a generar, hay que partir del archivo original (no de uno ya simplificado): `git show 17b6f36:geo.js > /tmp/original.js` y luego `node scripts/simplificar-geo.mjs --entrada /tmp/original.js --eps-dep 0.007 --eps-vec 0.01`. Con `--eps-dep 0.005` se conserva más detalle (−34 %).
+- **Mapa oficial (departamentos, 263 distritos y cabeceras):** viene del INE Paraguay (DGEEC), publicado en HDX (https://data.humdata.org/dataset/cod-ab-pry, licencia CC BY-IGO: hay que citar la fuente). Para regenerarlo, bajar y descomprimir los GeoJSON en una carpeta fuera del proyecto y correr:
+  1. `python3 scripts/armar-geo-hdx.py <carpeta> /tmp/geo-crudo.js` (arma el mapa completo, unos 28 MB; las ciudades pasan a la cabecera oficial)
+  2. `node scripts/simplificar-geo.mjs --entrada /tmp/geo-crudo.js --eps-dep 0.006 --eps-rel 0.02 --eps-min 0.0008 --eps-vec 0 --radio-ciudad 0.003` (unos 470 KB; los distritos chicos quedan con más detalle)
+  3. `node scripts/ciudades-worker.mjs` y `node scripts/verificar-mapa.js . <carpeta>` (debe decir «todo correcto»)
 - **Actualizar el clima a mano:** pestaña *Actions* → *Actualizar clima* → *Run workflow*.
 - **Probar la animación en todas sus variantes:** en la consola del navegador, `climaAnim.fijar({ vistaPrevia: { tipo: 'tormenta', fase: 'noche' } })` (tipos: despejado, parcial, nublado, lluvia, tormenta, niebla; fases: amanecer, dia, atardecer, noche) y `climaAnim.fijar({ vistaPrevia: null })` para volver al clima real.
 - **Revisar que nada esté roto:** GitHub lo hace solo en cada cambio (✅ o ❌ junto al commit). A mano: `node scripts/revisar.mjs`.
