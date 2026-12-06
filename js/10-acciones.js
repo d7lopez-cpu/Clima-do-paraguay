@@ -8,6 +8,8 @@
     try {
       const p = new URLSearchParams();
       p.set('c', seleccionada);
+      const c = porNombre.get(seleccionada);
+      if (c && c.extra) { p.set('lat', c.lat.toFixed(4)); p.set('lon', c.lon.toFixed(4)); }   // lugar del buscador: al recargar sigue ahí
       if (capaId !== 'temp') p.set('capa', capaId);
       history.replaceState(null, '', '#' + p.toString());
     } catch (e) { /* algunos navegadores no permiten cambiar la dirección en archivos locales */ }
@@ -15,7 +17,7 @@
 
   // Franja fija de ciudades favoritas (con ícono y temperatura de ahora)
   function pintarFavs() {
-    const caja = $('favs'), lista = CIUDADES.filter(c => favoritas.has(c.n)).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+    const caja = $('favs'), lista = CIUDADES.filter(c => favoritas.has(c.n)).concat(extrasFavoritas()).sort((a, b) => a.n.localeCompare(b.n, 'es'));
     caja.hidden = !lista.length;
     caja.innerHTML = lista.map(c => {
       const d = datos[c.n];
@@ -394,11 +396,18 @@
     }, 60);
   }
   window.addEventListener('popstate', () => {
+    const habiaGuarda = guardaAtras;
     guardaAtras = false;
-    if (quitandoGuarda) { quitandoGuarda = false; sincronizarAtras(); return; }
+    // al quitar la entrada extra se vuelve a la anterior, que tiene el «#» de antes: si mientras tanto se eligió otra ciudad
+    // (por ejemplo desde el buscador de lugares), la dirección quedaba con la ciudad vieja y al recargar se abría esa
+    if (quitandoGuarda) { quitandoGuarda = false; escribirHash(); sincronizarAtras(); return; }
     const a = abiertos.find(x => x.esta());
     if (a) a.cerrar();
-    escribirHash();
+    // Sin nada abierto, un «#c=» distinto viene de afuera: un enlace compartido que Android abre en la app ya abierta
+    // (solo cambia el «#», la página no se recarga). Antes se ignoraba y se quedaba la ciudad de antes.
+    const nueva = !habiaGuarda && lugarDeEnlace(new URLSearchParams(location.hash.slice(1)));
+    if (nueva && nueva !== seleccionada) { if (filtroActivo()) limpiarFiltros(); elegir(nueva, { zoom: true }); }
+    else escribirHash();
     sincronizarAtras();
   });
   const vigiaAtras = new MutationObserver(sincronizarAtras);

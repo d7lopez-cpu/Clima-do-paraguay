@@ -112,6 +112,7 @@
   function alternarFav(n) {
     if (favoritas.has(n)) favoritas.delete(n); else favoritas.add(n);
     guardar('clima-py-favs', JSON.stringify([...favoritas]));
+    guardarExtrasFav();
     dibujarLista();
     pintarFavs();
     const b = document.querySelector('#detalle .estrella');
@@ -384,7 +385,8 @@
     const { c, d } = detalleActual, a = d.current;
     const w = clima(a.weather_code, a.is_day);
     const t = esNumero(a.temperature_2m) ? `${Math.round(aU(a.temperature_2m))}°${UT()}` : '--';
-    const url = location.origin + location.pathname + '#c=' + encodeURIComponent(c.n);
+    const url = location.origin + location.pathname + '#c=' + encodeURIComponent(c.n) +
+      (c.extra ? `&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}` : '');   // un lugar del buscador viaja con sus coordenadas
     const texto = `Clima en ${c.n}: ${t}, ${w.texto}. Máx ${grados(d.daily.temperature_2m_max[0])} / Mín ${grados(d.daily.temperature_2m_min[0])}.` +
       (indiceTerere(a) !== null ? ` Índice tereré: ${indiceTerere(a)}/10.` : '');
     return { texto, url };

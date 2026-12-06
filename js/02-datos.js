@@ -93,7 +93,8 @@
   }
   async function cargarTodas(forzar) {
     // 1) Todo lo guardado en el dispositivo sigue al día: no se pide nada (abrir la app varias veces seguidas no gasta consultas)
-    if (!forzar && hayDatos && CIUDADES.every(c => c.g === 4 || !viejo(c))) return { ok: 1, total: 1, omitido: true };
+    const base = CIUDADES.concat(extrasFavoritas());              // con los lugares del buscador marcados como favoritos
+    if (!forzar && hayDatos && base.every(c => c.g === 4 || !viejo(c))) return { ok: 1, total: 1, omitido: true };
     // 2) Archivo compartido (lo publica GitHub; puede llegar atrasado: de cada ciudad se toma solo si es más nuevo)
     const comp = await cargarCompartidos();
     // 3) Directo a Open-Meteo, SOLO las ciudades cuyo dato tiene más de 25 min, de la más importante a la menos: la elegida, las
@@ -111,7 +112,7 @@
     const tPrin = Number(leer('clima-py-principales', 0)) || 0, tocaPrincipales = principales && (forzar || Date.now() - tPrin > 60 * 60000);
     const primero = c => c.n === seleccionada ? 0 : favoritas.has(c.n) ? 1 : c.g + 1;
     const propia = c => c.n === seleccionada || favoritas.has(c.n);
-    let lista = CIUDADES.filter(c => viejo(c) && (soloPropias ? propia(c) : principales ? propia(c) || (tocaPrincipales && principal(c)) : c.g < 4 || caducan || !datos[c.n] || propia(c)))
+    let lista = base.filter(c => viejo(c) && (soloPropias ? propia(c) : principales ? propia(c) || (tocaPrincipales && principal(c)) : c.g < 4 || caducan || !datos[c.n] || propia(c)))
       .sort((a, b) => primero(a) - primero(b));
     const cupo = cupoConsultas();
     if (lista.length > cupo) lista = lista.filter((c, i) => i < cupo || primero(c) <= 1);   // sin cupo, igual la elegida y las favoritas
