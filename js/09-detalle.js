@@ -207,27 +207,38 @@
         ${vis !== null ? dato('ojo', 'Visibilidad', vis >= 10000 ? Math.round(vis / 1000) + ' km' : (vis / 1000).toFixed(1).replace('.', ',') + ' km') : ''}
         ${dato('luna', 'Luna', `${L.t} · ${L.ilum}%`)}
         ${d ? dato('hoja', 'Calidad del aire', '…', 'aireDato').replace('class="dato"', `class="dato${(8 + (vis !== null ? 1 : 0)) % 2 === 0 ? ' dato-ancho' : ''}"`) : ''}
-        ${a && esNumero(a.apparent_temperature) ? htmlTerere(a) : ''}
+        ${indiceTerere(a, d) !== null ? htmlTerere(a, d) : ''}
         ${d ? htmlSol(d) : `${dato('amanecer', 'Amanecer', falta)}${dato('atardecer', 'Atardecer', falta)}`}
       </div>
       ${d ? htmlObs(c, a) : ''}`;
   }
-  // ---- Índice tereré: qué tan buen día es para un tereré (0 a 10). Sube con el calor que se siente (15 °C → 0, 32 °C → 10);
-  // la lluvia le resta 3 y la tormenta 4. Debajo de 4, mejor un mate. Usa la sensación térmica en °C, aunque la app muestre °F.
-  function indiceTerere(a) {
-    if (!a || !esNumero(a.apparent_temperature)) return null;
+  // ---- Índice tereré: qué tan buen momento es para un tereré (0 a 10). Sale de la temperatura del aire (18 °C → 0, 34 °C → 10),
+  // con hasta +1 si la humedad hace sentir el calor más pesado. De noche resta 2 y, si en las próximas 3 horas refresca 2 °C o
+  // más, 1 más; la lluvia resta 3, la tormenta 4 y el viento fuerte (30 km/h o más) 1. Debajo de 4, mejor un mate. Siempre en °C.
+  // Antes salía solo de la sensación térmica (15 °C → 0, 32 °C → 10), que con humedad alta se dispara: una noche de 25,7 °C con
+  // 84 % de humedad (sensación de 30 °C) daba 9/10, «Día ideal para un tereré».
+  function indiceTerere(a, d) {
+    if (!a || !esNumero(a.temperature_2m)) return null;
+    const T = a.temperature_2m, sens = esNumero(a.apparent_temperature) ? a.apparent_temperature : T;
     const cod = Number(a.weather_code) || 0, tormenta = cod >= 95, lluvia = (cod >= 51 && cod <= 67) || (cod >= 80 && cod <= 82);
-    const n = limitar((a.apparent_temperature - 15) / 17 * 10, 0, 10) - (tormenta ? 4 : lluvia ? 3 : 0);
+    let refresca = false;
+    if (d && d.hourly && Array.isArray(d.hourly.temperature_2m)) {
+      const i = horaInicio(d), prox = d.hourly.temperature_2m.slice(i + 1, i + 4).filter(esNumero);
+      refresca = prox.length === 3 && T - Math.min(...prox) >= 2;
+    }
+    const n = (T - 18) / 16 * 10 + limitar((sens - T) / 3, 0, 1) - (a.is_day === 0 ? 2 : 0) - (refresca ? 1 : 0)
+      - (tormenta ? 4 : lluvia ? 3 : 0) - (esNumero(a.wind_speed_10m) && a.wind_speed_10m >= 30 ? 1 : 0);
     return Math.round(limitar(n, 0, 10));
   }
-  const fraseTerere = n => n >= 8 ? 'Día ideal para un tereré' : n >= 6 ? 'Buen día para un tereré' : n >= 4 ? 'Tereré o mate, como prefieras'
-    : n >= 2 ? 'Más para un mate' : 'Día de mate caliente (y sopa paraguaya)';
-  function htmlTerere(a) {
-    const n = indiceTerere(a);
+  const fraseTerere = (n, noche) => n >= 8 ? (noche ? 'Noche ideal para un tereré' : 'Día ideal para un tereré')
+    : n >= 6 ? (noche ? 'Buena noche para un tereré' : 'Buen día para un tereré') : n >= 4 ? 'Tereré o mate, como prefieras'
+    : n >= 2 ? 'Más para un mate' : noche ? 'Noche de mate caliente' : 'Día de mate caliente (y sopa paraguaya)';
+  function htmlTerere(a, d) {
+    const n = indiceTerere(a, d);
     const barra = Array.from({ length: 10 }, (_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('');
     return `<div class="dato dato-terere" data-c="guampa" id="terereDato">
       ${icono('guampa')}
-      <div class="terere-texto"><small>Índice tereré</small><b>${n}/10 · <span>${fraseTerere(n)}</span></b></div>
+      <div class="terere-texto"><small>Índice tereré</small><b>${n}/10 · <span>${fraseTerere(n, a.is_day === 0)}</span></b></div>
       <div class="terere-barra" role="img" aria-label="${n} de 10">${barra}</div>
     </div>`;
   }
@@ -388,7 +399,7 @@
     const url = location.origin + location.pathname + '#c=' + encodeURIComponent(c.n) +
       (c.extra ? `&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}` : '');   // un lugar del buscador viaja con sus coordenadas
     const texto = `Clima en ${c.n}: ${t}, ${w.texto}. Máx ${grados(d.daily.temperature_2m_max[0])} / Mín ${grados(d.daily.temperature_2m_min[0])}.` +
-      (indiceTerere(a) !== null ? ` Índice tereré: ${indiceTerere(a)}/10.` : '');
+      (indiceTerere(a, d) !== null ? ` Índice tereré: ${indiceTerere(a, d)}/10.` : '');
     return { texto, url };
   }
   async function copiarTexto(txt) {
