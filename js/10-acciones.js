@@ -179,7 +179,7 @@
     try { if (navigator.permissions && navigator.permissions.query) estado = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) {}
     if (estado === 'denied') return;
     if (estado === 'granted' || (!estado && pref === 'si')) { ubicarme(true); return; }
-    $('tarjetaUbic').hidden = false;
+    if ($('tarjetaPlay').hidden) $('tarjetaUbic').hidden = false;   // una tarjeta a la vez: si está la de Google Play, esta espera
   }
 
 
@@ -360,6 +360,17 @@
     $('btnInstalar').hidden = true; $('acercaComoInstalar').hidden = true;
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = null; $('btnInstalar').hidden = true; });
   }
+
+  // ---- Aviso de Google Play en la web (Android, sin la app) ----
+  // Quien tiene la app instalada ni llega aquí: Android abre los enlaces de este sitio directo en la app (App Links,
+  // verificados con .well-known/assetlinks.json). Quien no la tiene ve la página web, y a esa persona se le ofrece la app.
+  // Mientras la app esté en prueba cerrada, la ficha de Play no se puede abrir para el público: por eso queda apagado.
+  const PLAY_PUBLICA = false;
+  if (PLAY_PUBLICA && /Android/i.test(navigator.userAgent) && !yaInstalada && leer('clima-py-play', '') !== 'no') {
+    $('tarjetaPlay').hidden = false;
+  }
+  $('playNo').addEventListener('click', () => { $('tarjetaPlay').hidden = true; guardar('clima-py-play', 'no'); });
+  $('playSi').addEventListener('click', () => { $('tarjetaPlay').hidden = true; });
 
   // El botón atrás del celular cierra primero lo que esté abierto (hojas, menús, buscador de lugares, comparación) en vez de
   // salir de la app. Mientras algo está abierto hay una entrada extra en el historial; al cerrarlo de otra forma, se quita.

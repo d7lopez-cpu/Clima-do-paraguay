@@ -805,6 +805,8 @@ html.navidad .barra-nav { border-color: rgba(253, 230, 138, 0.22); }
 .tarjeta-ubic[hidden] { display: none; }
 .tarjeta-ubic-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; flex: none; background: var(--vidrio-2); color: var(--acento); }
 .tarjeta-ubic-ic .ic { width: 24px; height: 24px; }
+.tarjeta-play-ic { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+.tarjeta-ubic-btns a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .tarjeta-ubic-txt { font-size: 0.9rem; color: var(--suave); }
 .tarjeta-ubic-btns { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
 .tarjeta-ubic-btns .btn { min-height: 44px; }

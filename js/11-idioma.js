@@ -154,7 +154,7 @@
     "Restablecer valores predeterminados": "Emoĩjey ñemboheko ypykue", "Listo": "Oĩma", "El clima de": "Clima PY oreko",
     ": temperatura, lluvia, viento y pronóstico por horas y por días, con datos para el campo (lluvia acumulada, helada, horas para fumigar y humedad del suelo), en español y en guaraní, con el ñandutí como sello.":
       ": hakuha, ama, yvytu ha ára marandu aravo ha ára rehe, kokuépe g̃uarã marandu ndive (ama oñembyatýva, ro'ysã, pohã ñemosarambi aravo ha yvy humedad), castellano ha guaraníme, ñandutí ndive sello ramo.",
-    "Instalarla en el celular": "Emoĩ celular-pe", "Instalar app": "Emoĩ app", "Agregar a la pantalla de inicio": "Emoĩ pantalla ñepyrũháme",
+    "Instalarla en el celular": "Emoĩ celular-pe", "Instalar app": "Emoĩ app", "Clima PY en Google Play": "Clima PY Google Play-pe", "Con la app instalada, los enlaces y postales que te compartan se abren directo en ella.": "App oñemoĩ rire, umi enlace ha postal oñemondóva ndéve ojepe'a upépe voi.", "Descargar la app": "Emboguejy app", "Agregar a la pantalla de inicio": "Emoĩ pantalla ñepyrũháme",
     "botón": "votõ", "Agregar a inicio": "Emoĩ ñepyrũháme", "Instalar Clima PY": "Emoĩ Clima PY",
     "Instalada abre como una app y funciona aunque no haya internet, con los últimos datos guardados.": "Oñemoĩ rire ojepe'a app-icha ha oiko ndaipóriramo jepe internet, umi marandu ipahaitéva oñeñongatúva ndive.",
     "Privacidad": "Ñemi",

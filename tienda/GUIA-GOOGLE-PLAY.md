@@ -70,5 +70,8 @@ Si el archivo falta o la huella no coincide, la app funciona igual, pero muestra
 
 ## Después de publicar
 
+- **Enlaces que abren la app:** cuando alguien con la app instalada toca un enlace o una postal compartida (`…workers.dev/#c=Ciudad`), Android la abre directo en la app (App Links, verificados con `.well-known/assetlinks.json`, que ya tiene la huella de la firma de Play). Para probarlo: mandarse un enlace por WhatsApp y tocarlo con la app instalada. Si abre el navegador, revisar en el celular Ajustes → Aplicaciones → Clima en Paraguay → Abrir de forma predeterminada → «Abrir enlaces compatibles».
+- **Aviso de Google Play en la web:** cuando la app sea pública, cambiar `PLAY_PUBLICA` a `true` en `js/10-acciones.js` (y subir `VERSION` en `sw.js`). Así, quien abre un enlace compartido en Android sin tener la app ve una tarjeta para descargarla. Mientras la prueba es cerrada queda apagado, porque la ficha de Play no se puede abrir para el público.
+
 - Los cambios en la web se ven en la app enseguida. Solo hace falta un `.aab` nuevo, con un **Version code** mayor, si cambian el nombre, el ícono, los colores de arranque o los permisos.
 - Si se pasa a un dominio propio, hay que generar un paquete nuevo con la dirección nueva.
