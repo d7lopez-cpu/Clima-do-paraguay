@@ -7,7 +7,7 @@
  *   y así nunca se muestra un pronóstico viejo como si fuera nuevo.
  * Para publicar una versión nueva de la app, cambia el número de VERSION.
  */
-const VERSION = 'v52';
+const VERSION = 'v53';
 const CACHE = 'clima-py-' + VERSION;
 const APP = ['./', 'index.html', 'css/estilos.css', 'js/geo.js', 'js/01-base.js', 'js/02-datos.js', 'js/03-mapa.js', 
   'js/04-ambiente.js', 'js/05-paisaje.js', 'js/06-sonido.js', 'js/07-ajustes.js', 'js/08-navidad.js', 'js/09-detalle.js', 
@@ -55,9 +55,11 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       try {
         const r = (await e.preloadResponse) || (await fetch(req));
-        // solo la portada se guarda como index.html (antes, abrir privacidad.html la guardaba en su lugar y, sin internet,
-        // la app abría la política de privacidad)
-        if (r && r.ok) { const c = await caches.open(CACHE); c.put(/\/(index\.html)?$/.test(url.pathname) ? 'index.html' : req, r.clone()); }
+        // solo la portada de la app (la raíz del sitio) se guarda como index.html: antes, abrir privacidad.html o la
+        // presentación (conoce/, que también termina en «/») la guardaba en su lugar y, sin internet, la app abría esa página
+        const raiz = new URL('./', self.registration.scope).pathname;
+        const esApp = url.pathname === raiz || url.pathname === raiz + 'index.html';
+        if (r && r.ok) { const c = await caches.open(CACHE); c.put(esApp ? 'index.html' : req, r.clone()); }
         return r;
       } catch (_) {
         const c = await caches.open(CACHE);

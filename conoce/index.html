@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clima PY · El clima de las 263 ciudades del Paraguay</title>
+<meta name="description" content="Clima PY: pronóstico, radar de lluvia, mapa y datos para el campo de las 263 ciudades del Paraguay, en español y guaraní. Gratis, sin publicidad y sin cuenta.">
+<meta name="theme-color" content="#0a1433">
+<link rel="icon" href="../img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clima PY · El clima de las 263 ciudades del Paraguay">
+<meta property="og:description" content="Pronóstico, radar, mapa y datos para el campo, en español y guaraní. Gratis y sin publicidad.">
+<meta property="og:image" content="https://clima-do-paraguay.climapy.workers.dev/tienda/imagen-destacada.png">
+<link rel="preload" href="../fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fraunces"; font-weight: 100 900; font-display: swap; src: url("../fonts/fraunces-latin-wght-normal.woff2") format("woff2"); }
+:root {
+  color-scheme: dark;
+  --fondo: #0a1433; --fondo-2: #14305c; --fondo-3: #0f3a33;
+  --texto: #eef2ff; --suave: #c9d3f2; --tenue: #9fb0dd;
+  --vidrio: rgba(255, 255, 255, 0.06); --vidrio-2: rgba(255, 255, 255, 0.1);
+  --borde: rgba(255, 255, 255, 0.12); --borde-fuerte: rgba(255, 255, 255, 0.22);
+  --lapacho: #f4a3c6; --lapacho-texto: #2a0f1f; --monte: #5fd08a; --tierra: #f0916f; --celeste: #93c5fd; --sol: #fde68a;
+  --rojo: #e8574c; --azul: #6c8cff;
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --titulo: "Fraunces", Georgia, "Times New Roman", serif;
+  --ancho: 1120px; --gutter: 16px;
+}
+* { box-sizing: border-box; }
+html { background: var(--fondo); scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--texto); font: 400 17px/1.6 var(--fuente); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background:
+    radial-gradient(1100px 620px at 85% -10%, rgba(244, 163, 198, 0.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 30%, rgba(108, 140, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--fondo) 0%, var(--fondo-2) 45%, var(--fondo-3) 100%);
+  background-color: var(--fondo);
+}
+a { color: var(--lapacho); }
+:focus-visible { outline: 2px solid var(--lapacho); outline-offset: 3px; border-radius: 6px; }
+img { max-width: 100%; display: block; }
+.ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.envoltura { width: min(var(--ancho), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* barra */
+.barra { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  background: rgba(10, 20, 51, 0.72); border-bottom: 1px solid var(--borde); }
+.barra .envoltura { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--texto); text-decoration: none; font: 600 1.25rem/1 var(--titulo); }
+.marca img { width: 36px; height: 36px; }
+.bandera { display: flex; height: 3px; width: 34px; border-radius: 2px; overflow: hidden; margin-top: 5px; }
+.bandera i { flex: 1; } .bandera i:nth-child(1) { background: var(--rojo); } .bandera i:nth-child(2) { background: #fff; } .bandera i:nth-child(3) { background: var(--azul); }
+
+/* botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px;
+  font: 600 1rem/1 var(--fuente); text-decoration: none; border: 1px solid var(--borde-fuerte); color: var(--texto); background: var(--vidrio);
+  transition: transform .15s ease, background .2s ease, box-shadow .2s ease; }
+.btn:hover { background: var(--vidrio-2); }
+.btn:active { transform: scale(0.97); }
+.btn-primario { background: var(--lapacho); color: var(--lapacho-texto); border-color: transparent; box-shadow: 0 12px 30px -12px rgba(244, 163, 198, 0.7); }
+.btn-primario:hover { background: #f8b7d3; }
+.btn-chico { min-height: 40px; padding: 0 16px; font-size: 0.92rem; }
+.btn[aria-disabled=true] { opacity: 0.7; cursor: default; }
+.btn .ic { width: 20px; height: 20px; }
+
+/* portada */
+.portada { padding: 56px 0 40px; }
+.portada .envoltura { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.etiqueta { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--vidrio); border: 1px solid var(--borde);
+  font-size: 0.86rem; color: var(--suave); }
+.etiqueta b { width: 8px; height: 8px; border-radius: 50%; background: var(--monte); box-shadow: 0 0 0 4px rgba(95, 208, 138, 0.2); }
+h1 { font: 500 clamp(2.4rem, 6vw, 4.1rem)/1.05 var(--titulo); letter-spacing: -0.01em; margin: 18px 0 18px; text-wrap: balance; }
+h1 em { font-style: italic; color: var(--lapacho); }
+.bajada { font-size: clamp(1.05rem, 2.2vw, 1.2rem); color: var(--suave); max-width: 34em; margin: 0 0 28px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.garantias { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 0; padding: 0; list-style: none; color: var(--tenue); font-size: 0.92rem; }
+.garantias li { display: flex; align-items: center; gap: 8px; }
+.garantias li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lapacho); }
+
+/* celular */
+.escena { position: relative; display: grid; place-items: center; min-height: 520px; overflow: hidden; }
+.escena .nanduti { position: absolute; width: min(520px, 96%); opacity: 0.16; animation: girar 120s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.celular { position: relative; width: min(300px, 76vw); aspect-ratio: 9 / 19.2; border-radius: 42px; padding: 10px; background: linear-gradient(160deg, #2a3768, #0d1430);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.celular img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 33px; }
+.celular::before { content: ""; position: absolute; top: 18px; left: 50%; width: 22%; height: 18px; translate: -50% 0; background: #05091a; border-radius: 999px; z-index: 1; }
+.flotante { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgba(13, 22, 56, 0.86);
+  border: 1px solid var(--borde-fuerte); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7); font-size: 0.9rem; backdrop-filter: blur(10px); }
+.flotante small { display: block; color: var(--tenue); font-size: 0.78rem; }
+.flotante .ic { color: var(--sol); }
+.f1 { left: 0; top: 18%; } .f2 { right: 0; bottom: 16%; } .f2 .ic { color: var(--monte); }
+
+/* cifras */
+.cifras { padding: 8px 0 24px; }
+.cifras ul { list-style: none; margin: 0; padding: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; border-radius: 24px;
+  background: var(--vidrio); border: 1px solid var(--borde); }
+.cifras li { text-align: center; padding: 6px; }
+.cifras b { display: block; font: 500 clamp(1.8rem, 4vw, 2.4rem)/1.1 var(--titulo); }
+.cifras span { color: var(--tenue); font-size: 0.9rem; }
+
+/* secciones */
+section { padding: 64px 0; }
+.titulo { font: 500 clamp(1.9rem, 4.5vw, 2.8rem)/1.1 var(--titulo); margin: 10px 0 14px; text-wrap: balance; }
+.pre { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lapacho); }
+.intro { color: var(--suave); max-width: 40em; margin: 0 0 36px; }
+.puntilla { display: block; width: 120px; height: 10px; margin: 0 0 6px;
+  background: radial-gradient(circle at 5px 5px, rgba(244, 163, 198, 0.55) 2px, transparent 2.5px) 0 0 / 14px 10px repeat-x; }
+
+.funciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.funcion { padding: 24px; border-radius: 22px; background: linear-gradient(140deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--borde); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.funcion .icono { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--vidrio-2); margin-bottom: 14px; }
+.funcion h3 { font: 600 1.1rem/1.3 var(--fuente); margin: 0 0 6px; }
+.funcion p { margin: 0; color: var(--suave); font-size: 0.97rem; }
+.c-mapa { color: var(--monte); } .c-radar { color: var(--celeste); } .c-campo { color: #86efac; } .c-avisos { color: var(--tierra); }
+.c-idioma { color: var(--lapacho); } .c-postal { color: var(--sol); }
+
+/* galería */
+.galeria { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 6px 2px 18px; scrollbar-width: thin; }
+.galeria figure { margin: 0; scroll-snap-align: center; }
+.galeria .celular { width: 100%; border-radius: 34px; padding: 8px; }
+.galeria .celular img { border-radius: 27px; }
+.galeria .celular::before { top: 14px; height: 14px; }
+.galeria figcaption { text-align: center; margin-top: 14px; color: var(--suave); font-size: 0.95rem; }
+.galeria figcaption b { display: block; color: var(--texto); font-size: 1.02rem; }
+
+/* confianza */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.lista li { display: flex; gap: 14px; padding: 18px; border-radius: 18px; background: var(--vidrio); border: 1px solid var(--borde); }
+.lista .ic { color: var(--lapacho); margin-top: 2px; }
+.lista b { display: block; }
+.lista span { color: var(--suave); font-size: 0.95rem; }
+
+/* guaraní */
+.guarani { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.par { padding: 16px 18px; border-radius: 16px; background: var(--vidrio); border: 1px solid var(--borde); }
+.par b { display: block; font: 500 1.25rem/1.25 var(--titulo); color: var(--texto); }
+.par span { color: var(--tenue); font-size: 0.9rem; }
+
+/* cierre */
+.cierre { text-align: center; padding: 72px 0 80px; }
+.cierre .caja { padding: 48px 24px; border-radius: 32px; position: relative; overflow: hidden;
+  background: radial-gradient(600px 300px at 50% 0%, rgba(244, 163, 198, 0.2), transparent 70%), var(--vidrio); border: 1px solid var(--borde-fuerte); }
+.cierre img.logo { width: 84px; height: 84px; margin: 0 auto 10px; }
+.cierre .acciones { justify-content: center; }
+.cierre p { color: var(--suave); max-width: 32em; margin: 0 auto 26px; }
+
+footer { border-top: 1px solid var(--borde); padding: 32px 0 48px; color: var(--tenue); font-size: 0.9rem; }
+footer .envoltura { display: grid; gap: 10px; }
+footer p { margin: 0; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* aparición suave */
+.aparece { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+.aparece.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .escena .nanduti { animation: none; }
+  .aparece { opacity: 1; transform: none; transition: none; }
+}
+
+@media (max-width: 900px) {
+  .portada { padding-top: 32px; }
+  .portada .envoltura, .dos { grid-template-columns: 1fr; }
+  .portada .envoltura { gap: 24px; }
+  .escena { min-height: 0; padding: 12px 0 8px; }
+  .funciones { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .barra .btn .ic { display: none; }
+  .cifras ul { grid-template-columns: repeat(2, 1fr); }
+  .funciones { grid-template-columns: 1fr; }
+  .galeria { grid-auto-columns: 72%; }
+  .flotante { font-size: 0.82rem; padding: 8px 10px; }
+  .f1 { top: 10%; } .f2 { bottom: 8%; }
+  .acciones .btn { flex: 1 1 100%; }
+  section { padding: 48px 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-mapa" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 12l7-7M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5"/></symbol>
+<symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></symbol>
+<symbol id="i-idioma" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="i-postal" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17zM3.5 15.5l5-4.5 4 3.5 3-2.5 4.5 3.5"/><path d="M16 8.2a1.3 1.3 0 1 0 .01 0" style="stroke:var(--ic-2,currentColor)"/></symbol>
+<symbol id="i-tormenta" viewBox="0 0 24 24"><path d="M7 13h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.6A3.3 3.3 0 0 0 7 13z"/><path d="M13 13l-3 4.5h4l-3 4.5" style="stroke:var(--ic-2,currentColor)"/></symbol>
+<symbol id="i-avisos" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-guampa" viewBox="0 0 24 24"><path d="M6.5 9h11l-1.3 10.3a2 2 0 0 1-2 1.7H9.8a2 2 0 0 1-2-1.7zM7 13h10"/><path d="M12.5 9.5 15.6 2.6M14.6 2.2l2.2 1" style="stroke:var(--ic-2,currentColor)"/></symbol>
+<symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+<symbol id="i-instalar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="i-lluvia" viewBox="0 0 24 24"><path d="M7 14h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.6A3.3 3.3 0 0 0 7 14z"/><path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3" style="stroke:var(--ic-2,currentColor)"/></symbol>
+<symbol id="i-despejado" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-ubicacion" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"/></symbol>
+<symbol id="i-aire" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></symbol>
+<symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+<symbol id="i-calendario" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8.5 3v4M15.5 3v4"/></symbol>
+</defs></svg>
+
+<header class="barra">
+  <div class="envoltura">
+    <a class="marca" href="./" aria-label="Clima PY, inicio">
+      <img src="../img/logo-nanduti.svg" alt="" width="36" height="36">
+      <span>Clima PY<span class="bandera" aria-hidden="true"><i></i><i></i><i></i></span></span>
+    </a>
+    <a class="btn btn-chico btn-primario" href="../" aria-label="Abrir la app"><svg class="ic" aria-hidden="true"><use href="#i-despejado"/></svg><span>Abrir la app</span></a>
+  </div>
+</header>
+
+<main>
+  <section class="portada">
+    <div class="envoltura">
+      <div>
+        <span class="etiqueta"><b aria-hidden="true"></b>Hecho en Paraguay, para Paraguay</span>
+        <h1>El clima de las <em>263 ciudades</em> del Paraguay</h1>
+        <p class="bajada">Pronóstico por horas y por días, radar de lluvia, un mapa de todo el país y datos para el campo. En español y en guaraní.</p>
+        <div class="acciones">
+          <a class="btn btn-primario" href="../"><svg class="ic" aria-hidden="true"><use href="#i-despejado"/></svg>Abrir la app web</a>
+          <a class="btn" id="botonPlay" href="https://play.google.com/store/apps/details?id=com.climapy.app" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-instalar"/></svg><span>Pronto en Google Play</span></a>
+        </div>
+        <ul class="garantias">
+          <li>Gratis</li><li>Sin publicidad</li><li>Sin cuenta</li><li>Funciona sin internet</li>
+        </ul>
+      </div>
+      <div class="escena" aria-hidden="true">
+        <img class="nanduti" src="../img/logo-nanduti-hilos.svg" alt="" width="520" height="520">
+        <div class="celular"><img src="img/captura-1-540.webp" srcset="img/captura-1-360.webp 360w, img/captura-1-540.webp 540w" sizes="300px" alt="" width="540" height="960" fetchpriority="high"></div>
+        <div class="flotante f1"><svg class="ic"><use href="#i-despejado"/></svg><div>Asunción 25°<small>Mayormente despejado</small></div></div>
+        <div class="flotante f2"><svg class="ic"><use href="#i-guampa"/></svg><div>Índice tereré 8/10<small>Buen día para un tereré</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cifras envoltura aparece">
+    <ul>
+      <li><b>263</b><span>ciudades</span></li>
+      <li><b>18</b><span>departamentos</span></li>
+      <li><b>4</b><span>modelos del clima</span></li>
+      <li><b>2</b><span>idiomas</span></li>
+    </ul>
+  </div>
+
+  <section id="funciones">
+    <div class="envoltura">
+      <span class="puntilla" aria-hidden="true"></span>
+      <span class="pre">Qué ofrece</span>
+      <h2 class="titulo aparece">Todo el clima del país, en un solo lugar</h2>
+      <p class="intro aparece">Pensada para el día a día en Paraguay: del tereré de la mañana a la tormenta de la tarde, de la ciudad a la chacra.</p>
+      <div class="funciones">
+        <article class="funcion aparece"><div class="icono c-mapa"><svg class="ic" aria-hidden="true"><use href="#i-mapa"/></svg></div><h3>Mapa de todo el país</h3><p>Los 18 departamentos y los 263 distritos oficiales, con temperatura, humedad, viento y lluvia de las próximas 24 horas.</p></article>
+        <article class="funcion aparece"><div class="icono c-radar"><svg class="ic" aria-hidden="true"><use href="#i-radar"/></svg></div><h3>Radar de lluvia</h3><p>Mirá dónde está lloviendo ahora y hacia dónde se mueve la lluvia.</p></article>
+        <article class="funcion aparece"><div class="icono c-campo"><svg class="ic" aria-hidden="true"><use href="#i-hoja"/></svg></div><h3>Para el campo</h3><p>Lluvia de la semana, riesgo de helada, horas aptas para fumigar, humedad del suelo y consejo de siembra.</p></article>
+        <article class="funcion aparece"><div class="icono c-avisos"><svg class="ic" aria-hidden="true"><use href="#i-tormenta"/></svg></div><h3>Avisos del tiempo</h3><p>Tormenta, calor extremo, frío intenso, viento fuerte y rayos UV, para tu ciudad y tus favoritas.</p></article>
+        <article class="funcion aparece"><div class="icono c-idioma"><svg class="ic" aria-hidden="true"><use href="#i-idioma"/></svg></div><h3>En español y guaraní</h3><p>Toda la app en los dos idiomas del país, con un toque.</p></article>
+        <article class="funcion aparece"><div class="icono c-postal"><svg class="ic" aria-hidden="true"><use href="#i-postal"/></svg></div><h3>Postal para compartir</h3><p>Una imagen con tu ciudad, el ñandutí y el paisaje de ese momento, lista para WhatsApp o tus estados.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="capturas">
+    <div class="envoltura">
+      <span class="puntilla" aria-hidden="true"></span>
+      <span class="pre">Así se ve</span>
+      <h2 class="titulo aparece">Linda de ver, fácil de usar</h2>
+      <p class="intro aparece">Un paisaje paraguayo que cambia con el clima y la hora: lapachos, palmeras, el río y el monte.</p>
+      <div class="galeria" tabindex="0" aria-label="Capturas de la app">
+        <figure><div class="celular"><img loading="lazy" src="img/captura-1-360.webp" srcset="img/captura-1-360.webp 360w, img/captura-1-540.webp 540w" sizes="(max-width: 600px) 72vw, 260px" alt="Pantalla principal con la temperatura de Asunción dentro de un ñandutí" width="360" height="640"></div><figcaption><b>El clima de ahora</b>Temperatura, cielo, máxima y mínima.</figcaption></figure>
+        <figure><div class="celular"><img loading="lazy" src="img/captura-2-360.webp" srcset="img/captura-2-360.webp 360w, img/captura-2-540.webp 540w" sizes="(max-width: 600px) 72vw, 260px" alt="Pronóstico por horas con probabilidad de lluvia y viento" width="360" height="640"></div><figcaption><b>Pronóstico</b>Por horas y para los próximos 7 días.</figcaption></figure>
+        <figure><div class="celular"><img loading="lazy" src="img/captura-3-360.webp" srcset="img/captura-3-360.webp 360w, img/captura-3-540.webp 540w" sizes="(max-width: 600px) 72vw, 260px" alt="Mapa de Paraguay con la temperatura de las ciudades y el radar de lluvia" width="360" height="640"></div><figcaption><b>Mapa y radar</b>Todo el país de un vistazo.</figcaption></figure>
+        <figure><div class="celular"><img loading="lazy" src="img/captura-4-360.webp" srcset="img/captura-4-360.webp 360w, img/captura-4-540.webp 540w" sizes="(max-width: 600px) 72vw, 260px" alt="Sección para el campo con lluvia, helada, fumigación y humedad del suelo" width="360" height="640"></div><figcaption><b>Para el campo</b>Lluvia, helada, fumigación y suelo.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="confianza">
+    <div class="envoltura dos">
+      <div>
+        <span class="puntilla" aria-hidden="true"></span>
+        <span class="pre">Datos serios</span>
+        <h2 class="titulo aparece">Datos en los que podés confiar</h2>
+        <p class="intro aparece">Cada ciudad está en su lugar exacto y el pronóstico combina varias fuentes, para que no te agarre la lluvia de sorpresa.</p>
+      </div>
+      <ul class="lista">
+        <li class="aparece"><svg class="ic" aria-hidden="true"><use href="#i-ubicacion"/></svg><div><b>Mapa oficial del INE</b><span>Los 263 distritos y sus cabeceras, del Instituto Nacional de Estadística.</span></div></li>
+        <li class="aparece"><svg class="ic" aria-hidden="true"><use href="#i-lluvia"/></svg><div><b>Cuatro modelos del clima</b><span>La probabilidad de lluvia combina ECMWF, GFS, ICON y GEM.</span></div></li>
+        <li class="aparece"><svg class="ic" aria-hidden="true"><use href="#i-avisos"/></svg><div><b>Mediciones reales</b><span>Cerca de los aeropuertos se usan las observaciones medidas, no solo el pronóstico.</span></div></li>
+        <li class="aparece"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><div><b>Actualizada cada 15 minutos</b><span>Y si no hay señal, muestra los últimos datos guardados.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="guarani">
+    <div class="envoltura dos">
+      <div>
+        <span class="puntilla" aria-hidden="true"></span>
+        <span class="pre">Ñe'ẽ mokõi</span>
+        <h2 class="titulo aparece">También en guaraní</h2>
+        <p class="intro aparece">La app entera se puede usar en guaraní: los menús, el pronóstico, los avisos y la sección para el campo.</p>
+      </div>
+      <div class="guarani aparece" lang="gn">
+        <div class="par"><b>Ára</b><span lang="es">Clima</span></div>
+        <div class="par"><b>Ára oúva</b><span lang="es">Pronóstico</span></div>
+        <div class="par"><b>Ama sa'i</b><span lang="es">Lluvia leve</span></div>
+        <div class="par"><b>Aratiri</b><span lang="es">Tormenta</span></div>
+        <div class="par"><b>Yvága hesakã</b><span lang="es">Despejado</span></div>
+        <div class="par"><b>Kokuépe guarã</b><span lang="es">Para el campo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <div class="envoltura">
+      <div class="caja aparece">
+        <img class="logo" src="../img/logo-nanduti.svg" alt="" width="84" height="84">
+        <h2 class="titulo">Probala ahora</h2>
+        <p>Abrila en el navegador de tu celular o tu computadora. En el celular la podés instalar como una app, sin ocupar casi espacio.</p>
+        <div class="acciones">
+          <a class="btn btn-primario" href="../"><svg class="ic" aria-hidden="true"><use href="#i-despejado"/></svg>Abrir la app web</a>
+          <a class="btn" id="botonPlay2" href="https://play.google.com/store/apps/details?id=com.climapy.app" target="_blank" rel="noopener" aria-disabled="true" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-instalar"/></svg><span>Pronto en Google Play</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <nav aria-label="Enlaces">
+      <a href="../">Abrir la app</a>
+      <a href="../privacidad.html">Política de privacidad</a>
+      <a href="https://github.com/d7lopez-cpu/Clima-do-paraguay" target="_blank" rel="noopener">Código en GitHub</a>
+    </nav>
+    <p>Datos del clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Límites: <a href="https://data.humdata.org/dataset/cod-ab-pry" target="_blank" rel="noopener">INE Paraguay (DGEEC) vía HDX</a> (CC BY-IGO) · países vecinos: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
+    <p>Clima PY · Hecho en Paraguay.</p>
+  </div>
+</footer>
+
+<script>
+  // Cuando la app sea pública en Google Play, poner true (igual que PLAY_PUBLICA en js/10-acciones.js).
+  const PLAY_PUBLICA = false;
+  if (PLAY_PUBLICA) for (const id of ['botonPlay', 'botonPlay2']) {
+    const b = document.getElementById(id);
+    b.removeAttribute('aria-disabled'); b.removeAttribute('tabindex'); b.querySelector('span').textContent = 'Descargar en Google Play';
+  } else for (const id of ['botonPlay', 'botonPlay2']) document.getElementById(id).addEventListener('click', e => e.preventDefault());
+  // Aparición suave al bajar (sin animación si la persona la desactivó en su celular)
+  const els = document.querySelectorAll('.aparece');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => io.observe(el));
+  } else els.forEach(el => el.classList.add('visible'));
+</script>
+</body>
+</html>
