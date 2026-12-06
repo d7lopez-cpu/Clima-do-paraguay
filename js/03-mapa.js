@@ -384,12 +384,15 @@
 
   // ============ 6b) DESLIZADOR DE TIEMPO ============
   async function cargarHoras() {
-    const nuevas = {}, base = baseCompartida();
+    const nuevas = {}, base = baseCompartida(), ref = horaAsuncion();
+    // la serie de una ciudad sirve solo si llega a «ahora + 24 h»: el archivo trae 2 días desde la medianoche en que se armó y,
+    // pasada la medianoche, hasta que se renueva (cada 3 h) le faltaban las últimas horas (puntos grises y «Invalid Date»)
+    const cubre = h => { const i = h && Array.isArray(h.time) ? h.time.findIndex(t => String(t).slice(0, 13) === ref) : -1; return i >= 0 && i + 24 < h.time.length; };
     if (base) {                                                   // primero el archivo compartido (horas.json)
       try {
         const j = await pedir(`${base}/horas.json?v=${Math.floor(Date.now() / 300000)}`, 15000, 0);
         // hasta 24 h sirve (trae 2 días por hora); antes se descartaba a las 4 h y se pedían las 263 ciudades directo
-        if (j && j.horas && esNumero(j.t) && Date.now() - j.t < ARCHIVO_MAX_MS) CIUDADES.forEach(c => { if (j.horas[c.n]) nuevas[c.n] = j.horas[c.n]; });
+        if (j && j.horas && esNumero(j.t) && Date.now() - j.t < ARCHIVO_MAX_MS) CIUDADES.forEach(c => { if (cubre(j.horas[c.n])) nuevas[c.n] = j.horas[c.n]; });
       } catch (e) { /* si falla se pide directo */ }
     }
     // directo, como mucho las principales, la elegida y las favoritas: las demás, sin datos por hora, muestran el dato de ahora
@@ -404,10 +407,11 @@
       (Array.isArray(json) ? json : [json]).forEach((d, i) => { if (d && d.hourly && lote[i]) nuevas[lote[i].n] = d.hourly; });
     }));
     if (!Object.keys(nuevas).length) throw new ErrorApi('datos');
-    horas = nuevas; horasT = Date.now();
+    horas = nuevas; horasT = Date.now(); horasRef = ref;
   }
+  let horasRef = '';
   function asegurarHoras() {
-    if (horas && Date.now() - horasT < 30 * 60 * 1000) return Promise.resolve(true);
+    if (horas && Date.now() - horasT < 30 * 60 * 1000 && horasRef === horaAsuncion()) return Promise.resolve(true);   // al cambiar la hora se renueva
     if (!pHoras) pHoras = cargarHoras().then(() => true).catch(() => { aviso('No se pudo cargar el pronóstico por horas.'); return false; }).finally(() => { pHoras = null; });
     return pHoras;
   }
@@ -419,8 +423,10 @@
   }
   function etiquetaHora() {
     if (!horaMapa || !horas) return 'Ahora';
-    const n = Object.keys(horas)[0], f = new Date(horas[n].time[indiceAhora(n) + horaMapa]);
-    return `${f.toLocaleDateString('es', { weekday: 'short' })} ${String(f.getHours()).padStart(2, '0')}:00 · en ${horaMapa} h`;
+    // con el reloj (hora de Asunción), no con los datos: antes, si la serie no llegaba tan lejos, decía «Invalid Date NaN:00»
+    const p = {}; new Intl.DateTimeFormat('es', { timeZone: 'America/Asuncion', weekday: 'short', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(Date.now() + horaMapa * 3600e3)).forEach(x => { p[x.type] = x.value; });
+    return `${String(p.weekday).replace('.', '')} ${p.hour}:00 · en ${horaMapa} h`;
   }
   function irAHora(h) {
     horaMapa = h;
@@ -806,7 +812,7 @@
       const existente = CIUDADES.find(c => normalizar(c.n) === normalizar(x.name))
         || [...porNombre.values()].find(c => normalizar(c.n.split(',')[0]) === normalizar(x.name));
       // El nombre del proveedor se limpia: el detalle, la lista y el mapa lo insertan como HTML (con «<b>» o comillas se inyectaba marcado)
-      const limpio = v => String(v || '').replace(/[<>"'`&\\]/g, '').replace(/\s+/g, ' ').trim();
+      const limpio = limpiarNombreLugar;   // el mismo filtro que los enlaces: así una favorita guardada vuelve con el mismo nombre
       const n = existente ? existente.n : limpio(x.name) + (x.admin1 ? ', ' + limpio(x.admin1) : '');
       if (!existente && !porNombre.has(n)) porNombre.set(n, { n, lat: x.latitude, lon: x.longitude, dep: limpio(x.admin1), g: 3, extra: true });
       elegir(n);

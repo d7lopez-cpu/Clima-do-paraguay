@@ -1,5 +1,5 @@
 // Caza de errores de Clima PY: recorre la app completa en muchos escenarios y anota errores de JS, avisos de consola y estados raros.
-// Uso: node pruebas/caza-errores.js <puerto> [escenario,...]     (escenarios: normal, celular, vacio, corrupto, faltantes, sinred, rapido, visibilidad, geocoder, extras, bfcache)
+// Uso: node pruebas/caza-errores.js <puerto> [escenario,...]     (escenarios: normal, celular, vacio, corrupto, faltantes, sinred, rapido, visibilidad, geocoder, extras, enlaces, bfcache)
 // Open-Meteo NO es accesible desde aquí: sus respuestas se arman con pruebas/datos.json y horas.json;
 // el geocodificador se simula con dos resultados; todo otro dominio se aborta (radar, GitHub…).
 const { chromium, devices } = require('playwright');
@@ -279,7 +279,7 @@ const ESCENARIOS = {
       await p.press('#buscador', 'Enter'); await p.waitForTimeout(1500);
       const r = await p.evaluate(() => decodeURIComponent(location.hash));
       console.log(`    sugerencias visibles: ${vis}; tras Enter: ${r}; cambios de hash: ${elegidas.join(' → ')}`);
-      if (elegidas.length > 1) anotar(E, 'búsqueda', `un solo Enter eligió ${elegidas.length} lugares seguidos (${elegidas.join(' → ')})`);
+      if (new Set(elegidas).size > 1) anotar(E, 'búsqueda', `un solo Enter eligió ${new Set(elegidas).size} lugares seguidos (${elegidas.join(' → ')})`);   // la misma dirección escrita dos veces no cuenta
       await p.fill('#buscador', 'compania'); await p.waitForTimeout(900);
       const btns = await p.locator('#lugares button[data-lugar]').count();
       const iR = await p.$$eval('#lugares button[data-lugar]', bs => bs.findIndex(b => /Rosado/.test(b.textContent)));
@@ -318,6 +318,33 @@ const ESCENARIOS = {
       const r = await p.evaluate(() => ({ b: document.getElementById('btnSonido').getAttribute('aria-pressed'), e: climaSonido.estado() }));
       console.log(`    tras 7 toques: botón ${r.b}, sonando ${r.e.sonando}, contexto ${r.e.contexto}`);
       if (String(r.e.sonando) !== r.b || (r.e.sonando && r.e.contexto !== 'running')) anotar(E, 'sonido', `estado incoherente tras toques rápidos: botón ${r.b}, sonando ${r.e.sonando}, contexto ${r.e.contexto}`);
+    });
+    await ctx.close();
+  },
+  async enlaces(b) {           // enlace compartido con la app abierta, la dirección tras el buscador de lugares y favoritas de lugares extra
+    const E = 'enlaces', { ctx, p } = await abrir(b, E, { geocoder: true });
+    const est = () => p.evaluate(() => ({ sel: seleccionada, hash: decodeURIComponent(location.hash).replace(/\+/g, ' ') }));
+    await paso(E, 'enlace con la app ya abierta (solo cambia el #)', async () => {
+      await p.goto(`http://127.0.0.1:${PUERTO}/#c=${encodeURIComponent('Encarnación')}`); await p.waitForTimeout(1200);
+      const s = await est(); if (s.sel !== 'Encarnación') anotar(E, 'enlace', `un enlace a Encarnación con la app abierta deja ${s.sel}`);
+    });
+    await paso(E, 'dirección tras elegir en el buscador de lugares', async () => {
+      await p.fill('#buscador', 'Pilar'); await p.waitForTimeout(1200);
+      await p.click('#lugares button[data-lugar="0"]'); await p.waitForTimeout(1200);
+      const s = await est(); if (!s.hash.includes('c=' + s.sel)) anotar(E, 'dirección', `elegida ${s.sel} pero la dirección dice ${s.hash} (al recargar abriría otra)`);
+    });
+    await paso(E, 'lugar fuera de las 263: enlace, favorita y reapertura', async () => {
+      await p.fill('#buscador', 'Rosado'); await p.waitForTimeout(1200);
+      await p.locator('#lugares button', { hasText: 'Rosado' }).first().click(); await p.waitForTimeout(1500);
+      const s = await est(), url = await p.evaluate(() => datosCompartir().url);
+      if (!/lat=.*lon=/.test(url)) anotar(E, 'compartir', `el enlace de un lugar extra no lleva coordenadas: ${url}`);
+      await p.click('#detalle .estrella'); await p.waitForTimeout(300);
+      await p.goto(`http://127.0.0.1:${PUERTO}/manifest.webmanifest`); await p.goto(`http://127.0.0.1:${PUERTO}/#c=Pilar`); await p.waitForTimeout(2500);
+      const chips = await p.evaluate(() => [...document.querySelectorAll('#favs .fav-chip')].map(x => x.dataset.ciudad));
+      if (!chips.includes(s.sel)) anotar(E, 'favoritas', `la favorita «${s.sel}» no aparece al volver a abrir (${chips.join(', ')})`);
+      await p.goto(`http://127.0.0.1:${PUERTO}/manifest.webmanifest`); await p.goto(url); await p.waitForTimeout(2500);
+      if ((await est()).sel !== s.sel) anotar(E, 'enlace', `el enlace compartido de «${s.sel}» abre ${(await est()).sel}`);
+      if (await p.evaluate(() => !!document.querySelector('#detalle b b, #detalle h3 b'))) anotar(E, 'html', 'el nombre del lugar inyecta marcado');
     });
     await ctx.close();
   },

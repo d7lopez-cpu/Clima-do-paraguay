@@ -73,13 +73,43 @@
   let avisoAlmacenamientoMostrado = false;
   function avisoSeguroAlmacenamiento() { if (avisoAlmacenamientoMostrado) return; avisoAlmacenamientoMostrado = true; try { const el = $('aviso'); if (el) { el.textContent = 'No se pudieron guardar los cambios en este navegador.'; el.style.display = 'block'; } } catch (_) {} }
 
+  // Ciudad de un enlace («#c=…»). Un lugar que no está entre las 263 ciudades (elegido en el buscador de lugares) viaja con
+  // sus coordenadas («&lat=…&lon=…»): antes, quien abría ese enlace veía Asunción. Su nombre se limpia (va dentro del HTML)
+  // y el departamento sale del mapa propio: un punto fuera de Paraguay no se acepta.
+  function lugarDeEnlace(p) {
+    const n0 = p.get('c');
+    if (!n0) return null;
+    if (porNombre.has(n0)) return n0;
+    const lat = Number(p.get('lat')), lon = Number(p.get('lon'));
+    if (!p.get('lat') || !p.get('lon') || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    const enAnillo = r => { let d = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [x1, y1] = r[i], [x2, y2] = r[j]; if ((y1 > lat) !== (y2 > lat) && lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1) d = !d; } return d; };
+    const dep = GEO.deps.find(d => d.r.some(enAnillo));
+    const n = limpiarNombreLugar(n0);
+    if (!dep || !n) return null;
+    if (!porNombre.has(n)) porNombre.set(n, { n, lat, lon, dep: dep.n, g: 3, extra: true });
+    return n;
+  }
+  // Nombre de un lugar que no viene de la app (buscador o enlace): va dentro del HTML, así que solo letras, números y , . ( ) -
+  const limpiarNombreLugar = v => String(v || '').replace(/[^\p{L}\p{M}\p{N} ,.()-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  // Lugares del buscador marcados como favoritos: se guardan con sus coordenadas (antes la estrella se encendía, pero el lugar
+  // no aparecía en la franja de favoritas y se perdía al volver a abrir la app)
+  const LS_EXTRAS = 'clima-py-extras';
+  (function extrasGuardados() {
+    const g = leerJSON(LS_EXTRAS, {});
+    if (g && typeof g === 'object' && !Array.isArray(g)) Object.keys(g).slice(0, 30).forEach(n => {
+      const v = g[n];
+      if (v && esNumero(v.lat) && esNumero(v.lon)) lugarDeEnlace(new URLSearchParams({ c: n, lat: String(v.lat), lon: String(v.lon) }));
+    });
+  })();
   const hashInicial = new URLSearchParams(location.hash.slice(1));
   let datos = {};                         // nombre de ciudad -> clima actual
-  let seleccionada = hashInicial.get('c') || leer('clima-py-ultima', 'Asunción');
+  let seleccionada = lugarDeEnlace(hashInicial) || leer('clima-py-ultima', 'Asunción');
   if (!porNombre.has(seleccionada)) seleccionada = 'Asunción';
   if (CAPAS[hashInicial.get('capa')]) capaId = hashInicial.get('capa');
   const favGuardadas = leerJSON('clima-py-favs', []);
   let favoritas = new Set(Array.isArray(favGuardadas) ? favGuardadas.filter(n => typeof n === 'string' && n.length < 120 && porNombre.has(n)) : []);
+  const extrasFavoritas = () => [...favoritas].map(n => porNombre.get(n)).filter(c => c && c.extra);
+  function guardarExtrasFav() { const o = {}; extrasFavoritas().forEach(c => { o[c.n] = { lat: c.lat, lon: c.lon }; }); guardar(LS_EXTRAS, JSON.stringify(o)); }
   let depFiltro = '';                     // departamento filtrado ('' = todos)
   let consulta = '';                      // texto del buscador (en minúsculas)
   let pestana = 'horas';                  // pestaña del pronóstico
