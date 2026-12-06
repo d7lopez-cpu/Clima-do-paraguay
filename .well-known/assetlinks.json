@@ -12,6 +12,23 @@
         "9A:78:EC:04:CA:3C:42:69:EF:86:45:40:0E:7C:54:5A:85:03:E8:EB:30:68:BE:A9:12:1B:51:1B:F3:80:0E:7C",
         "83:0F:A4:03:19:33:7D:0C:BF:9A:3F:AC:AB:5A:43:52:CB:75:C2:84:B7:C3:F4:DC:F6:50:3E:FD:33:A9:2D:B2"
       ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/conoce",
+            "exclude": true
+          },
+          {
+            "/": "/conoce/*",
+            "exclude": true
+          },
+          {
+            "/": "*"
+          }
+        ]
+      }
     }
   }
 ]
