@@ -136,7 +136,7 @@
     return v;
   }
   function textoAire(v) {
-    if (!v || !esNumero(v.aqi)) return '--';
+    if (!v || !esNumero(v.aqi)) return 'Sin datos por ahora';
     const a = v.aqi, t = a <= 50 ? 'Buena' : a <= 100 ? 'Moderada' : a <= 150 ? 'Dañina para sensibles' : a <= 200 ? 'Dañina' : a <= 300 ? 'Muy dañina' : 'Peligrosa';
     return `${Math.round(a)} · ${t}`;
   }
@@ -144,7 +144,7 @@
     const poner = t => { const el = document.querySelector('#aireDato b'); if (el && seleccionada === c.n) el.textContent = t; };
     const g = cacheAire.get(c.n);
     if (g) poner(textoAire(g.v));
-    cargarAire(c).then(v => poner(textoAire(v))).catch(() => poner('--'));
+    cargarAire(c).then(v => poner(textoAire(v))).catch(() => poner(textoAire(null)));
   }
   // Cabecera: ciudad, temperatura grande (Fraunces), estado y máx/mín/sensación. Con datos parciales (solo el clima actual)
   // ya muestra lo que se sabe; `error`: no se pudo cargar el pronóstico.
@@ -391,6 +391,16 @@
     const fila = caja.querySelector('.fila-scroll, .dias');
     if (fila) animarCascada(fila); else animarEntrada(caja);
   }
+  // Al girar el celular (o cambiar el tamaño de la ventana) el gráfico se vuelve a dibujar a su nuevo ancho, así las letras no se agrandan
+  window.addEventListener('resize', () => {
+    clearTimeout(cambiarPestana.tr);
+    cambiarPestana.tr = setTimeout(() => {
+      const svg = document.querySelector('#pronostico svg.grafico'), caja = $('pronostico');
+      if (!svg || !caja || !detalleActual) return;
+      const ahora = Number(svg.viewBox.baseVal.width), nuevo = Math.round(limitar((window.innerWidth || 720) - 68, 320, 720));
+      if (Math.abs(ahora - nuevo) >= 40) caja.innerHTML = htmlPronostico(detalleActual.d);
+    }, 250);
+  });
   // ---- Compartir el clima de la ciudad (Web Share; si no existe: menú con copiar enlace y WhatsApp) ----
   function datosCompartir() {
     const { c, d } = detalleActual, a = d.current;
@@ -666,19 +676,24 @@
       Hs.push(String(d.hourly.time[inicio + i]).slice(11, 16));
     }
     if (T.length < 2) return '<div class="vacio">No hay datos suficientes para el gráfico.</div>';
-    const An = 720, Al = 230, mI = 36, mD = 14, mS = 22, mB = 32;
+    // Se dibuja al ancho que tendrá en pantalla (entre 320 y 720): con 720 fijo, en un celular las letras quedaban de ~5 px
+    const An = Math.round(limitar((window.innerWidth || 720) - 68, 320, 720)), Al = 230, mI = 36, mD = 14, mS = 34, mB = 32, bw = An < 500 ? 6 : 8;
     const tmin = Math.floor(Math.min(...T)) - 1, tmax = Math.ceil(Math.max(...T)) + 1;
-    const x = i => mI + i * (An - mI - mD) / (T.length - 1);
+    const x = i => mI + 12 + i * (An - mI - 12 - mD) / (T.length - 1);   // 12 de aire: el primer valor no pisa la escala
     const y = t => mS + (tmax - t) * (Al - mS - mB) / (tmax - tmin);
     const linea = T.map((t, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(t).toFixed(1)).join('');
     const area = linea + `L${x(T.length - 1).toFixed(1)} ${Al - mB}L${x(0).toFixed(1)} ${Al - mB}Z`;
     const alto = Al - mS - mB;
     let barras = '', etiquetas = '', puntos = '';
+    // Valor escrito cada 3 horas y siempre en la máxima y la mínima (sin pisar a la vecina de al lado)
+    const iMax = T.indexOf(Math.max(...T)), iMin = T.indexOf(Math.min(...T)), conValor = new Set(T.map((_, i) => i).filter(i => i % 3 === 0));
+    for (const k of [iMax, iMin]) { if (k === iMin && Math.abs(iMin - iMax) <= 1) continue; conValor.delete(k - 1); conValor.delete(k + 1); conValor.add(k); }
     T.forEach((t, i) => {
       const h = P[i] / 100 * alto * 0.5;
-      barras += `<rect x="${(x(i) - 4).toFixed(1)}" y="${(Al - mB - h).toFixed(1)}" width="8" height="${h.toFixed(1)}" rx="2" fill="#5cc8ff" opacity="0.35"/>`;
-      if (i % 3 === 0) {
-        etiquetas += `<text x="${x(i).toFixed(1)}" y="${Al - 10}" text-anchor="middle">${Hs[i]}</text>`;
+      barras += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(Al - mB - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="#5cc8ff" opacity="0.35"/>`;
+      if (i % (An < 500 ? 6 : 3) === 0) etiquetas +=   // en el celular, la hora cada 6 h (cada 3 h se amontonaban)
+        `<text x="${x(i).toFixed(1)}" y="${Al - 10}" text-anchor="middle">${Hs[i]}</text>`;
+      if (conValor.has(i)) {
         puntos += `<circle cx="${x(i).toFixed(1)}" cy="${y(t).toFixed(1)}" r="3.5" fill="${capaTemp(t)}" stroke="#fff" stroke-width="1"/>` +
           `<text class="valor" x="${x(i).toFixed(1)}" y="${(y(t) - 9).toFixed(1)}" text-anchor="middle">${Math.round(aU(t))}°</text>`;
       }
