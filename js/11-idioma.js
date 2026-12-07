@@ -110,6 +110,7 @@
     "Open-Meteo recibió demasiadas consultas. Espera un minuto.": "Open-Meteo ohupyty heta ñemoñe'ẽ. Eha'ãrõ peteĩ minuto.",
     "No se pudo actualizar el clima. Revisa tu conexión.": "Ndaikatúi oñemopyahu ára. Ehecha nde internet.", "Este navegador no permite notificaciones.": "Ko navegador ndohejái notificación.",
     "Avisos de tormenta desactivados.": "Ñemomarandu aratiri rehegua oñemboyke.", "Los avisos están bloqueados: actívalos en los permisos del navegador.": "Umi ñemomarandu oñemboyke: emoñepyrũ jey navegador permiso-pe.",
+    "Los avisos están bloqueados: actívalos en Ajustes del celular → Aplicaciones → Clima PY → Notificaciones.": "Umi ñemomarandu oñemboyke: emoñepyrũ jey Ajustes del celular → Aplicaciones → Clima PY → Notificaciones-pe.",
     "Te avisaré si hay tormenta en tus favoritas mientras la app esté abierta.": "Chemomarandu aratiri oĩ vove nde táva jeporavopyre-pe app ojeipe'a aja.",
     
     "Sin conexión a internet. Se conservarán los últimos datos guardados.": "Ndaipóri internet. Oñeñongatu hína umi marandu ipahaitéva.",
@@ -201,6 +202,7 @@
     [/^Datos de hace (\d+) h$/, m => `Marandu ${m[1]} aravo ohasámava`],
     [/^Datos de hace (\d+) días$/, m => `Marandu ${m[1]} ára ohasámava`],
     [/^Sin conexión · datos de las (.+)$/, m => `Ndaipóri internet · marandu ${m[1]}-gua`],
+    [/^Sin conexión · datos de hace (\d+) (min|h|días)$/, m => `Ndaipóri internet · marandu ${m[1]} ${{ min: 'min', h: 'aravo', 'días': 'ára' }[m[2]]} ohasámava`],
     [/^Todo el país \((\d+)\)$/, m => `Tetã tuichakue (${m[1]})`],
     [/^(\d+) ciudades · (\d+) departamentos$/, m => `${m[1]} táva · ${m[2]} departamento`],
     [/^Promedio · (.+)$/, m => `Promedio · ${CAPA_GN[m[1]] || m[1]}`],

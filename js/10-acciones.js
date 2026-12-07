@@ -87,6 +87,11 @@
   // Ubicación: con «Cerca de mí», con la tarjeta del inicio o sola al abrir la app (silencioso) si ya hay permiso.
   // En modo silencioso no se muestran errores: si algo falla, queda la última ciudad elegida.
   const CLAVE_UBIC = 'clima-py-ubicacion';                       // 'si' (usarla al abrir) | 'no' (no volver a preguntar)
+  // En la app de Google Play no hay barra de direcciones ni candado: el permiso es de la app y se cambia en los ajustes de Android
+  // (antes se pedía tocar «el candado junto a la dirección», que dentro de la app no existe)
+  const AJUSTES_APP = 'Ajustes del celular → Aplicaciones → Clima PY';
+  const ubicBloqueadaApp = yaPregunto => (yaPregunto ? 'No se dio permiso de ubicación. Si Android ya no lo pregunta, abre ' : 'La ubicación está bloqueada para Clima PY. Abre ') +
+    `${AJUSTES_APP} → Permisos → Ubicación → Permitir, y vuelve a tocar «Cerca de mí».`;
   async function ubicarme(silencioso) {
     const decir = silencioso ? () => {} : aviso;
     const enfocar = () => { if (!silencioso) $('buscador').focus(); };
@@ -103,7 +108,7 @@
       try {
         const permiso = await navigator.permissions.query({ name: 'geolocation' });
         if (permiso.state === 'denied') {
-          decir('La ubicación está bloqueada para esta página, por eso el navegador no muestra “Permitir”. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir; después recarga la página y vuelve a pulsar “Cerca de mí”.');
+          decir(enAppPlay ? ubicBloqueadaApp(false) : 'La ubicación está bloqueada para esta página, por eso el navegador no muestra “Permitir”. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir; después recarga la página y vuelve a pulsar “Cerca de mí”.');
           return;
         }
       } catch (_) { /* Algunos navegadores no permiten consultar este estado; se intenta normalmente. */ }
@@ -138,7 +143,7 @@
         return Number.isFinite(km) && km < best ? km : best;
       }, Infinity);
       if (precision > 15000 || (Number.isFinite(precision) && segunda - dmin < precision / 1000)) {
-        decir(`Ubicación aproximada (±${(precision / 1000).toFixed(1)} km). Si hay un error, selecciona tu ciudad manualmente.`);
+        decir(`Ubicación aproximada (±${conComa(precision / 1000, 1)} km). Si hay un error, selecciona tu ciudad manualmente.`);
         enfocar();
         return;
       }
@@ -151,7 +156,7 @@
       boton.removeAttribute('aria-busy');
       if (err && err.code === 1) {
         guardar(CLAVE_UBIC, 'no');
-        decir('El navegador no concedió el permiso y no puede volver a mostrar “Permitir” mientras siga bloqueado. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir, recarga y vuelve a intentarlo.');
+        decir(enAppPlay ? ubicBloqueadaApp(true) : 'El navegador no concedió el permiso y no puede volver a mostrar “Permitir” mientras siga bloqueado. Pulsa el candado junto a la dirección → Permisos del sitio → Ubicación → Permitir, recarga y vuelve a intentarlo.');
       } else if (err && err.code === 2) {
         decir('No se pudo determinar tu ubicación. Activa el GPS o la ubicación del dispositivo; si hay un error, selecciona tu ciudad manualmente.');
       } else {
@@ -193,8 +198,11 @@
     else {
       // la edad que se muestra es la del dato de la ciudad elegida (su cuarto de hora de Open-Meteo), no la del último pedido
       const t = Math.min(msDato(datos[seleccionada]) || ultimaOk, Date.now()), min = Math.round((Date.now() - t) / 60000), hora = fmtHora(new Date(t));
-      if (ultimoError) { clase = 'error'; texto = `Sin conexión · datos de las ${hora}`; }
-      else if (min >= 45) { clase = 'viejo'; texto = min >= 48 * 60 ? `Datos de hace ${Math.round(min / 1440)} días` : min >= 90 ? `Datos de hace ${Math.round(min / 60)} h` : `Datos de hace ${min} min`; }
+      const edad = min >= 48 * 60 ? `${Math.round(min / 1440)} días` : min >= 90 ? `${Math.round(min / 60)} h` : `${min} min`;
+      // sin internet (falló el pedido o el celular perdió la red): antes, sin red, a los 30 s volvía a decir «En vivo»;
+      // con datos viejos dice su edad (con «datos de las 10:15» no se notaba que eran de otro día)
+      if (ultimoError || navigator.onLine === false) { clase = 'error'; texto = min >= 45 ? `Sin conexión · datos de hace ${edad}` : `Sin conexión · datos de las ${hora}`; }
+      else if (min >= 45) { clase = 'viejo'; texto = `Datos de hace ${edad}`; }
       else { clase = 'ok'; texto = `En vivo · datos de las ${hora}`; }
     }
     el.className = 'pill ' + clase;
@@ -271,7 +279,7 @@
     if (avisosOn) { avisosOn = false; guardar('clima-py-avisos', '0'); pintarAvisos(); aviso('Avisos de tormenta desactivados.'); return; }
     let permiso = Notification.permission;
     if (permiso === 'default') permiso = await Notification.requestPermission();
-    if (permiso !== 'granted') { aviso('Los avisos están bloqueados: actívalos en los permisos del navegador.'); return; }
+    if (permiso !== 'granted') { aviso(enAppPlay ? `Los avisos están bloqueados: actívalos en ${AJUSTES_APP} → Notificaciones.` : 'Los avisos están bloqueados: actívalos en los permisos del navegador.'); return; }
     avisosOn = true; guardar('clima-py-avisos', '1'); pintarAvisos();
     aviso(favoritas.size ? 'Te avisaré si hay tormenta en tus favoritas mientras la app esté abierta.' : 'Activados. Marca tus ciudades favoritas para recibir avisos de ellas.');
   });
@@ -311,11 +319,7 @@
   // No reemplaza la comprobación real de la API; solo refleja el estado de red del dispositivo.
   window.addEventListener('offline', () => {
     aviso('Sin conexión a internet. Se conservarán los últimos datos guardados.');
-    const estado = $('estado');
-    if (estado && ultimaOk) {
-      estado.className = 'pill error';
-      estado.textContent = 'Sin conexión · usando datos guardados';
-    }
+    pintarEstado();                                               // «Sin conexión · datos de las…» (lo mantiene mientras no vuelva la red)
   });
   window.addEventListener('online', () => {
     aviso('Conexión recuperada. Actualizando el clima…');
