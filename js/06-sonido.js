@@ -246,7 +246,7 @@
     // Un poco de eco de espacio abierto para las aves y las ranas (vuelve por el grupo de acentos: el trueno también lo agacha)
     const rev = eco(1.1, 6000, 0.6 * 0.081);
     const bus = (destino, eco) => { const g = ctx.createGain(); g.gain.value = 0; g.connect(destino); if (eco) { const e = ctx.createGain(); e.gain.value = eco; g.connect(e); e.connect(rev.ent); } return g; };
-    const aves = bus(duckAcentos, 0.5), ranas = bus(duckAcentos, 1), gotas = bus(duckCama), busGranizo = bus(duckCama);
+    const aves = bus(duckAcentos, 0.5), ranas = bus(duckAcentos, 0.5), gotas = bus(duckCama), busGranizo = bus(duckCama);
     dormir(rev.sal, duckAcentos, [aves.gain, ranas.gain], true);
 
     // Una capa de ruido filtrado: fuente → filtros → env (envolvente propia: brisa que respira, ráfagas) → g (nivel de la escena)
@@ -420,12 +420,12 @@
       t += azar(0.9, 1.6);
     }
   }
-  // De noche: ranas (croares pulsados), el kururú (sapo: un trino grave y largo) y, sin lluvia, a veces el urutau (silbidos tristes que bajan)
+  // De noche: ranas (croares pulsados) y el kururú (sapo: un trino grave y largo). El urutau se sacó: sus silbidos que bajan sonaban
+  // a lamento (daban miedo) y, al ser tonos puros y largos, el eco los volvía metálicos.
   function rana() {
     if (!hayLugar(10)) return;
     const r = Math.random();
     if (r < 0.2) return kururu();
-    if (r < 0.32 && !amb.lluvia) return urutau();
     const { ctx } = au, sal = salida(au.ranas), n = Math.round(azar(2, 5)), f = azar(150, 240); let t = 0;
     for (let i = 0; i < n; i++) {
       const T = ctx.currentTime + MARGEN + t, d = azar(0.1, 0.2), o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), mod = ctx.createGain(), am = ctx.createOscillator(), ag = ctx.createGain();
@@ -441,16 +441,12 @@
   function kururu() {                                              // un trino grave de 1,5 a 3 s: pulsos rápidos de un tono áspero
     const { ctx } = au, sal = salida(au.ranas), T = ctx.currentTime + MARGEN, d = azar(1.5, 3), f = azar(620, 780);
     const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), am = ctx.createGain(), p = ctx.createOscillator(), pf = ctx.createBiquadFilter(), pg = ctx.createGain(), g = ctx.createGain();
-    o.type = 'sawtooth'; o.frequency.value = f; bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 3;
+    o.type = 'triangle'; o.frequency.value = f; bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 3;
     p.type = 'square'; p.frequency.value = azar(13, 17); pf.type = 'lowpass'; pf.frequency.value = 60; pg.gain.value = 0.5; am.gain.value = 0.5;
     p.connect(pf); pf.connect(pg); pg.connect(am.gain);
     g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(0.07, T + 0.15); g.gain.setValueAtTime(0.07, T + d - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, T + d);
     o.connect(bp); bp.connect(am); am.connect(g); g.connect(sal);
     vigilar(o).start(T); p.start(T); o.stop(T + d + 0.05); p.stop(T + d + 0.05);
-  }
-  function urutau() {                                              // 4 a 6 silbidos aflautados que van bajando, el primero más largo
-    const sal = salida(au.ranas), f0 = azar(820, 980), n = Math.round(azar(4, 6)); let t = 0, f = f0;
-    for (let i = 0; i < n; i++) { const d = i ? azar(0.4, 0.5) : 0.75; tono(sal, f * 1.02, f * 0.96, t, d, (i ? 0.09 : 0.11), { hz: 4.5, prof: f * 0.006 }); t += d + azar(0.3, 0.45); f *= [0.89, 0.94, 0.94, 0.95, 0.95][i] || 0.95; }
   }
   function gota(T) {                                               // una gota (a la hora T del reloj del audio): un toque corto y apagado
     if (!au || !hayLugar()) return;
