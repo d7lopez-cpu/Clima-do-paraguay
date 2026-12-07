@@ -98,4 +98,26 @@
 <path d="M100 22v-7M97 18h6" stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round"/>
 <!-- luna dorada a los pies -->
 <path d="M40 184c20 12 100 12 120 0-16 5-104 5-120 0z" fill="url(#oro)" stroke="#8f6216" stroke-width=".6"/>
+<!-- flores a los pies, como las que le llevan los peregrinos: rosas rojas, rosas blancas y jazmines, con sus hojas -->
+<defs>
+<radialGradient id="rosaR" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a9b"/><stop offset=".6" stop-color="#e0405a"/><stop offset="1" stop-color="#a51f3a"/></radialGradient>
+<radialGradient id="rosaB" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f6efe2"/><stop offset="1" stop-color="#d9ccb4"/></radialGradient>
+<g id="jazmin"><g fill="#ffffff" stroke="#d7dde8" stroke-width=".3"><ellipse cy="-2.1" rx="1.25" ry="2.1"/><ellipse cy="-2.1" rx="1.25" ry="2.1" transform="rotate(72)"/><ellipse cy="-2.1" rx="1.25" ry="2.1" transform="rotate(144)"/><ellipse cy="-2.1" rx="1.25" ry="2.1" transform="rotate(216)"/><ellipse cy="-2.1" rx="1.25" ry="2.1" transform="rotate(288)"/></g><circle r=".8" fill="#f2c14e"/></g>
+<g id="ramo">
+<ellipse cx="35" cy="183" rx="7.5" ry="2.8" transform="rotate(-28 35 183)" fill="#3c9457"/>
+<ellipse cx="68" cy="188" rx="7" ry="2.6" transform="rotate(18 68 188)" fill="#2d7a47"/>
+<ellipse cx="49" cy="170" rx="6.5" ry="2.4" transform="rotate(-72 49 170)" fill="#3c9457"/>
+<ellipse cx="62" cy="173" rx="6" ry="2.2" transform="rotate(-35 62 173)" fill="#2d7a47"/>
+<path d="M35 183l-6 3M68 188l6 1.5M49 170l-1.8-6" stroke="#25643a" stroke-width=".6"/>
+<circle cx="45" cy="180" r="7" fill="url(#rosaR)" stroke="#8d1c33" stroke-width=".5"/>
+<path d="M45 179.4a1.1 1.1 0 1 1 1.6 1.2a2.6 2.6 0 1 1-4.6-1.4a4.2 4.2 0 1 1 8.2 1.6M41 184.4q4 2.4 8.4-.4" fill="none" stroke="#8d1c33" stroke-width=".7" stroke-linecap="round" opacity=".75"/>
+<circle cx="58.5" cy="181.5" r="5.8" fill="url(#rosaB)" stroke="#bfae8e" stroke-width=".5"/>
+<path d="M58.5 181a.9.9 0 1 1 1.3 1a2.2 2.2 0 1 1-3.8-1.2a3.5 3.5 0 1 1 6.8 1.4" fill="none" stroke="#b8a582" stroke-width=".6" stroke-linecap="round"/>
+<use href="#jazmin" x="51.5" y="188.5"/>
+<use href="#jazmin" x="37.5" y="174" transform="rotate(20 37.5 174)"/>
+<use href="#jazmin" x="66" y="181" transform="rotate(-15 66 181)"/>
+</g>
+</defs>
+<use href="#ramo"/>
+<use href="#ramo" transform="matrix(-1 0 0 1 200 0)"/>
 </svg>

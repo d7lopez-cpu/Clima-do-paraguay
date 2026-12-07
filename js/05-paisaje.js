@@ -652,76 +652,201 @@
     return ok;
   }
   // Basílica de Caacupé (8 de diciembre) sobre la colina, vista de frente como en las fotos: blanca, con la gran cúpula gris oscura
-  // sobre un tambor con ventanas en arco y la linterna con su cruz; adelante el medio círculo oscuro con el ventanal en abanico sobre
-  // el pórtico de tres arcos; a los costados las alas con sus cupulitas oscuras. De noche iluminada (paredes cálidas, ventanas
-  // encendidas y un resplandor), y una fila de velitas de peregrinos que suben por la ladera hasta la puerta.
+  // (con sus nervaduras) sobre un tambor con ventanas en arco y la linterna con su cruz; adelante el gran arco oscuro con el vitral
+  // en abanico sobre el pórtico de tres puertas y la escalinata; a los costados las alas de dos pisos con sus cupulitas. Banderines
+  // celeste y blanco de las torrecitas a los mástiles de la explanada. De noche iluminada (paredes cálidas, ventanas y vitral
+  // encendidos, resplandor y dos reflectores que barren el cielo), y peregrinos que suben por el camino de la ladera hasta la puerta
+  // (de noche con su velita, entre luminarias).
+  // El edificio, con su loma, la explanada y los banderines, se pinta en un lienzo aparte (pre) y en cada cuadro solo se copia: con tanto
+  // detalle, repintarlo 30 veces por segundo gastaría batería. Se rehace si cambia el tamaño o la luz.
+  let eBasGeo = '';
+  const caminoBas = (x, base, h, yAgua, u) => [x - h * 1.75 * (1 - u) + Math.sin(u * 7) * h * 0.07, yAgua - eH * 0.01 - (yAgua - eH * 0.01 - base) * u];
   function basilicaEsc(t, anim, kLuz, kNb, T, yAgua) {
     // en la loma más alta cerca del centro, apoyada en su propio terreno (explanada y árboles del monte delante): no flota
     let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
-    const noche = 1 - kLuz, h = eH * 0.17, w = h * 1.25, base = altColina(x) + eH * 0.03;
-    const pared = mezcla(mezcla(mezcla('#f1eee8', T[1], 0.22 + noche * 0.25), '#f3dfb4', noche * 0.45), '#cfd6da', kNb * 0.4), sombra = oscuro(pared, 0.2);
-    const pizarra = mezcla(mezcla('#3f4652', T[1], 0.2 + noche * 0.3), '#cfd6da', kNb * 0.35), luzVentana = noche > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * noche})` : oscuro(pared, 0.45);
-    const arcoV = (cx, y, ww, hh) => { ex.beginPath(); ex.moveTo(cx - ww / 2, y); ex.lineTo(cx - ww / 2, y - hh + ww / 2); ex.arc(cx, y - hh + ww / 2, ww / 2, Math.PI, 0); ex.lineTo(cx + ww / 2, y); ex.closePath(); ex.fill(); };
+    const noche = 1 - kLuz, h = limitar(eW * 0.05, eH * 0.19, eH * 0.25), w = h * 1.25, base = altColina(x) + eH * 0.03;
+    if (noche > 0.3) {                                              // dos reflectores que barren el cielo despacio
+      const k = (noche - 0.3) / 0.7;
+      for (const s2 of [-1, 1]) {
+        const ang = s2 * (0.3 + (anim ? 0.08 * Math.sin(t / 5200 + s2 * 1.3) : 0)), L = h * 3.2, ox = x + s2 * w * 0.3, oy = base - h * 0.04;
+        const tx = ox + Math.sin(ang) * L, ty = oy - Math.cos(ang) * L, a = h * 0.3;
+        const gr = ex.createLinearGradient(ox, oy, tx, ty); gr.addColorStop(0, `rgba(255,236,190,${0.16 * k})`); gr.addColorStop(1, 'rgba(255,236,190,0)');
+        ex.fillStyle = gr; ex.beginPath(); ex.moveTo(ox - h * 0.02, oy); ex.lineTo(tx - Math.cos(ang) * a, ty - Math.sin(ang) * a);
+        ex.lineTo(tx + Math.cos(ang) * a, ty + Math.sin(ang) * a); ex.lineTo(ox + h * 0.02, oy); ex.closePath(); ex.fill();
+      }
+    }
+    const x0 = Math.floor(x - h * 2.05), y0 = Math.floor(base - h * 2), an = Math.ceil(h * 4.1), al = Math.ceil(Math.max(yAgua + 4, base + h * 1.1) - y0);
+    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1]].join('|');
+    ex.drawImage(pre('basilica', clave, an, al, geo !== eBasGeo, g => { g.translate(-x0, -y0); armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua); }), x0, y0, an, al);
+    eBasGeo = geo;
+    if (noche > 0.15) for (let i = 0; i < 18; i++) {                 // luminarias a los costados del camino
+      const u = i / 17, [cx, cy] = caminoBas(x, base, h, yAgua, u), lado = (i % 2 ? 1 : -1) * h * 0.09 * (1 - u * 0.5);
+      const a = noche * (anim ? 0.7 + 0.3 * Math.sin(t / 200 + i * 2.3) : 1);
+      ex.fillStyle = `rgba(255,200,110,${0.22 * a})`; ex.beginPath(); ex.arc(cx + lado, cy, Math.max(1.5, h * 0.05), 0, 6.283); ex.fill();
+      ex.fillStyle = `rgba(255,236,180,${0.9 * a})`; ex.beginPath(); ex.arc(cx + lado, cy, Math.max(0.6, h * 0.016), 0, 6.283); ex.fill();
+    }
+    peregrinos(x, base, h, yAgua, t, anim, noche, T);
+  }
+  function armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua) {
+    const pared = mezcla(mezcla(mezcla('#f1eee8', T[1], 0.22 + noche * 0.25), '#f3dfb4', noche * 0.45), '#cfd6da', kNb * 0.4);
+    const lado = oscuro(pared, 0.1), luzC = claro(pared, 0.35), raya = oscuro(pared, 0.3);   // costados en sombra, cornisas con luz, sombras finas
+    const pizarra = mezcla(mezcla('#3f4652', T[1], 0.2 + noche * 0.3), '#cfd6da', kNb * 0.35);
+    const luzVentana = noche > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * noche})` : oscuro(pared, 0.45);
+    const oro = noche > 0.3 ? '#ffe7a8' : mezcla('#d9b25a', pared, 0.15), lw = v => Math.max(0.5, h * v);
+    const rect = (x1, y1, ww, hh, col) => { g.fillStyle = col; g.fillRect(x1, y1, ww, hh); };
+    const arcoV = (cx, y, ww, hh) => { g.beginPath(); g.moveTo(cx - ww / 2, y); g.lineTo(cx - ww / 2, y - hh + ww / 2); g.arc(cx, y - hh + ww / 2, ww / 2, Math.PI, 0); g.lineTo(cx + ww / 2, y); g.closePath(); g.fill(); };
+    const cruz = (cx, y1, y2, ancho) => { g.strokeStyle = oro; g.lineWidth = lw(0.014); g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, y1); g.lineTo(cx, y2); g.moveTo(cx - ancho, y2 + (y1 - y2) * 0.35); g.lineTo(cx + ancho, y2 + (y1 - y2) * 0.35); g.stroke(); };
+    const cupula = (cx, cy, rx, ry, nerv) => {                     // media elipse con luz de la izquierda y sus nervaduras
+      const gr = g.createLinearGradient(cx - rx, 0, cx + rx, 0); gr.addColorStop(0, claro(pizarra, 0.22)); gr.addColorStop(0.45, pizarra); gr.addColorStop(1, oscuro(pizarra, 0.3));
+      g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.closePath(); g.fill();
+      g.strokeStyle = claro(pizarra, 0.3); g.lineWidth = lw(0.007); g.beginPath();
+      for (const s of nerv) for (let k = 0; k <= 8; k++) { const th = k / 8 * Math.PI / 2, px = cx + rx * s * Math.cos(th), py = cy - ry * Math.sin(th); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+      g.stroke();
+    };
     if (noche > 0.05) {                                             // resplandor de los reflectores
-      const g = ex.createRadialGradient(x, base - h * 0.45, 0, x, base - h * 0.45, h * 1.5); g.addColorStop(0, `rgba(255,214,150,${0.3 * noche})`); g.addColorStop(1, 'rgba(255,214,150,0)');
-      ex.fillStyle = g; ex.fillRect(x - h * 1.5, base - h * 1.95, h * 3, h * 3);
+      const gr = g.createRadialGradient(x, base - h * 0.45, 0, x, base - h * 0.45, h * 1.5); gr.addColorStop(0, `rgba(255,214,150,${0.3 * noche})`); gr.addColorStop(1, 'rgba(255,214,150,0)');
+      g.fillStyle = gr; g.fillRect(x - h * 1.5, base - h * 1.95, h * 3, h * 3);
     }
+    const L = w * 0.95;
     {                                                               // la loma bajo la Basílica: tierra del color de la colina hasta el agua
-      const col = oscuro(T[1], 0.06), L = w * 0.95;
-      ex.fillStyle = col; ex.beginPath(); ex.moveTo(x - L * 1.6, yAgua + 2); ex.quadraticCurveTo(x - L * 0.9, base + h * 0.02, x - L * 0.62, base);
-      ex.lineTo(x + L * 0.62, base); ex.quadraticCurveTo(x + L * 0.9, base + h * 0.02, x + L * 1.6, yAgua + 2); ex.closePath(); ex.fill();
-      ex.fillStyle = mezcla(pared, '#9aa3a8', 0.35); ex.fillRect(x - L * 0.62, base - h * 0.012, L * 1.24, h * 0.03);   // explanada
+      g.fillStyle = oscuro(T[1], 0.06); g.beginPath(); g.moveTo(x - L * 1.6, yAgua + 2); g.quadraticCurveTo(x - L * 0.9, base + h * 0.02, x - L * 0.62, base);
+      g.lineTo(x + L * 0.62, base); g.quadraticCurveTo(x + L * 0.9, base + h * 0.02, x + L * 1.6, yAgua + 2); g.closePath(); g.fill();
+      // el camino de tierra por donde suben los peregrinos (más angosto cerca de la puerta)
+      g.strokeStyle = mezcla(mezcla(T[1], '#e6d6ae', 0.5), '#1a2238', noche * 0.4); g.globalAlpha = 0.55; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const [u0, u1, k] of [[0, 0.5, 0.06], [0.5, 1, 0.045]]) {
+        g.lineWidth = h * k; g.beginPath();
+        for (let j = 0; j <= 10; j++) { const [px, py] = caminoBas(x, base, h, yAgua, u0 + (u1 - u0) * j / 10); if (j) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      rect(x - L * 0.62, base - h * 0.012, L * 1.24, h * 0.03, mezcla(pared, '#9aa3a8', 0.35));   // explanada
     }
-    // alas laterales con sus cupulitas
+    // alas laterales de dos pisos, con cornisa, ventanas en arco y su cupulita con linternita y cruz
     for (const s2 of [-1, 1]) {
-      const cx = x + s2 * w * 0.36;
-      ex.fillStyle = pared; ex.fillRect(cx - w * 0.14, base - h * 0.4, w * 0.28, h * 0.4);
-      ex.fillStyle = pizarra; ex.beginPath(); ex.ellipse(cx + s2 * w * 0.02, base - h * 0.4, w * 0.1, h * 0.09, 0, Math.PI, 0); ex.fill();
-      ex.fillStyle = luzVentana; arcoV(cx - w * 0.05, base - h * 0.14, h * 0.045, h * 0.1); arcoV(cx + w * 0.05, base - h * 0.14, h * 0.045, h * 0.1);
+      const cx = x + s2 * w * 0.36, ww = w * 0.28, top = base - h * 0.4, xc = cx + s2 * w * 0.02;
+      rect(cx - ww / 2, top, ww, h * 0.4, pared);
+      rect(cx + ww / 2 - w * 0.035, top, w * 0.035, h * 0.4, lado);
+      rect(cx - ww / 2 - w * 0.008, top - h * 0.012, ww + w * 0.016, h * 0.026, luzC);
+      rect(cx - ww / 2, top + h * 0.014, ww, h * 0.008, raya);
+      rect(cx - ww / 2, base - h * 0.2, ww, h * 0.012, luzC);
+      g.fillStyle = luzVentana;
+      for (const k of [-1, 0, 1]) { arcoV(cx + k * w * 0.075, base - h * 0.035, h * 0.045, h * 0.12); arcoV(cx + k * w * 0.075, base - h * 0.24, h * 0.035, h * 0.09); }
+      cupula(xc, top - h * 0.012, w * 0.1, h * 0.1, [-0.5, 0, 0.5]);
+      rect(xc - h * 0.012, top - h * 0.13, h * 0.024, h * 0.03, pared);
+      cruz(xc, top - h * 0.13, top - h * 0.18, h * 0.014);
     }
-    // cuerpo central (fachada) con torrecitas en las esquinas
-    ex.fillStyle = pared; ex.fillRect(x - w * 0.24, base - h * 0.6, w * 0.48, h * 0.6);
+    // cuerpo central (fachada): pilastras, cornisa con friso y dentículos, y las torrecitas de las esquinas
+    const fT = base - h * 0.6;
+    rect(x - w * 0.24, fT, w * 0.48, h * 0.6, pared);
+    rect(x + w * 0.2, fT, w * 0.04, h * 0.6, lado);
+    for (const px of [-0.235, -0.135, 0.135, 0.235]) rect(x + px * w - w * 0.009, fT + h * 0.03, w * 0.018, h * 0.57, luzC);
+    rect(x - w * 0.255, fT - h * 0.018, w * 0.51, h * 0.032, luzC);
+    rect(x - w * 0.24, fT + h * 0.014, w * 0.48, h * 0.009, raya);
+    g.fillStyle = raya; for (let k = 0; k < 16; k++) g.fillRect(x - w * 0.235 + k * w * 0.03, fT + h * 0.03, w * 0.012, h * 0.012);
     for (const s2 of [-1, 1]) {
       const cx = x + s2 * w * 0.21;
-      ex.fillStyle = pared; ex.fillRect(cx - h * 0.035, base - h * 0.68, h * 0.07, h * 0.08);
-      ex.fillStyle = pizarra; ex.beginPath(); ex.arc(cx, base - h * 0.68, h * 0.035, Math.PI, 0); ex.fill();
+      rect(cx - h * 0.035, base - h * 0.69, h * 0.07, h * 0.09, pared);
+      rect(cx + h * 0.023, base - h * 0.69, h * 0.012, h * 0.09, lado);
+      cupula(cx, base - h * 0.69, h * 0.038, h * 0.045, [0]);
+      g.fillStyle = oro; g.beginPath(); g.arc(cx, base - h * 0.745, Math.max(0.6, h * 0.009), 0, 6.283); g.fill();
     }
-    // tambor con ventanas en arco, cúpula grande gris oscura y linterna con cruz
-    ex.fillStyle = pared; ex.fillRect(x - w * 0.17, base - h * 0.76, w * 0.34, h * 0.16);
-    ex.fillStyle = luzVentana; for (let k = -2; k <= 2; k++) arcoV(x + k * w * 0.065, base - h * 0.63, h * 0.035, h * 0.08);
-    ex.fillStyle = pizarra; ex.beginPath(); ex.ellipse(x, base - h * 0.76, w * 0.17, h * 0.25, 0, Math.PI, 0); ex.fill();
-    ex.fillStyle = claro(pizarra, 0.18); ex.beginPath(); ex.ellipse(x - w * 0.05, base - h * 0.82, w * 0.06, h * 0.15, -0.3, Math.PI * 1.1, Math.PI * 1.75); ex.lineTo(x - w * 0.05, base - h * 0.82); ex.fill();
-    ex.fillStyle = pared; ex.fillRect(x - h * 0.04, base - h * 1.07, h * 0.08, h * 0.07);
-    ex.fillStyle = pizarra; ex.beginPath(); ex.arc(x, base - h * 1.07, h * 0.045, Math.PI, 0); ex.fill();
-    ex.strokeStyle = noche > 0.3 ? '#ffe7a8' : sombra; ex.lineWidth = Math.max(1, h * 0.018); ex.lineCap = 'round'; ex.beginPath();
-    ex.moveTo(x, base - h * 1.11); ex.lineTo(x, base - h * 1.21); ex.moveTo(x - h * 0.035, base - h * 1.17); ex.lineTo(x + h * 0.035, base - h * 1.17); ex.stroke();
-    // medio círculo oscuro de la fachada con el ventanal en abanico
-    const ra = w * 0.17, ya = base - h * 0.3;
-    ex.fillStyle = pizarra; ex.beginPath(); ex.arc(x, ya, ra * 1.12, Math.PI, 0); ex.fill();
-    ex.fillStyle = noche > 0.3 ? `rgba(255,214,150,${0.35 + 0.45 * noche})` : mezcla(pared, pizarra, 0.35); ex.beginPath(); ex.arc(x, ya, ra * 0.92, Math.PI, 0); ex.fill();
-    ex.strokeStyle = pared; ex.lineWidth = Math.max(0.6, h * 0.01); ex.beginPath();
-    for (let k = 1; k < 8; k++) { const a = Math.PI + k * Math.PI / 8; ex.moveTo(x, ya); ex.lineTo(x + Math.cos(a) * ra * 0.92, ya + Math.sin(a) * ra * 0.92); }
-    for (const rr of [0.35, 0.62]) { ex.moveTo(x + ra * rr, ya); ex.arc(x, ya, ra * rr, 0, Math.PI, true); }
-    ex.stroke();
-    ex.fillStyle = pared; ex.fillRect(x - ra * 1.15, ya, ra * 2.3, h * 0.05);
-    // pórtico de tres arcos
-    ex.fillStyle = luzVentana; for (const k of [-1, 0, 1]) arcoV(x + k * w * 0.11, base, h * 0.11, h * 0.2);
+    // tambor con ventanas en arco y pilastras, anillo, la gran cúpula con nervaduras y brillo, y la linterna con su cruz
+    const tT = base - h * 0.76;
+    rect(x - w * 0.17, tT, w * 0.34, h * 0.16, pared);
+    rect(x + w * 0.14, tT, w * 0.03, h * 0.16, lado);
+    g.fillStyle = luzVentana; for (let k = -2; k <= 2; k++) arcoV(x + k * w * 0.065, base - h * 0.625, h * 0.035, h * 0.085);
+    for (let k = -2; k <= 1; k++) rect(x + (k + 0.5) * w * 0.065 - w * 0.005, tT + h * 0.02, w * 0.01, h * 0.12, luzC);
+    rect(x - w * 0.18, tT - h * 0.01, w * 0.36, h * 0.022, luzC);
+    cupula(x, tT - h * 0.01, w * 0.17, h * 0.25, [-0.78, -0.45, -0.15, 0.15, 0.45, 0.78]);
+    g.fillStyle = claro(pizarra, 0.3); g.globalAlpha = 0.45; g.beginPath(); g.ellipse(x - w * 0.06, tT - h * 0.1, w * 0.04, h * 0.12, -0.25, Math.PI * 1.05, Math.PI * 1.8); g.closePath(); g.fill(); g.globalAlpha = 1;
+    const lT = base - h * 1.07;
+    rect(x - h * 0.04, lT, h * 0.08, h * 0.07, pared);
+    rect(x + h * 0.028, lT, h * 0.012, h * 0.07, lado);
+    g.fillStyle = luzVentana; arcoV(x - h * 0.017, lT + h * 0.058, h * 0.016, h * 0.042); arcoV(x + h * 0.017, lT + h * 0.058, h * 0.016, h * 0.042);
+    rect(x - h * 0.048, lT - h * 0.006, h * 0.096, h * 0.012, luzC);
+    cupula(x, lT - h * 0.004, h * 0.045, h * 0.045, [0]);
+    cruz(x, base - h * 1.11, base - h * 1.22, h * 0.035);
+    // el gran arco de la fachada: arquivolta clara con dovelas y, adentro, el vitral en abanico (de día el vidrio refleja el cielo con
+    // apenas color; de noche brilla desde adentro en celeste, oro y rosa)
+    const ra = w * 0.17, ya = base - h * 0.3, VIDRIO = ['#7cc4ff', '#f2c14e', '#e88aa0', '#9fe0c0', '#7cc4ff', '#f2c14e', '#e88aa0', '#ffffff'];
+    g.fillStyle = luzC; g.beginPath(); g.arc(x, ya, ra * 1.24, Math.PI, 0); g.fill();
+    g.strokeStyle = raya; g.lineWidth = lw(0.006); g.beginPath();
+    for (let k = 1; k < 12; k++) { const a = Math.PI + k * Math.PI / 12; g.moveTo(x + Math.cos(a) * ra * 1.12, ya + Math.sin(a) * ra * 1.12); g.lineTo(x + Math.cos(a) * ra * 1.24, ya + Math.sin(a) * ra * 1.24); }
+    g.stroke();
+    g.fillStyle = pizarra; g.beginPath(); g.arc(x, ya, ra * 1.12, Math.PI, 0); g.fill();
+    for (let k = 0; k < 8; k++) {
+      const a0 = Math.PI + k * Math.PI / 8;
+      g.fillStyle = noche > 0.3 ? mezcla(VIDRIO[k], '#ffd9a0', 0.35) : mezcla(VIDRIO[k], pizarra, 0.55);
+      g.globalAlpha = noche > 0.3 ? 0.55 + 0.4 * noche : 1;
+      g.beginPath(); g.moveTo(x, ya); g.arc(x, ya, ra * 0.92, a0, a0 + Math.PI / 8); g.closePath(); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = pared; g.lineWidth = lw(0.01); g.beginPath();
+    for (let k = 1; k < 8; k++) { const a = Math.PI + k * Math.PI / 8; g.moveTo(x, ya); g.lineTo(x + Math.cos(a) * ra * 0.92, ya + Math.sin(a) * ra * 0.92); }
+    for (const rr of [0.35, 0.62]) { g.moveTo(x + ra * rr, ya); g.arc(x, ya, ra * rr, 0, Math.PI, true); }
+    g.stroke();
+    rect(x - ra * 1.25, ya, ra * 2.5, h * 0.05, pared);
+    rect(x - ra * 1.25, ya + h * 0.042, ra * 2.5, h * 0.008, raya);
+    // pórtico de tres puertas con su marco (de día, madera; de noche, abiertas y con la luz de adentro) y la escalinata
+    for (const k of [-1, 0, 1]) {
+      const cx = x + k * w * 0.11, dw = h * (k ? 0.1 : 0.12), dh = h * (k ? 0.19 : 0.22);
+      g.fillStyle = luzC; arcoV(cx, base, dw + h * 0.024, dh + h * 0.012);
+      g.fillStyle = noche > 0.3 ? luzVentana : mezcla('#5a3d2a', pared, 0.12); arcoV(cx, base, dw, dh);
+      if (noche <= 0.3) { g.strokeStyle = oscuro('#5a3d2a', 0.35); g.lineWidth = lw(0.005); g.beginPath(); g.moveTo(cx, base); g.lineTo(cx, base - dh + dw / 2); g.stroke(); }
+    }
+    for (let k = 0; k < 4; k++) { const ew = w * (0.4 + k * 0.05); rect(x - ew / 2, base + k * h * 0.016, ew, h * 0.016, k % 2 ? oscuro(pared, 0.08) : claro(pared, 0.1)); }
+    // banderines celeste y blanco: de cada torrecita a un mástil de la explanada
+    for (const s2 of [-1, 1]) {
+      const mx = x + s2 * w * 0.66, mTop = base - h * 0.34, ax = x + s2 * w * 0.21, ay = base - h * 0.7, qx = (ax + mx) / 2, qy = mTop + h * 0.1;
+      g.strokeStyle = oscuro(pared, 0.35); g.lineWidth = lw(0.012); g.beginPath(); g.moveTo(mx, base + h * 0.01); g.lineTo(mx, mTop); g.stroke();
+      g.strokeStyle = 'rgba(235,240,245,0.55)'; g.lineWidth = lw(0.005); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(qx, qy, mx, mTop); g.stroke();
+      for (let i = 1; i <= 8; i++) {
+        const u = i / 9, v = 1 - u, px = v * v * ax + 2 * u * v * qx + u * u * mx, py = v * v * ay + 2 * u * v * qy + u * u * mTop, s = h * 0.044;
+        g.fillStyle = mezcla(i % 2 ? '#7cc4ff' : '#ffffff', '#1a2440', noche * 0.3);
+        g.beginPath(); g.moveTo(px - s * 0.55, py); g.lineTo(px + s * 0.55, py); g.lineTo(px, py + s * 1.1); g.closePath(); g.fill();
+      }
+    }
     {                                                               // árboles del monte delante de la base, a los costados
       const rr = eH * 0.011, R = semilla(88);
       for (const [col, dx, dy, k] of [[oscuro(T[1], 0.3), 0.15, 0.2, 1], [oscuro(T[1], 0.12), 0, 0, 0.9], [claro(T[1], 0.06), -0.3, -0.35, 0.4]]) {
-        ex.fillStyle = col; ex.beginPath();
-        for (let i = 0; i < 26; i++) { const lado = i % 2 ? 1 : -1, px = x + lado * w * (0.42 + R() * 0.55), py = base + h * (0.02 + R() * 0.12), r = rr * (0.8 + R() * 0.7); ex.moveTo(px + dx * r + r * k, py + dy * r); ex.arc(px + dx * r, py + dy * r, r * k, 0, 6.283); }
-        ex.fill();
+        g.fillStyle = col; g.beginPath();
+        for (let i = 0; i < 26; i++) {
+          const ld = i % 2 ? 1 : -1, px = x + ld * w * (0.42 + R() * 0.55), py = base + h * (0.02 + R() * 0.12), r = rr * (0.8 + R() * 0.7);
+          if (Math.abs(px - caminoBas(x, base, h, yAgua, limitar((yAgua - eH * 0.01 - py) / (yAgua - eH * 0.01 - base), 0, 1))[0]) < h * 0.1 + r) continue;   // el camino queda libre
+          g.moveTo(px + dx * r + r * k, py + dy * r); g.arc(px + dx * r, py + dy * r, r * k, 0, 6.283);
+        }
+        g.fill();
       }
     }
-    // velitas de los peregrinos: suben por la ladera hasta la puerta; titilan (más visibles de noche)
-    const a = 0.25 + 0.75 * noche;
-    if (a > 0.05) for (let i = 0; i < 22; i++) {
-      const u = i / 21, px = x - eW * 0.17 * (1 - u) + Math.sin(u * 7) * eW * 0.012, py = yAgua - eH * 0.01 - (yAgua - eH * 0.01 - base) * u;
-      const br = anim ? 0.65 + 0.35 * Math.sin(t / 180 + i * 2.3) : 1;
-      ex.fillStyle = `rgba(255,200,110,${0.25 * a * br})`; ex.beginPath(); ex.arc(px, py, Math.max(1.6, eH * 0.009), 0, 6.283); ex.fill();
-      ex.fillStyle = `rgba(255,236,180,${a * br})`; ex.beginPath(); ex.arc(px, py, Math.max(0.6, eH * 0.0032), 0, 6.283); ex.fill();
+  }
+  // Peregrinos que suben por el camino hasta la puerta de la Basílica (cada uno tarda unos 2 minutos; quietos sin animación),
+  // algunos con sombrero piri; de noche, cada uno con su velita encendida
+  const ROPA_PEREGRINOS = ['#f4f4f0', '#9fd0f5', '#e9dcc2', '#f2b8c6', '#7cc4ff', '#ffffff', '#c9b28d', '#b7d7ef'], PIEL_PEREGRINOS = ['#c08a62', '#a87452', '#d8a27c'];
+  function peregrinos(x, base, h, yAgua, t, anim, noche, T) {
+    const N = 12, os = noche * 0.55, sombraN = '#0c1630';
+    ex.save(); ex.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const u = anim ? (t / 120000 + i / N + (i % 3) * 0.013) % 1 : (i + 0.5) / N, a = Math.min(1, u * 10, (1 - u) * 14);
+      if (a <= 0.02) continue;
+      const [px0, py] = caminoBas(x, base, h, yAgua, u), px = px0 + (i % 2 ? 1 : -1) * h * 0.035 * (1 - u), s = h * (0.24 - 0.09 * u);   // más chicos cerca de la puerta (más lejos)
+      const fase = i * 1.7, paso = anim ? Math.sin(t / 170 + fase) : (i % 2 ? 0.4 : -0.4), yC = py - s * 0.46, yH = py - s * 0.86 + Math.abs(paso) * s * 0.02;
+      ex.globalAlpha = a;
+      ex.strokeStyle = mezcla(mezcla('#3b3f4a', T[1], 0.2), sombraN, os * 0.6); ex.lineWidth = Math.max(0.8, s * 0.09); ex.beginPath();   // piernas
+      ex.moveTo(px, yC); ex.lineTo(px + paso * s * 0.14, py); ex.moveTo(px, yC); ex.lineTo(px - paso * s * 0.14, py); ex.stroke();
+      ex.fillStyle = mezcla(mezcla(ROPA_PEREGRINOS[i % ROPA_PEREGRINOS.length], T[1], 0.18), sombraN, os); ex.beginPath();   // cuerpo, apenas inclinado: sube la cuesta
+      ex.moveTo(px - s * 0.11, yC + s * 0.04); ex.lineTo(px - s * 0.06, yH); ex.lineTo(px + s * 0.1, yH); ex.lineTo(px + s * 0.12, yC + s * 0.04); ex.closePath(); ex.fill();
+      ex.fillStyle = mezcla(mezcla(PIEL_PEREGRINOS[i % 3], T[1], 0.12), sombraN, os); ex.beginPath(); ex.arc(px + s * 0.03, yH - s * 0.1, s * 0.09, 0, 6.283); ex.fill();
+      if (i % 4 === 1) {                                            // sombrero piri
+        ex.fillStyle = mezcla(mezcla('#e8d6a0', T[1], 0.15), sombraN, os); ex.beginPath(); ex.ellipse(px + s * 0.03, yH - s * 0.16, s * 0.15, s * 0.035, 0, 0, 6.283); ex.fill();
+        ex.fillRect(px - s * 0.04, yH - s * 0.23, s * 0.14, s * 0.07);
+      }
+      if (noche > 0.25) {                                           // su velita
+        const vx = px + s * 0.17, vy = yH + s * 0.13, br = anim ? 0.75 + 0.25 * Math.sin(t / 140 + fase * 3) : 1;
+        ex.fillStyle = `rgba(255,200,110,${0.28 * noche * br * a})`; ex.beginPath(); ex.arc(vx, vy, s * 0.22, 0, 6.283); ex.fill();
+        ex.fillStyle = `rgba(255,240,190,${noche * br * a})`; ex.beginPath(); ex.arc(vx, vy, Math.max(0.7, s * 0.045), 0, 6.283); ex.fill();
+      }
     }
+    ex.restore();
   }
   // ¿Hay fuegos artificiales? En Paraguay se tiran en Nochebuena y en Año Nuevo, y en Caacupé el 8 de diciembre: el 7, el 24 y el 31 desde las 23:30
   // hasta la 1:00 del día siguiente (hora de Asunción). Devuelve 0 (no), 1 (sí) o 2 (gran final: de las 0:00 a las 0:03).
