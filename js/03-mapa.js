@@ -724,7 +724,7 @@
           return (d < 5 && (a.includes(b) || b.includes(a) || casiIgual(a, b))) || (d < 1.5 && /^PPL(?!X)/.test(x.feature_code || ''));
         });
       };
-      const externosOk = externos.map(x => {
+      let externosOk = externos.map(x => {
         const c = propia(x);
         return c ? { name: c.n, admin1: c.dep, latitude: c.lat, longitude: c.lon, country_code: 'PY', _local: true }
           : Object.assign({}, x, { admin1: departamentoDe(x.latitude, x.longitude) });
@@ -735,6 +735,11 @@
         // búsqueda: así «Caraguatay» no trae «Compañía Caraguata-í-tý» de otro departamento, pero quien escribe
         // «compañía» o una localidad que no está en la app la sigue encontrando.
         .filter(x => x._local || !locales.length || normalizarNombreLugar(x.name).startsWith(nq));
+      // El proveedor también devuelve lo que no es un pueblo: «Encarnacion Airport» (aeropuerto), «Encarnacion Northeast»
+      // (una pista), «Salto das Sete Quedas» (la cascada). Si la búsqueda ya encontró pueblos o ciudades, eso se descarta;
+      // solo se muestra cuando es lo único que hay (quien busca un cerro o un parque lo sigue encontrando).
+      const poblado = x => x._local || !x.feature_code || /^(PPL|ADM)/.test(x.feature_code);
+      if (locales.length || externosOk.some(poblado)) externosOk = externosOk.filter(poblado);
       const vistos = new Set();
       const r = [];
       for (const x of [...locales, ...externosOk.filter(x => x._local || !nombresLocales.has(normalizarNombreLugar(x.name)))]) {
