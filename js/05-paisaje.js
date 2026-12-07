@@ -539,9 +539,10 @@
     ex.globalAlpha = 1;
   }
   // Pino de Navidad decorado, bien llamativo (coordenadas de referencia: el pie del tronco en (80, 132), unas 100 × 110 unidades):
-  // cuatro pisos de ramas con agujas, sombra y luz lateral; esferas brillantes y adornitos de ñandutí colgados; guirnaldas doradas
-  // con un destello que las recorre; 26 luces de colores que titilan; estrella grande con rayos; un resplandor cálido alrededor
-  // (más de noche) y regalos al pie. El follaje y los adornos fijos se dibujan una vez aparte. Devuelve P(x, y): de la referencia a px.
+  // cuatro pisos de ramas con agujas, sombra, luz lateral y una capa de ramas encima con las puntas claras; cinta roja, esferas con su
+  // tapita y reflejo, campanitas doradas, moños y adornitos de ñandutí; guirnaldas doradas con un destello que las recorre; 26 luces de
+  // colores que titilan; estrella facetada con rayos; un resplandor cálido alrededor (más de noche), la falda roja y regalos con tapa,
+  // cinta y moño al pie. El follaje y los adornos fijos se dibujan una vez aparte. Devuelve P(x, y): de la referencia a px.
   const PINO_PISOS = [[96, 134, 47], [74, 114, 40], [52, 92, 31], [30, 68, 21]];   // [arriba, abajo, medio ancho] de cada piso
   const PINO_FOCOS = (() => {                                       // luces repartidas dentro de los pisos (siempre las mismas)
     const R = semilla(777), l = [];
@@ -561,7 +562,7 @@
       const R = semilla(2412), Q = (x, y) => [(x - 28) * kq, (y - 24) * kq];
       const gt = g.createLinearGradient(...Q(76, 0), ...Q(84, 0)); gt.addColorStop(0, mezcla('#6b4428', '#1a120c', nq)); gt.addColorStop(1, mezcla('#3a2516', '#0c0806', nq));
       g.fillStyle = gt; g.fillRect(...Q(76, 124), 8 * kq, 14 * kq);
-      for (const [arriba, abajo, hw] of PINO_PISOS) {
+      for (const [arriba, abajo, hw, capa] of PINO_PISOS.flatMap(p => [[...p, 0], [p[0] + (p[1] - p[0]) * 0.08, p[0] + (p[1] - p[0]) * 0.62, p[2] * 0.66, 1]])) {   // cada piso y, encima, una capa de ramas más chica y más clara (da volumen)
         const forma = new Path2D(), n = Math.round(hw / 4.5) * 2;
         forma.moveTo(...Q(80, arriba));
         forma.quadraticCurveTo(...Q(80 + hw * 0.45, (arriba + abajo) / 2), ...Q(80 + hw, abajo));
@@ -569,12 +570,13 @@
         forma.quadraticCurveTo(...Q(80 - hw * 0.45, (arriba + abajo) / 2), ...Q(80, arriba)); forma.closePath();
         g.save(); g.translate(0, 3 * kq); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fill(forma); g.restore();            // sombra sobre el piso de abajo
         const gv = g.createLinearGradient(...Q(80 - hw, 0), ...Q(80 + hw, 0));
-        gv.addColorStop(0, mezcla('#34a862', '#0e2e24', nq)); gv.addColorStop(0.55, mezcla('#1a6e40', '#0a2218', nq)); gv.addColorStop(1, mezcla('#0b4024', '#04120c', nq));
+        gv.addColorStop(0, mezcla(capa ? '#4cc479' : '#34a862', '#0e2e24', nq)); gv.addColorStop(0.55, mezcla(capa ? '#22814c' : '#1a6e40', '#0a2218', nq)); gv.addColorStop(1, mezcla(capa ? '#0f5530' : '#0b4024', '#04120c', nq));
         g.fillStyle = gv; g.fill(forma);
+        g.save(); g.clip(forma); g.strokeStyle = mezcla('#8fe3a8', '#1d4a38', nq); g.globalAlpha = 0.55; g.lineWidth = Math.max(0.6, 1.1 * kq); g.stroke(forma); g.restore(); g.globalAlpha = 1;   // puntas claras de las ramas
         g.save(); g.clip(forma); g.lineCap = 'round'; g.lineWidth = Math.max(0.6, 0.9 * kq);
         for (const [col, al] of [[mezcla('#6fd090', '#1d4a38', nq), 0.6], [mezcla('#0b3a20', '#04120c', nq), 0.6]]) {    // agujas: claras y oscuras
           g.strokeStyle = col; g.globalAlpha = al; g.beginPath();
-          for (let q = 0; q < hw * 4; q++) {
+          for (let q = 0; q < hw * (capa ? 2.5 : 4); q++) {
             const v = R(), y = arriba + (abajo - arriba) * Math.sqrt(R()), ancho = hw * (y - arriba) / (abajo - arriba), x = 80 + (v * 2 - 1) * ancho, dir = x < 80 ? -1 : 1, L = 3 + R() * 3;
             g.moveTo(...Q(x, y)); g.lineTo(...Q(x + dir * L * 0.8, y + L * 0.6));
           }
@@ -582,17 +584,43 @@
         }
         g.restore(); g.globalAlpha = 1;
       }
-      // esferas brillantes (rojo, dorado, azul y plateado) con su reflejo
+      // cinta roja de terciopelo que cruza cada piso, con su brillo
+      g.lineCap = 'round';
+      PINO_PISOS.forEach(([arriba, abajo, hw], p) => {
+        const y = arriba + (abajo - arriba) * 0.42, a = hw * 0.42 * 0.9, d = p % 2 ? 1 : -1;
+        for (const [col, w] of [[mezcla('#b4162f', '#2a0a12', nq), 2.4], [mezcla('#ff6b81', '#3a1520', nq), 0.8]]) {
+          g.strokeStyle = col; g.lineWidth = w * kq; g.beginPath(); g.moveTo(...Q(80 - a, y + d * 2)); g.quadraticCurveTo(...Q(80, y + 6), ...Q(80 + a, y - d * 2)); g.stroke();
+        }
+      });
+      // esferas brillantes (rojo, dorado, azul, plateado y rosa) con su reflejo y su tapita dorada
       const ESF = ['#e11d48', '#f59e0b', '#2563eb', '#e5e7eb', '#db2777'];
       PINO_PISOS.forEach(([arriba, abajo, hw], p) => {
-        for (let q = 0; q < 3 + (p < 2 ? 1 : 0); q++) {
+        for (let q = 0; q < 4 + (p < 2 ? 1 : 0); q++) {
           const y = arriba + (abajo - arriba) * (0.55 + 0.35 * R()), a = hw * (y - arriba) / (abajo - arriba) * 0.8, x = 80 + (R() * 2 - 1) * a, r = (2.6 + R() * 1.2) * kq, [ox, oy] = Q(x, y);
           const col = mezcla(ESF[(p * 3 + q) % ESF.length], '#0a1020', nq * 0.8), ge = g.createRadialGradient(ox - r * 0.35, oy - r * 0.4, r * 0.1, ox, oy, r);
           ge.addColorStop(0, claro(col, 0.6)); ge.addColorStop(0.45, col); ge.addColorStop(1, oscuro(col, 0.45));
-          g.strokeStyle = 'rgba(253,230,138,0.6)'; g.lineWidth = Math.max(0.5, 0.5 * kq); g.beginPath(); g.moveTo(ox, oy - r); g.lineTo(ox, oy - r - 1.8 * kq); g.stroke();
           g.fillStyle = ge; g.beginPath(); g.arc(ox, oy, r, 0, 6.283); g.fill();
+          g.fillStyle = mezcla('#f4cf63', '#2a2410', nq); g.fillRect(ox - r * 0.32, oy - r - 0.9 * kq, r * 0.64, 1.1 * kq);
+          g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.ellipse(ox - r * 0.38, oy - r * 0.4, r * 0.22, r * 0.14, -0.6, 0, 6.283); g.fill();
         }
       });
+      // campanitas doradas con su badajo
+      for (const [x, y] of [[61, 110], [99, 88], [70, 70], [91, 128]]) {
+        const [ox, oy] = Q(x, y), r = 3 * kq, oroC = mezcla('#f6c945', '#2a2410', nq), gb = g.createLinearGradient(ox - r, 0, ox + r, 0);
+        gb.addColorStop(0, claro(oroC, 0.5)); gb.addColorStop(0.5, oroC); gb.addColorStop(1, oscuro(oroC, 0.35));
+        g.fillStyle = gb; g.beginPath(); g.moveTo(ox - r * 0.45, oy - r * 0.9); g.quadraticCurveTo(ox, oy - r * 1.25, ox + r * 0.45, oy - r * 0.9);
+        g.quadraticCurveTo(ox + r * 0.55, oy + r * 0.1, ox + r, oy + r * 0.45); g.lineTo(ox - r, oy + r * 0.45); g.quadraticCurveTo(ox - r * 0.55, oy + r * 0.1, ox - r * 0.45, oy - r * 0.9); g.fill();
+        g.fillStyle = oscuro(oroC, 0.4); g.beginPath(); g.arc(ox, oy + r * 0.55, r * 0.22, 0, 6.283); g.fill();
+      }
+      // moños rojos
+      for (const [x, y] of [[80, 50], [64, 96], [97, 116], [86, 78]]) {
+        const [ox, oy] = Q(x, y), r = 2.6 * kq, rojo = mezcla('#dc2626', '#2a0a10', nq);
+        g.fillStyle = rojo; g.beginPath();
+        g.moveTo(ox, oy); g.quadraticCurveTo(ox - r * 1.6, oy - r * 1.3, ox - r * 1.3, oy + r * 0.2); g.closePath();
+        g.moveTo(ox, oy); g.quadraticCurveTo(ox + r * 1.6, oy - r * 1.3, ox + r * 1.3, oy + r * 0.2); g.closePath(); g.fill();
+        g.strokeStyle = rojo; g.lineWidth = 1 * kq; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox - r * 0.7, oy + r * 1.4); g.moveTo(ox, oy); g.lineTo(ox + r * 0.6, oy + r * 1.5); g.stroke();
+        g.fillStyle = claro(rojo, 0.25); g.beginPath(); g.arc(ox, oy, r * 0.35, 0, 6.283); g.fill();
+      }
       // adornitos de ñandutí (blanco y dorado) colgando
       g.lineWidth = Math.max(0.5, 0.45 * kq);
       for (const [x, y] of [[66, 84], [95, 104], [72, 124], [88, 62]]) {
@@ -601,6 +629,30 @@
         for (let m = 0; m < 12; m++) { const a = m * 0.5236; g.moveTo(ox + Math.cos(a) * r * 0.4, oy + Math.sin(a) * r * 0.4); g.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); }
         g.stroke(); g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(ox, oy, r * 0.22, 0, 6.283); g.fill();
       }
+      // falda del árbol: tela roja con guarda dorada (tapa el pie del tronco)
+      {
+        const [fx, fy] = Q(80, 134), gf = g.createRadialGradient(fx - 6 * kq, fy - 2 * kq, 0, fx, fy, 24 * kq);
+        gf.addColorStop(0, mezcla('#e2354d', '#2a0a12', nq)); gf.addColorStop(1, mezcla('#8f1028', '#14050a', nq));
+        g.fillStyle = gf; g.beginPath(); g.ellipse(fx, fy, 24 * kq, 4.5 * kq, 0, 0, 6.283); g.fill();
+        g.strokeStyle = mezcla('#f4cf63', '#2a2410', nq); g.lineWidth = Math.max(0.6, 0.9 * kq); g.setLineDash([1.6 * kq, 1.4 * kq]); g.beginPath(); g.ellipse(fx, fy, 22 * kq, 3.6 * kq, 0, 0, Math.PI); g.stroke(); g.setLineDash([]);
+      }
+      // regalos al pie, en cajas con tapa y costado, cinta y moño (lunares o rayas en algunos)
+      const regalo = (x, y, w, hh, col, cinta, dibujo) => {
+        const c = mezcla(col, '#000000', nq * 0.6), d = w * 0.28, [a, b] = Q(x, y), W = w * kq, H = hh * kq, D = d * kq, cn = mezcla(cinta, '#1a1408', nq * 0.6);
+        g.fillStyle = oscuro(c, 0.28); g.beginPath(); g.moveTo(a + W, b); g.lineTo(a + W + D, b - D * 0.6); g.lineTo(a + W + D, b + H - D * 0.6); g.lineTo(a + W, b + H); g.closePath(); g.fill();   // costado
+        g.fillStyle = claro(c, 0.18); g.beginPath(); g.moveTo(a, b); g.lineTo(a + D, b - D * 0.6); g.lineTo(a + W + D, b - D * 0.6); g.lineTo(a + W, b); g.closePath(); g.fill();                // tapa
+        g.fillStyle = c; g.fillRect(a, b, W, H);
+        if (dibujo === 'lunares') { g.fillStyle = 'rgba(255,255,255,0.55)'; for (let m = 0; m < 6; m++) { g.beginPath(); g.arc(a + W * (0.18 + (m % 3) * 0.32), b + H * (m < 3 ? 0.28 : 0.72), Math.max(0.5, 0.7 * kq), 0, 6.283); g.fill(); } }
+        if (dibujo === 'rayas') { g.save(); g.beginPath(); g.rect(a, b, W, H); g.clip(); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1 * kq; g.beginPath(); for (let m = -2; m < 6; m++) { g.moveTo(a + m * 3 * kq, b + H); g.lineTo(a + m * 3 * kq + H, b); } g.stroke(); g.restore(); }
+        g.fillStyle = cn; g.fillRect(a + W / 2 - 0.8 * kq, b, 1.6 * kq, H);                                                                                   // cinta
+        g.beginPath(); g.moveTo(a + W / 2 - 0.8 * kq, b); g.lineTo(a + W / 2 - 0.8 * kq + D, b - D * 0.6); g.lineTo(a + W / 2 + 0.8 * kq + D, b - D * 0.6); g.lineTo(a + W / 2 + 0.8 * kq, b); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(a + W, b + H * 0.45); g.lineTo(a + W + D, b + H * 0.45 - D * 0.6); g.lineTo(a + W + D, b + H * 0.45 - D * 0.6 + 1.4 * kq); g.lineTo(a + W, b + H * 0.45 + 1.4 * kq); g.closePath(); g.fill();
+        const mx = a + W / 2 + D * 0.5, my = b - D * 0.3, r = Math.max(1.4, w * 0.16) * kq;                                                          // moño
+        g.beginPath(); g.ellipse(mx - r * 0.75, my - r * 0.35, r * 0.85, r * 0.5, 0.5, 0, 6.283); g.ellipse(mx + r * 0.75, my - r * 0.35, r * 0.85, r * 0.5, -0.5, 0, 6.283); g.fill();
+        g.fillStyle = claro(cn, 0.3); g.beginPath(); g.arc(mx, my, r * 0.32, 0, 6.283); g.fill();
+      };
+      regalo(86, 121, 15, 12, '#b91c1c', '#fde68a', ''); regalo(53, 124, 13, 9, '#1d4ed8', '#f8fafc', 'lunares'); regalo(101, 126, 11, 8, '#7c3aed', '#fde68a', 'rayas');
+      regalo(68, 127, 10, 7, '#059669', '#fecaca', ''); regalo(40, 129, 8, 6, '#f59e0b', '#b91c1c', 'lunares');
     });
     ex.drawImage(spr, ...P(28, 24), 104 * k, 118 * k);
     // guirnaldas doradas de cuentas, con un destello que las recorre
@@ -615,14 +667,6 @@
     if (!eSprGuir) eSprGuir = spritesGuirnalda();
     PINO_FOCOS.forEach(([x, y], j) => { const [px, py] = P(x, y); foco(px, py, 2.2 * k, 2.2 * k, j, brilloFoco(j, t, fija), Math.max(noche, 0.45)); });
     ex.globalAlpha = 1;
-    // regalos al pie
-    const regalo = (x, y, w, h, col) => {
-      const [a, b] = P(x, y); ex.fillStyle = mezcla(col, '#000000', os * 0.6); ex.fillRect(a, b, w * k, h * k);
-      ex.fillStyle = 'rgba(255,255,255,0.18)'; ex.fillRect(a, b, w * k * 0.35, h * k);
-      ex.strokeStyle = '#fde68a'; ex.lineWidth = 1.2 * k; ex.beginPath(); ex.moveTo(a + w * k / 2, b); ex.lineTo(a + w * k / 2, b + h * k); ex.moveTo(a, b + h * k / 2); ex.lineTo(a + w * k, b + h * k / 2);
-      ex.moveTo(a + w * k / 2, b); ex.quadraticCurveTo(a + w * k * 0.2, b - 3.5 * k, a + w * k / 2 - 0.5, b); ex.moveTo(a + w * k / 2, b); ex.quadraticCurveTo(a + w * k * 0.8, b - 3.5 * k, a + w * k / 2 + 0.5, b); ex.stroke();
-    };
-    regalo(88, 122, 15, 12, '#b91c1c'); regalo(55, 125, 13, 9, '#1d4ed8'); regalo(103, 126, 11, 8, '#7c3aed'); regalo(70, 127, 10, 7, '#059669');
     // estrella dorada grande en la punta: brillo y rayos que giran despacio (quietos si `fija`)
     const [sx, sy] = P(80, 26), lat = fija ? 1 : 1 + 0.1 * Math.sin(t / 1600), rb = 22 * k * lat * (0.85 + 0.4 * noche);
     const gs = ex.createRadialGradient(sx, sy, 0, sx, sy, rb); gs.addColorStop(0, `rgba(253,230,138,${0.6 + 0.35 * noche})`); gs.addColorStop(1, 'rgba(253,230,138,0)');
@@ -630,10 +674,181 @@
     ex.save(); ex.translate(sx, sy); ex.rotate(fija ? 0 : t / 6000); ex.strokeStyle = `rgba(255,240,190,${0.35 + 0.4 * noche})`; ex.lineWidth = 0.8 * k; ex.beginPath();
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = (i % 2 ? 10 : 16) * k * lat; ex.moveTo(Math.cos(a) * 6 * k, Math.sin(a) * 6 * k); ex.lineTo(Math.cos(a) * L, Math.sin(a) * L); }
     ex.stroke(); ex.restore();
-    ex.fillStyle = '#fbbf24'; ex.strokeStyle = '#fff3c4'; ex.lineWidth = 0.9 * k; ex.lineJoin = 'round'; ex.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 4.2 : 10) * k; ex[i ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * r, sy + 1.5 * k + Math.sin(a) * r); }
-    ex.closePath(); ex.fill(); ex.stroke();
+    const pe = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 4.2 : 10) * k; return [sx + Math.cos(a) * r, sy + 1.5 * k + Math.sin(a) * r]; });
+    for (let i = 0; i < 10; i++) {                                  // facetas: cada punta con una mitad clara y otra dorada oscura (parece tallada)
+      const [ax, ay] = pe[i], [bx, by] = pe[(i + 1) % 10];
+      ex.fillStyle = i % 2 ? '#f0a92a' : '#ffe08a'; ex.beginPath(); ex.moveTo(sx, sy + 1.5 * k); ex.lineTo(ax, ay); ex.lineTo(bx, by); ex.closePath(); ex.fill();
+    }
+    ex.strokeStyle = '#fff3c4'; ex.lineWidth = 0.9 * k; ex.lineJoin = 'round'; ex.beginPath(); pe.forEach(([px, py], i) => ex[i ? 'lineTo' : 'moveTo'](px, py)); ex.closePath(); ex.stroke();
+    ex.fillStyle = '#ffffff'; ex.globalAlpha = 0.85; ex.beginPath(); ex.arc(sx - 1.2 * k, sy, 1.3 * k, 0, 6.283); ex.fill(); ex.globalAlpha = 1;
     return P;
+  }
+  // Pesebre paraguayo en la loma del centro (en Navidad, salvo el 8 de diciembre, que ahí está la Basílica): un rancho con techo de
+  // paja sobre dos horcones, con la Virgen, San José, el buey y el burrito, y el pesebre con paja. Adornado como acá: flor de coco
+  // colgando del alero y frutas al pie (sandía, piña y mangos), y unas ovejitas al costado. El Niño se pone a la medianoche del 24,
+  // como es costumbre: antes, el pesebre está vacío. Arriba, la estrella de Belén: de noche brilla y echa un rayo de luz sobre el rancho.
+  // Lo fijo se pinta una vez en un lienzo aparte (pre); en cada cuadro solo la estrella, su rayo y el brillo del Niño.
+  let ePesGeo = '', eNinio = { t: -1e9, si: false };
+  function pesebreEsc(t, anim, kLuz, kNb, T, yAgua) {
+    let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
+    const noche = 1 - kLuz, h = limitar(eW * 0.045, eH * 0.16, eH * 0.21), base = altColina(x) + eH * 0.03;
+    if (Date.now() - eNinio.t > 30000) { const f = fechaPY(); eNinio = { t: Date.now(), si: f.m === 1 || (f.m === 12 && f.d >= 25) }; }   // se mira cada 30 s
+    const ninio = eNinio.si, sx = x + h * 0.55, sy = base - h * 2.15, tw = anim ? 0.88 + 0.12 * Math.sin(t / 900) : 1;
+    if (noche > 0.25) {                                             // rayo de la estrella sobre el techo
+      const k = (noche - 0.25) / 0.75, gr = ex.createLinearGradient(sx, sy, x, base - h);
+      gr.addColorStop(0, `rgba(255,240,200,${0.22 * k})`); gr.addColorStop(1, 'rgba(255,240,200,0.02)');
+      ex.fillStyle = gr; ex.beginPath(); ex.moveTo(sx - h * 0.03, sy); ex.lineTo(x - h * 0.35, base - h * 0.98); ex.lineTo(x + h * 0.3, base - h * 0.98); ex.lineTo(sx + h * 0.03, sy); ex.closePath(); ex.fill();
+    }
+    const x0 = Math.floor(x - h * 1.7), y0 = Math.floor(base - h * 1.25), an = Math.ceil(h * 3.4), al = Math.ceil(Math.max(yAgua + 4, base + h * 0.6) - y0);
+    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1], ninio ? 1 : 0].join('|');
+    ex.drawImage(pre('pesebre', clave, an, al, geo !== ePesGeo, g => { g.translate(-x0, -y0); armarPesebre(g, x, base, h, noche, kNb, T, yAgua, ninio); }), x0, y0, an, al);
+    ePesGeo = geo;
+    if (ninio && noche > 0.1) {                                     // el Niño ilumina el pesebre
+      const r = h * 0.3 * (anim ? 0.92 + 0.08 * Math.sin(t / 1300) : 1), gn = ex.createRadialGradient(x, base - h * 0.17, 0, x, base - h * 0.17, r);
+      gn.addColorStop(0, `rgba(255,236,180,${0.45 * noche})`); gn.addColorStop(1, 'rgba(255,236,180,0)');
+      ex.fillStyle = gn; ex.fillRect(x - r, base - h * 0.17 - r, r * 2, r * 2);
+    }
+    // la estrella de Belén: cuatro rayos largos (el de abajo más largo), cuatro cortos y su brillo; de día apenas se ve
+    const a = 0.25 + 0.75 * noche, R = h * 0.22 * tw;
+    const gs = ex.createRadialGradient(sx, sy, 0, sx, sy, R * 3.2); gs.addColorStop(0, `rgba(255,244,214,${0.5 * a})`); gs.addColorStop(1, 'rgba(255,244,214,0)');
+    ex.fillStyle = gs; ex.fillRect(sx - R * 3.2, sy - R * 3.2, R * 6.4, R * 6.4);
+    ex.fillStyle = `rgba(255,250,232,${0.95 * a})`; ex.beginPath();
+    for (const [ang, L, wd] of [[0, 1.5, 0.12], [Math.PI / 2, 2.6, 0.12], [Math.PI, 1.5, 0.12], [-Math.PI / 2, 1.5, 0.12], [Math.PI / 4, 0.8, 0.1], [3 * Math.PI / 4, 0.8, 0.1], [-Math.PI / 4, 0.8, 0.1], [-3 * Math.PI / 4, 0.8, 0.1]]) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      ex.moveTo(sx + c * R * L, sy + s * R * L); ex.lineTo(sx - s * R * wd, sy + c * R * wd); ex.lineTo(sx - c * R * 0.2, sy - s * R * 0.2); ex.lineTo(sx + s * R * wd, sy - c * R * wd); ex.closePath();
+    }
+    ex.fill();
+    ex.fillStyle = `rgba(255,255,255,${a})`; ex.beginPath(); ex.arc(sx, sy, Math.max(1, R * 0.22), 0, 6.283); ex.fill();
+  }
+  function armarPesebre(g, x, base, h, noche, kNb, T, yAgua, ninio) {
+    const niebla = c => mezcla(c, '#cfd6da', kNb * 0.35), nocheC = (c, k = 0.5) => niebla(mezcla(c, '#1a1f38', noche * k));
+    const lw = v => Math.max(0.5, h * v), luz = noche > 0.3;
+    const paja = nocheC('#dcb86a', 0.6), pajaO = oscuro(paja, 0.22), pajaC = claro(paja, 0.25), madera = nocheC('#6b4a2e', 0.5);
+    const piel = luz ? mezcla('#d9a27c', '#ffd2a0', 0.4) : nocheC('#c99572'), elipse = (cx, cy, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, 6.283); g.fill(); };
+    {                                                               // la loma, con la tierra pisada delante del rancho
+      g.fillStyle = oscuro(T[1], 0.06); g.beginPath(); g.moveTo(x - h * 1.65, yAgua + 2); g.quadraticCurveTo(x - h * 1.15, base + h * 0.02, x - h * 0.9, base);
+      g.lineTo(x + h * 0.9, base); g.quadraticCurveTo(x + h * 1.15, base + h * 0.02, x + h * 1.65, yAgua + 2); g.closePath(); g.fill();
+      elipse(x, base + h * 0.02, h * 0.8, h * 0.07, mezcla(mezcla(T[1], '#c9a46a', 0.45), '#1a1f38', noche * 0.4));
+      if (luz) { const gl = g.createRadialGradient(x, base, 0, x, base, h * 0.9); gl.addColorStop(0, `rgba(255,200,120,${0.3 * noche})`); gl.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gl; g.fillRect(x - h * 0.9, base - h * 0.9, h * 1.8, h * 1.8); }
+    }
+    // fondo del rancho: pared de estaqueo (palos parados); de noche, con la luz cálida del farol y del Niño
+    const fondo = luz ? mezcla('#6b4a2a', '#ffcf8a', 0.35 + 0.3 * noche) : nocheC('#5a4632');
+    g.fillStyle = fondo; g.fillRect(x - h * 0.64, base - h * 0.62, h * 1.28, h * 0.62);
+    g.strokeStyle = oscuro(fondo, 0.18); g.lineWidth = lw(0.012); g.beginPath();
+    for (let k = -7; k <= 7; k++) { g.moveTo(x + k * h * 0.085, base - h * 0.62); g.lineTo(x + k * h * 0.085, base); }
+    g.stroke();
+    if (luz) {                                                      // farol colgado del techo
+      g.strokeStyle = oscuro(fondo, 0.4); g.lineWidth = lw(0.008); g.beginPath(); g.moveTo(x + h * 0.4, base - h * 0.62); g.lineTo(x + h * 0.4, base - h * 0.5); g.stroke();
+      const gf = g.createRadialGradient(x + h * 0.4, base - h * 0.46, 0, x + h * 0.4, base - h * 0.46, h * 0.22); gf.addColorStop(0, `rgba(255,220,150,${0.8 * noche})`); gf.addColorStop(1, 'rgba(255,220,150,0)');
+      g.fillStyle = gf; g.fillRect(x + h * 0.18, base - h * 0.68, h * 0.44, h * 0.44); elipse(x + h * 0.4, base - h * 0.46, h * 0.025, h * 0.035, '#fff2c8');
+    }
+    // el buey (izquierda) y el burrito (derecha), asomados al fondo
+    {
+      const buey = nocheC('#8a5a3c', 0.35), burro = nocheC('#8d8a86', 0.35);
+      elipse(x - h * 0.47, base - h * 0.33, h * 0.11, h * 0.08, buey); elipse(x - h * 0.38, base - h * 0.28, h * 0.06, h * 0.045, claro(buey, 0.15), 0.3);   // cabeza y hocico
+      g.strokeStyle = nocheC('#efe6d2', 0.3); g.lineWidth = lw(0.022); g.lineCap = 'round'; g.beginPath();                                    // cuernos
+      g.moveTo(x - h * 0.53, base - h * 0.39); g.quadraticCurveTo(x - h * 0.6, base - h * 0.47, x - h * 0.55, base - h * 0.5);
+      g.moveTo(x - h * 0.42, base - h * 0.4); g.quadraticCurveTo(x - h * 0.36, base - h * 0.48, x - h * 0.41, base - h * 0.51); g.stroke();
+      elipse(x - h * 0.44, base - h * 0.34, h * 0.012, h * 0.012, '#1b1410');
+      elipse(x + h * 0.48, base - h * 0.32, h * 0.09, h * 0.07, burro); elipse(x + h * 0.4, base - h * 0.27, h * 0.05, h * 0.04, claro(burro, 0.2), -0.3);
+      for (const [dx, rot] of [[0.47, -0.15], [0.55, 0.25]]) elipse(x + h * dx, base - h * 0.45, h * 0.022, h * 0.075, oscuro(burro, 0.1), rot);   // orejas largas
+      elipse(x + h * 0.45, base - h * 0.33, h * 0.012, h * 0.012, '#1b1410');
+    }
+    // el pesebre con paja (y el Niño, desde la medianoche del 24)
+    {
+      g.strokeStyle = madera; g.lineWidth = lw(0.025); g.lineCap = 'round'; g.beginPath();
+      g.moveTo(x - h * 0.14, base); g.lineTo(x + h * 0.08, base - h * 0.1); g.moveTo(x + h * 0.14, base); g.lineTo(x - h * 0.08, base - h * 0.1); g.stroke();
+      g.fillStyle = madera; g.beginPath(); g.moveTo(x - h * 0.17, base - h * 0.15); g.lineTo(x + h * 0.17, base - h * 0.15); g.lineTo(x + h * 0.12, base - h * 0.08); g.lineTo(x - h * 0.12, base - h * 0.08); g.closePath(); g.fill();
+      g.strokeStyle = pajaC; g.lineWidth = lw(0.01); g.beginPath(); const Rz = semilla(31);
+      for (let k = 0; k < 14; k++) { const px = x - h * 0.17 + Rz() * h * 0.34; g.moveTo(px, base - h * 0.15); g.lineTo(px + (Rz() - 0.5) * h * 0.08, base - h * (0.17 + Rz() * 0.04)); }
+      g.stroke();
+      if (ninio) {
+        elipse(x + h * 0.015, base - h * 0.175, h * 0.1, h * 0.042, luz ? '#fffaf0' : nocheC('#f8f4ec', 0.3));
+        elipse(x - h * 0.075, base - h * 0.185, h * 0.035, h * 0.033, piel);
+      }
+    }
+    // la Virgen, arrodillada, con manto celeste y velo blanco
+    {
+      const manto = luz ? mezcla('#3f73d6', '#7aa6f0', 0.25) : nocheC('#3f73d6', 0.45), velo = luz ? '#fff8ec' : nocheC('#f4f1ea', 0.4);
+      g.fillStyle = manto; g.beginPath(); g.moveTo(x - h * 0.46, base); g.quadraticCurveTo(x - h * 0.44, base - h * 0.24, x - h * 0.33, base - h * 0.33);
+      g.lineTo(x - h * 0.26, base - h * 0.33); g.quadraticCurveTo(x - h * 0.19, base - h * 0.16, x - h * 0.2, base); g.closePath(); g.fill();
+      elipse(x - h * 0.295, base - h * 0.37, h * 0.075, h * 0.08, manto);                                   // el manto le cubre la cabeza
+      elipse(x - h * 0.29, base - h * 0.365, h * 0.054, h * 0.06, velo); elipse(x - h * 0.285, base - h * 0.36, h * 0.036, h * 0.043, piel);
+      elipse(x - h * 0.205, base - h * 0.22, h * 0.022, h * 0.03, piel, -0.4);   // las manos juntas, hacia el Niño
+    }
+    // San José, de pie, con túnica marrón, manto verde y su bastón
+    {
+      const tunica = nocheC('#8a5a3a', 0.45), mantoJ = nocheC('#5f7f45', 0.45);
+      g.fillStyle = tunica; g.beginPath(); g.moveTo(x + h * 0.2, base); g.lineTo(x + h * 0.25, base - h * 0.44); g.lineTo(x + h * 0.37, base - h * 0.44); g.lineTo(x + h * 0.43, base); g.closePath(); g.fill();
+      g.fillStyle = mantoJ; g.beginPath(); g.moveTo(x + h * 0.33, base - h * 0.45); g.quadraticCurveTo(x + h * 0.46, base - h * 0.3, x + h * 0.43, base); g.lineTo(x + h * 0.36, base); g.quadraticCurveTo(x + h * 0.36, base - h * 0.25, x + h * 0.3, base - h * 0.44); g.closePath(); g.fill();
+      elipse(x + h * 0.31, base - h * 0.5, h * 0.048, h * 0.055, piel);
+      g.fillStyle = nocheC('#5a3a24', 0.4); g.beginPath(); g.arc(x + h * 0.31, base - h * 0.48, h * 0.05, 0.15 * Math.PI, 0.85 * Math.PI); g.fill();   // barba
+      g.beginPath(); g.arc(x + h * 0.31, base - h * 0.515, h * 0.05, Math.PI * 1.05, Math.PI * 1.95); g.fill();                                  // pelo
+      g.strokeStyle = madera; g.lineWidth = lw(0.016); g.beginPath(); g.moveTo(x + h * 0.47, base); g.lineTo(x + h * 0.46, base - h * 0.56); g.quadraticCurveTo(x + h * 0.46, base - h * 0.61, x + h * 0.42, base - h * 0.59); g.stroke();
+    }
+    // horcones y el techo de paja a dos aguas, con los palos cruzados arriba y el borde desflecado
+    g.fillStyle = madera;
+    for (const s of [-1, 1]) {
+      g.fillRect(x + s * h * 0.66 - h * 0.025, base - h * 0.64, h * 0.05, h * 0.64);
+      g.beginPath(); g.moveTo(x + s * h * 0.66 - h * 0.045, base - h * 0.7); g.lineTo(x + s * h * 0.66, base - h * 0.62); g.lineTo(x + s * h * 0.66 + h * 0.045, base - h * 0.7); g.lineTo(x + s * h * 0.66 + h * 0.02, base - h * 0.7); g.lineTo(x + s * h * 0.66, base - h * 0.66); g.lineTo(x + s * h * 0.66 - h * 0.02, base - h * 0.7); g.closePath(); g.fill();
+    }
+    const yT = base - h * 0.62, tope = base - h * 1.1, alero = h * 0.92;
+    const gp = g.createLinearGradient(x - alero, 0, x + alero, 0); gp.addColorStop(0, pajaC); gp.addColorStop(0.5, paja); gp.addColorStop(1, pajaO);
+    g.fillStyle = gp; g.beginPath(); g.moveTo(x - alero, yT); g.lineTo(x, tope); g.lineTo(x + alero, yT); g.closePath(); g.fill();
+    {
+      const Rp = semilla(57); g.lineWidth = lw(0.009);
+      for (const [col, n] of [[pajaO, 46], [pajaC, 34]]) {
+        g.strokeStyle = col; g.beginPath();
+        for (let k = 0; k < n; k++) { const u = Rp(), v = 0.15 + Rp() * 0.85, px = x + (u * 2 - 1) * alero * v, py = tope + (yT - tope) * v; g.moveTo(px, py); g.lineTo(px + (px - x) * 0.06, py + h * (0.08 + Rp() * 0.06)); }
+        g.stroke();
+      }
+      g.fillStyle = pajaO; g.beginPath(); g.moveTo(x - alero, yT);                                                                         // flecos de paja
+      for (let k = 0; k <= 24; k++) { const px = x - alero + 2 * alero * k / 24; g.lineTo(px, yT + (k % 2 ? h * 0.045 : h * 0.01)); }
+      g.lineTo(x + alero, yT - h * 0.02); g.lineTo(x - alero, yT - h * 0.02); g.closePath(); g.fill();
+      g.strokeStyle = madera; g.lineWidth = lw(0.022); g.lineCap = 'round'; g.beginPath();                                                     // palos cruzados
+      g.moveTo(x - h * 0.12, tope - h * 0.1); g.lineTo(x + h * 0.06, tope + h * 0.05); g.moveTo(x + h * 0.12, tope - h * 0.1); g.lineTo(x - h * 0.06, tope + h * 0.05); g.stroke();
+    }
+    // flor de coco colgando del alero: racimos color crema con flores doradas (siguen claros de noche: los alumbra el rancho)
+    {
+      const crema = luz ? '#f6e7b4' : nocheC('#f3e3a6', 0.3), oroF = luz ? '#f2cf6a' : nocheC('#e2bf55', 0.3), Rf = semilla(19);
+      for (const [cx, L] of [[x - h * 0.66, 0.3], [x + h * 0.66, 0.3], [x - h * 0.22, 0.2], [x + h * 0.15, 0.17]]) {
+        g.strokeStyle = crema; g.lineWidth = lw(0.008); g.beginPath();
+        for (let k = 0; k < 7; k++) { const dx = (k - 3) * h * 0.012, cy = yT + h * 0.03; g.moveTo(cx, cy); g.quadraticCurveTo(cx + dx * 1.6, cy + h * L * 0.5, cx + dx * 2.6, cy + h * L * (0.75 + Rf() * 0.25)); }
+        g.stroke();
+        for (let k = 0; k < 22; k++) {
+          const v = Rf(), dx = (Rf() - 0.5) * h * 0.075 * (0.3 + v), cy = yT + h * 0.03 + h * L * v * 0.95;
+          g.fillStyle = k % 3 ? crema : oroF; g.beginPath(); g.arc(cx + dx, cy, Math.max(0.5, h * 0.011), 0, 6.283); g.fill();
+        }
+      }
+    }
+    // frutas al pie: una tajada de sandía, una piña y dos mangos
+    {
+      const sx = x + h * 0.1, sy = base + h * 0.07, r = h * 0.075;
+      g.fillStyle = nocheC('#3d8b3d', 0.4); g.beginPath(); g.arc(sx, sy, r, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = nocheC('#f0f5e0', 0.4); g.beginPath(); g.arc(sx, sy, r * 0.86, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = nocheC('#e8394d', 0.4); g.beginPath(); g.arc(sx, sy, r * 0.78, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = '#2a1a1a'; for (const [a, rr] of [[0.25, 0.45], [0.5, 0.5], [0.75, 0.45], [0.38, 0.25], [0.62, 0.25]]) { g.beginPath(); g.arc(sx - Math.cos(a * Math.PI) * r * rr, sy - Math.sin(a * Math.PI) * r * rr, Math.max(0.4, h * 0.007), 0, 6.283); g.fill(); }
+      const px = x - h * 0.08, py = base + h * 0.03;
+      g.strokeStyle = nocheC('#3f8f3a', 0.4); g.lineWidth = lw(0.012); g.beginPath();
+      for (const d of [-0.025, 0, 0.025]) { g.moveTo(px, py - h * 0.05); g.lineTo(px + h * d * 1.6, py - h * 0.11); }
+      g.stroke();
+      elipse(px, py, h * 0.035, h * 0.055, nocheC('#d9a33a', 0.45));
+      g.strokeStyle = nocheC('#a8741e', 0.45); g.lineWidth = lw(0.006); g.beginPath();
+      for (const d of [-1, 1]) for (let k = -2; k <= 2; k++) { g.moveTo(px - h * 0.035, py + k * h * 0.022 - d * h * 0.03); g.lineTo(px + h * 0.035, py + k * h * 0.022 + d * h * 0.03); }
+      g.stroke();
+      elipse(x + h * 0.26, base + h * 0.08, h * 0.04, h * 0.028, nocheC('#f2a03a', 0.45), 0.3); elipse(x + h * 0.31, base + h * 0.09, h * 0.038, h * 0.027, nocheC('#e2552f', 0.45), -0.2);
+    }
+    // ovejitas pastando en la loma
+    for (const [ox, oy, s, d] of [[x + h * 1.02, base + h * 0.07, 1, 1], [x + h * 1.25, base + h * 0.15, 0.85, -1], [x - h * 1.1, base + h * 0.1, 0.9, 1]]) {
+      const lana = nocheC('#f4f1ea', 0.45), cara = nocheC('#3b3433', 0.3), k = h * 0.06 * s;
+      g.strokeStyle = cara; g.lineWidth = lw(0.014 * s); g.beginPath();
+      for (const dx of [-0.8, -0.3, 0.4, 0.9]) { g.moveTo(ox + dx * k, oy + k * 0.3); g.lineTo(ox + dx * k, oy + k * 1.2); }
+      g.stroke();
+      g.fillStyle = lana; g.beginPath();
+      for (const [dx, dy, r] of [[-0.8, 0, 0.6], [-0.2, -0.35, 0.65], [0.5, -0.2, 0.6], [0.9, 0.15, 0.5], [0, 0.25, 0.65], [-0.6, 0.35, 0.5]]) { g.moveTo(ox + dx * k + r * k, oy + dy * k); g.arc(ox + dx * k, oy + dy * k, r * k, 0, 6.283); }
+      g.fill();
+      elipse(ox + d * k * 1.45, oy + k * 0.15, k * 0.38, k * 0.3, cara, d * 0.5);
+    }
   }
   // Luces en espiral alrededor de un tronco (tr: función de palmaEsc); las que quedan "detrás" del tronco se ven más tenues
   function lucesEspiral(tr, t, fija, noche, ancho, yMax = Infinity) {   // yMax: solo las luces más arriba que esa altura
@@ -880,6 +1095,7 @@
       ex.globalAlpha = 1;
     }
     if (esp && document.documentElement.classList.contains('caacupe')) { ex.translate(pX(0.45), 0); basilicaEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }
+    else if (esp && document.documentElement.classList.contains('navidad')) { ex.translate(pX(0.45), 0); pesebreEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }   // el pesebre, en el mismo lugar (el 8 de diciembre, la Basílica)
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
       const y0 = Math.round(eH * 0.47), y1 = Math.round(yAgua), paso = 3;
