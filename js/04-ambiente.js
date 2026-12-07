@@ -28,14 +28,15 @@
     paisaje: true,        // paisaje animado de arriba (canvas #escenaCv)
     efectos: { lluvia: true, nubes: true, estrellas: true, rayos: true, niebla: true, fauna: true, viento: true, especiales: true },
                           // fauna = aves, luciérnagas…; especiales = efectos de ocasión (arcoíris, estrellas fugaces, ondas de calor…)
-    volumen: 0.6          // 0 a 1: volumen del sonido del clima
+    volumen: 0.6,         // 0 a 1: volumen del sonido del clima
+    urutau: false         // canto del urutau en algunas noches (opcional: es triste, como el de verdad)
   };
   function cargarPrefsAnim() {
     const g = leerJSON('clima-py-anim', {}), p = JSON.parse(JSON.stringify(PREFS_ANIM_BASE));
     if (!g || typeof g !== 'object' || Array.isArray(g)) return p;   // lo guardado se valida campo por campo: nunca se confía a ciegas
     if ([0.5, 1, 1.5].includes(g.intensidad)) p.intensidad = g.intensidad;
     if (['auto', 'alta', 'ahorro'].includes(g.calidad)) p.calidad = g.calidad;
-    for (const k of ['fondo', 'paisaje']) if (typeof g[k] === 'boolean') p[k] = g[k];
+    for (const k of ['fondo', 'paisaje', 'urutau']) if (typeof g[k] === 'boolean') p[k] = g[k];
     if (g.efectos && typeof g.efectos === 'object') for (const k of Object.keys(p.efectos)) if (typeof g.efectos[k] === 'boolean') p.efectos[k] = g.efectos[k];
     if (typeof g.volumen === 'number' && g.volumen >= 0 && g.volumen <= 1) p.volumen = g.volumen;
     return p;
@@ -53,7 +54,7 @@
     }
     const { vistaPrevia, ...guardable } = prefsAnim;
     guardar('clima-py-anim', JSON.stringify(guardable));
-    if (Object.keys(cambios || {}).every(k => k === 'volumen')) { mezclar(); return; }   // el volumen solo toca el sonido: no se rearma la animación (el deslizador llama en cada movimiento)
+    if (Object.keys(cambios || {}).every(k => k === 'volumen' || k === 'urutau')) { mezclar(); return; }   // el volumen y el urutau solo tocan el sonido: no se rearma la animación (el deslizador llama en cada movimiento)
     ambClave = ''; faseClave = '';                                  // obliga a rearmar partículas y colores con las preferencias nuevas
     if (ultimoAmbiente) ambiente(...ultimoAmbiente); else { armarParticulas(); reanudarCielo(); mezclar(); }
   }

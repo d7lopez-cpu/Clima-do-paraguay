@@ -37,6 +37,7 @@
     $$a('[data-efecto]').forEach(c => { c.checked = p.efectos[c.dataset.efecto] !== false; });
     const v = Math.round(p.volumen * 100);
     $('daVolumen').value = v; $('daVolumenVal').textContent = v + '%'; $('daVolumen').setAttribute('aria-valuetext', v + '%');
+    $('daUrutau').checked = !!p.urutau;
     $('daVolMusica').value = v; $('daVolMusicaVal').textContent = v + '%'; $('daVolMusica').setAttribute('aria-valuetext', v + '%');
     dlgAnim.classList.toggle('apagada', !fx);
     sincronizarPrevia();
@@ -82,6 +83,10 @@
     ['daVolumen', 'daVolMusica'].forEach(x => { $(x).value = v; $(x).setAttribute('aria-valuetext', v + '%'); $(x + 'Val').textContent = v + '%'; });
     fijarPrefAnim({ volumen: limitar(v / 100, 0, 1) });
   }));
+  $('daUrutau').addEventListener('change', e => {
+    cambiarAnim({ urutau: e.target.checked });
+    if (e.target.checked && !(window.climaSonido && window.climaSonido.urutau())) aviso('Se escucha de noche con el sonido activado');
+  });
   function elegirPrevia() {
     const t = dlgAnim.querySelector('input[name="daTipo"]:checked'), f = dlgAnim.querySelector('input[name="daFase"]:checked');
     cambiarAnim({ vistaPrevia: { tipo: t ? t.value : amb.tipo, fase: f ? f.value : amb.fase } });

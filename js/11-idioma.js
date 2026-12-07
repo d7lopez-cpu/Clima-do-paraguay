@@ -144,6 +144,7 @@
     "Relámpagos": "Aravera", "Efectos especiales": "Efecto especial-kuéra", "(arcoíris, estrellas fugaces, calor, lapachos)": "(arcoíris, mbyja oguejýva, haku, tajy)",
     "Vista previa": "Jehecha ypy", "Mira cómo se vería otro clima u otro momento del día. No cambia el pronóstico.": "Ehecha mba'éichapa ojehecháta ambue ára reko térã ambue aravo. Ndomoambuéi ára marandu.",
     "Momento del día": "Ára aravo", "Mostrando el clima real.": "Ojehechauka ára reko añetegua.",
+    "Sonidos opcionales": "Pu ojeiporavóva", "Canto del urutau": "Urutau purahéi", "Se escucha de noche con el sonido activado": "Pyhare oñehendu, pu oñemyendýramo", "Algunas noches sin lluvia. Es un canto triste, como el de verdad": "Pyhare ndoky'ỹvape. Purahéi ñembyasy, añeteguáicha",
     "Volumen": "Ipu mbarete", "El sonido se enciende con el botón de sonido de arriba.": "Pu oñemyendy yvate gotyo oĩva pu votõ rupive.",
     "Decoración de fiestas del 1 de diciembre al 6 de enero. Todo es opcional.": "Arete jeguaka jasypakõi 1 guive jasyteĩ 6 peve. Opa mba'e ikatu reiporavo.",
     "Decoración navideña": "Tupã Ñuãhẽ jeguaka", "Siempre": "Akóinte", "Nunca": "Araka'eve",

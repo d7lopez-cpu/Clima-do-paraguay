@@ -28,7 +28,7 @@
   };
   // Ganancia con la que cada capa SOLA suena a la sonoridad de referencia (≈ −15 LUFS con volumen 1, medida con
   // herramientas/audio/medir-mezcla.js --solo). Aves y ranas: con su tasa de referencia (1 y 0,5); la lluvia: siseo + murmullo + gotas a pleno.
-  const REF = { viento: 0.6, rafagas: 1.3, silbido: 0.1, lluvia: 0.32, lluviaBajo: 0.43, gotas: 0.65, granizo: 2, chicharras: 3.2, grillos: 0.076, aves: 1.6, ranas: 5, truenos: 1.8 };
+  const REF = { viento: 0.6, rafagas: 1.3, silbido: 0.1, lluvia: 0.32, lluviaBajo: 0.43, gotas: 0.65, granizo: 2, chicharras: 3.2, grillos: 0.076, aves: 1.6, ranas: 5, urutau: 2.2, truenos: 1.8 };
   const TOPE_FUENTES = 150;                                        // sonidos sueltos vivos a la vez, como mucho (nada crece sin límite)
   const TRUENO_SEPARACION = 6;                                     // s mínimos entre el comienzo de dos truenos (y nunca dos encimados)
 
@@ -246,6 +246,11 @@
     // Un poco de eco de espacio abierto para las aves y las ranas (vuelve por el grupo de acentos: el trueno también lo agacha)
     const rev = eco(1.1, 6000, 0.6 * 0.081);
     const bus = (destino, eco) => { const g = ctx.createGain(); g.gain.value = 0; g.connect(destino); if (eco) { const e = ctx.createGain(); e.gain.value = eco; g.connect(e); e.connect(rev.ent); } return g; };
+    // El urutau: su grupo y un eco de monte de dos rebotes (sin realimentación: no suena metálico)
+    const urutau = ctx.createGain(); urutau.gain.value = 0; urutau.connect(duckAcentos);
+    const urutauEco = ctx.createBiquadFilter(); urutauEco.type = 'lowpass'; urutauEco.frequency.value = 2200; urutau.connect(urutauEco);
+    { const lp = urutauEco;
+      [[0.31, 0.2], [0.67, 0.1]].forEach(([d, v]) => { const dl = ctx.createDelay(1), g = ctx.createGain(); dl.delayTime.value = d; g.gain.value = v; lp.connect(dl); dl.connect(g); g.connect(duckAcentos); }); }
     const aves = bus(duckAcentos, 0.5), ranas = bus(duckAcentos, 0.5), gotas = bus(duckCama), busGranizo = bus(duckCama);
     dormir(rev.sal, duckAcentos, [aves.gain, ranas.gain], true);
 
@@ -330,7 +335,7 @@
       document.addEventListener('pointerdown', despertar, { capture: true, passive: true });
       document.addEventListener('keydown', despertar, { capture: true });
     }
-    return { ctx, offline: !!ctxDado, pulso, dormidos, master, suave, lim, ambG, musG, duckCama, duckAcentos, busTruenos, viento, rafaga, silbido, lluvia, lluviaBajo, cig, gri, aves, ranas, gotas, busGranizo, rev, buf,
+    return { ctx, offline: !!ctxDado, pulso, dormidos, master, suave, lim, ambG, musG, duckCama, duckAcentos, busTruenos, viento, rafaga, silbido, lluvia, lluviaBajo, cig, gri, aves, ranas, urutau, urutauEco, gotas, busGranizo, rev, buf,
       reloj, panes: new Map(), proxGota: 0, proxPiedra: 0, ultPulso: 0, tasaAves: 0, tasaRanas: 0, tasaGotas: 0, hayPiedras: false, proxRafaga: 0, ultTrueno: performance.now(), esperaTrueno: 15000,
       truenoLibre: 0, truenos: [], truenosTotal: 0, truenosDescartados: 0, fuentes: 0, objetivo: new WeakMap(), escena: null, niveles: {}, solo: null };
   }
@@ -420,12 +425,13 @@
       t += azar(0.9, 1.6);
     }
   }
-  // De noche: ranas (croares pulsados) y el kururú (sapo: un trino grave y largo). El urutau se sacó: sus silbidos que bajan sonaban
-  // a lamento (daban miedo) y, al ser tonos puros y largos, el eco los volvía metálicos.
+  // De noche: ranas (croares pulsados), el kururú (sapo: un trino grave y largo) y, solo si la persona lo eligió en Ajustes → Sonido
+  // (prefsAnim.urutau, apagado de fábrica: es un canto triste), el urutau en noches sin lluvia.
   function rana() {
     if (!hayLugar(10)) return;
     const r = Math.random();
     if (r < 0.2) return kururu();
+    if (r < 0.32 && prefsAnim.urutau && !amb.lluvia && urutau()) return;
     const { ctx } = au, sal = salida(au.ranas), n = Math.round(azar(2, 5)), f = azar(150, 240); let t = 0;
     for (let i = 0; i < n; i++) {
       const T = ctx.currentTime + MARGEN + t, d = azar(0.1, 0.2), o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), mod = ctx.createGain(), am = ctx.createOscillator(), ag = ctx.createGain();
@@ -447,6 +453,41 @@
     g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(0.07, T + 0.15); g.gain.setValueAtTime(0.07, T + d - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, T + d);
     o.connect(bp); bp.connect(am); am.connect(g); g.connect(sal);
     vigilar(o).start(T); p.start(T); o.stop(T + d + 0.05); p.stop(T + d + 0.05);
+  }
+  // Urutau (Nyctibius griseus): de 5 a 7 silbidos aflautados que bajan, el primero más alto, largo y fuerte; cada uno sube apenas al
+  // empezar y cae al final, con un soplo de aire. Va por su propio grupo, con un eco de monte de dos rebotes (sin el eco de peines de
+  // las ranas: con tonos puros y largos sonaba metálico).
+  function notaUrutau(dest, f, t0, dur, vol) {
+    const { ctx, buf } = au, T = ctx.currentTime + MARGEN + t0, g = ctx.createGain(), a = Math.min(0.09, dur / 4), r = Math.min(0.18, dur / 3);
+    g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + a); g.gain.setValueAtTime(vol, T + dur - r); g.gain.linearRampToValueAtTime(0, T + dur);
+    g.connect(dest);
+    for (const [k, nivel] of [[1, 1], [2, 0.07]]) {               // la voz casi pura y un segundo armónico muy leve
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.frequency.setValueAtTime(f * 0.95 * k, T); o.frequency.linearRampToValueAtTime(f * k, T + Math.min(0.1, dur / 4));
+      o.frequency.setValueAtTime(f * k, T + dur * 0.7); o.frequency.linearRampToValueAtTime(f * 0.9 * k, T + dur);
+      og.gain.value = nivel; o.connect(og); og.connect(g); vigilar(o).start(T); o.stop(T + dur + 0.05);
+    }
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), sg = ctx.createGain();   // el soplo
+    s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 5; sg.gain.value = 0.25;
+    s.connect(bp); bp.connect(sg); sg.connect(g); vigilar(s).start(T, Math.random() * 2, dur + 0.05);
+  }
+  // prueba: lo hace sonar ya, a su nivel de una noche despejada, aunque la escena no tenga ranas (al encender el interruptor)
+  function urutau(prueba) {
+    if (!au || !au.urutau || !hayLugar(21)) return false;
+    const ahora = au.ctx.currentTime;                              // nunca dos a la vez, y entre canto y canto al menos 40 s
+    if (ahora < (au.urutauHasta || 0) + (prueba ? 0 : 40)) return false;
+    let dest = au.urutau;
+    if (prueba) { dest = au.ctx.createGain(); dest.gain.value = Math.pow(10, -6 / 20) * REF.urutau; dest.connect(au.duckAcentos); dest.connect(au.urutauEco); }
+    const n = Math.round(azar(5, 7)), f0 = azar(780, 900), PASOS = [0.9, 0.93, 0.94, 0.95, 0.96, 0.97];
+    let t = 0, f = f0, vol = 0.11;
+    for (let i = 0; i < n; i++) {
+      const dur = i ? azar(0.5, 0.65) - i * 0.02 : azar(0.95, 1.15);
+      notaUrutau(dest, f, t, dur, vol);
+      t += dur + azar(0.3, 0.42); f *= PASOS[i] || 0.97; vol *= 0.88;
+    }
+    au.urutauHasta = ahora + MARGEN + t;
+    if (prueba) setTimeout(() => dest.disconnect(), (t + 1.5) * 1000);
+    return true;
   }
   function gota(T) {                                               // una gota (a la hora T del reloj del audio): un toque corto y apagado
     if (!au || !hayLugar()) return;
@@ -625,6 +666,7 @@
     nv.granizo = e.db.granizo !== undefined; au.hayPiedras = nv.granizo; ir(au.busGranizo.gain, lin('granizo') * REF.granizo);
     nv.aves = e.tasaAves; au.tasaAves = e.tasaAves; ir(au.aves.gain, lin('aves') * REF.aves);
     nv.ranas = e.tasaRanas; au.tasaRanas = e.tasaRanas; ir(au.ranas.gain, lin('ranas') * REF.ranas);
+    ir(au.urutau.gain, prefsAnim.urutau ? lin('ranas') * REF.urutau : 0);
     nv.truenos = e.db.truenos !== undefined ? 1 : 0;
     fundir(au.busTruenos.gain, nv.truenos, nv.truenos ? 0.3 : 2.5);   // al salir de la tormenta, el trueno que quedaba rodando se apaga
     if (!nv.truenos && au.escena && au.escena.db.truenos !== undefined) soltarAgachado();
@@ -656,7 +698,9 @@
     // Para el paisaje: un estallido suave por cada fuego artificial (fuerza 0 a 1)
     estallido: (fuerza, tipo) => estallido(fuerza, tipo),
     // Para el cielo: el silbido de un cohete que sube (duración en s)
-    cohete: dur => silbidoCohete(dur)
+    cohete: dur => silbidoCohete(dur),
+    // Ajustes → Sonido: al encender «Canto del urutau» con el sonido activo, se escucha una vez enseguida. Devuelve si sonó.
+    urutau: () => !!(au && sonando && au.ctx.state === 'running') && urutau(true)
   });
   // Ganancias REALES de cada capa en este instante (con fundidos y ducking incluidos), para las pruebas
   function ganancias(A) {
