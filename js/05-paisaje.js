@@ -539,9 +539,10 @@
     ex.globalAlpha = 1;
   }
   // Pino de Navidad decorado, bien llamativo (coordenadas de referencia: el pie del tronco en (80, 132), unas 100 × 110 unidades):
-  // cuatro pisos de ramas con agujas, sombra y luz lateral; esferas brillantes y adornitos de ñandutí colgados; guirnaldas doradas
-  // con un destello que las recorre; 26 luces de colores que titilan; estrella grande con rayos; un resplandor cálido alrededor
-  // (más de noche) y regalos al pie. El follaje y los adornos fijos se dibujan una vez aparte. Devuelve P(x, y): de la referencia a px.
+  // cuatro pisos de ramas con agujas, sombra, luz lateral y una capa de ramas encima con las puntas claras; cinta roja, esferas con su
+  // tapita y reflejo, campanitas doradas, moños y adornitos de ñandutí; guirnaldas doradas con un destello que las recorre; 26 luces de
+  // colores que titilan; estrella facetada con rayos; un resplandor cálido alrededor (más de noche), la falda roja y regalos con tapa,
+  // cinta y moño al pie. El follaje y los adornos fijos se dibujan una vez aparte. Devuelve P(x, y): de la referencia a px.
   const PINO_PISOS = [[96, 134, 47], [74, 114, 40], [52, 92, 31], [30, 68, 21]];   // [arriba, abajo, medio ancho] de cada piso
   const PINO_FOCOS = (() => {                                       // luces repartidas dentro de los pisos (siempre las mismas)
     const R = semilla(777), l = [];
@@ -561,7 +562,7 @@
       const R = semilla(2412), Q = (x, y) => [(x - 28) * kq, (y - 24) * kq];
       const gt = g.createLinearGradient(...Q(76, 0), ...Q(84, 0)); gt.addColorStop(0, mezcla('#6b4428', '#1a120c', nq)); gt.addColorStop(1, mezcla('#3a2516', '#0c0806', nq));
       g.fillStyle = gt; g.fillRect(...Q(76, 124), 8 * kq, 14 * kq);
-      for (const [arriba, abajo, hw] of PINO_PISOS) {
+      for (const [arriba, abajo, hw, capa] of PINO_PISOS.flatMap(p => [[...p, 0], [p[0] + (p[1] - p[0]) * 0.08, p[0] + (p[1] - p[0]) * 0.62, p[2] * 0.66, 1]])) {   // cada piso y, encima, una capa de ramas más chica y más clara (da volumen)
         const forma = new Path2D(), n = Math.round(hw / 4.5) * 2;
         forma.moveTo(...Q(80, arriba));
         forma.quadraticCurveTo(...Q(80 + hw * 0.45, (arriba + abajo) / 2), ...Q(80 + hw, abajo));
@@ -569,12 +570,13 @@
         forma.quadraticCurveTo(...Q(80 - hw * 0.45, (arriba + abajo) / 2), ...Q(80, arriba)); forma.closePath();
         g.save(); g.translate(0, 3 * kq); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fill(forma); g.restore();            // sombra sobre el piso de abajo
         const gv = g.createLinearGradient(...Q(80 - hw, 0), ...Q(80 + hw, 0));
-        gv.addColorStop(0, mezcla('#34a862', '#0e2e24', nq)); gv.addColorStop(0.55, mezcla('#1a6e40', '#0a2218', nq)); gv.addColorStop(1, mezcla('#0b4024', '#04120c', nq));
+        gv.addColorStop(0, mezcla(capa ? '#4cc479' : '#34a862', '#0e2e24', nq)); gv.addColorStop(0.55, mezcla(capa ? '#22814c' : '#1a6e40', '#0a2218', nq)); gv.addColorStop(1, mezcla(capa ? '#0f5530' : '#0b4024', '#04120c', nq));
         g.fillStyle = gv; g.fill(forma);
+        g.save(); g.clip(forma); g.strokeStyle = mezcla('#8fe3a8', '#1d4a38', nq); g.globalAlpha = 0.55; g.lineWidth = Math.max(0.6, 1.1 * kq); g.stroke(forma); g.restore(); g.globalAlpha = 1;   // puntas claras de las ramas
         g.save(); g.clip(forma); g.lineCap = 'round'; g.lineWidth = Math.max(0.6, 0.9 * kq);
         for (const [col, al] of [[mezcla('#6fd090', '#1d4a38', nq), 0.6], [mezcla('#0b3a20', '#04120c', nq), 0.6]]) {    // agujas: claras y oscuras
           g.strokeStyle = col; g.globalAlpha = al; g.beginPath();
-          for (let q = 0; q < hw * 4; q++) {
+          for (let q = 0; q < hw * (capa ? 2.5 : 4); q++) {
             const v = R(), y = arriba + (abajo - arriba) * Math.sqrt(R()), ancho = hw * (y - arriba) / (abajo - arriba), x = 80 + (v * 2 - 1) * ancho, dir = x < 80 ? -1 : 1, L = 3 + R() * 3;
             g.moveTo(...Q(x, y)); g.lineTo(...Q(x + dir * L * 0.8, y + L * 0.6));
           }
@@ -582,17 +584,43 @@
         }
         g.restore(); g.globalAlpha = 1;
       }
-      // esferas brillantes (rojo, dorado, azul y plateado) con su reflejo
+      // cinta roja de terciopelo que cruza cada piso, con su brillo
+      g.lineCap = 'round';
+      PINO_PISOS.forEach(([arriba, abajo, hw], p) => {
+        const y = arriba + (abajo - arriba) * 0.42, a = hw * 0.42 * 0.9, d = p % 2 ? 1 : -1;
+        for (const [col, w] of [[mezcla('#b4162f', '#2a0a12', nq), 2.4], [mezcla('#ff6b81', '#3a1520', nq), 0.8]]) {
+          g.strokeStyle = col; g.lineWidth = w * kq; g.beginPath(); g.moveTo(...Q(80 - a, y + d * 2)); g.quadraticCurveTo(...Q(80, y + 6), ...Q(80 + a, y - d * 2)); g.stroke();
+        }
+      });
+      // esferas brillantes (rojo, dorado, azul, plateado y rosa) con su reflejo y su tapita dorada
       const ESF = ['#e11d48', '#f59e0b', '#2563eb', '#e5e7eb', '#db2777'];
       PINO_PISOS.forEach(([arriba, abajo, hw], p) => {
-        for (let q = 0; q < 3 + (p < 2 ? 1 : 0); q++) {
+        for (let q = 0; q < 4 + (p < 2 ? 1 : 0); q++) {
           const y = arriba + (abajo - arriba) * (0.55 + 0.35 * R()), a = hw * (y - arriba) / (abajo - arriba) * 0.8, x = 80 + (R() * 2 - 1) * a, r = (2.6 + R() * 1.2) * kq, [ox, oy] = Q(x, y);
           const col = mezcla(ESF[(p * 3 + q) % ESF.length], '#0a1020', nq * 0.8), ge = g.createRadialGradient(ox - r * 0.35, oy - r * 0.4, r * 0.1, ox, oy, r);
           ge.addColorStop(0, claro(col, 0.6)); ge.addColorStop(0.45, col); ge.addColorStop(1, oscuro(col, 0.45));
-          g.strokeStyle = 'rgba(253,230,138,0.6)'; g.lineWidth = Math.max(0.5, 0.5 * kq); g.beginPath(); g.moveTo(ox, oy - r); g.lineTo(ox, oy - r - 1.8 * kq); g.stroke();
           g.fillStyle = ge; g.beginPath(); g.arc(ox, oy, r, 0, 6.283); g.fill();
+          g.fillStyle = mezcla('#f4cf63', '#2a2410', nq); g.fillRect(ox - r * 0.32, oy - r - 0.9 * kq, r * 0.64, 1.1 * kq);
+          g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.ellipse(ox - r * 0.38, oy - r * 0.4, r * 0.22, r * 0.14, -0.6, 0, 6.283); g.fill();
         }
       });
+      // campanitas doradas con su badajo
+      for (const [x, y] of [[61, 110], [99, 88], [70, 70], [91, 128]]) {
+        const [ox, oy] = Q(x, y), r = 3 * kq, oroC = mezcla('#f6c945', '#2a2410', nq), gb = g.createLinearGradient(ox - r, 0, ox + r, 0);
+        gb.addColorStop(0, claro(oroC, 0.5)); gb.addColorStop(0.5, oroC); gb.addColorStop(1, oscuro(oroC, 0.35));
+        g.fillStyle = gb; g.beginPath(); g.moveTo(ox - r * 0.45, oy - r * 0.9); g.quadraticCurveTo(ox, oy - r * 1.25, ox + r * 0.45, oy - r * 0.9);
+        g.quadraticCurveTo(ox + r * 0.55, oy + r * 0.1, ox + r, oy + r * 0.45); g.lineTo(ox - r, oy + r * 0.45); g.quadraticCurveTo(ox - r * 0.55, oy + r * 0.1, ox - r * 0.45, oy - r * 0.9); g.fill();
+        g.fillStyle = oscuro(oroC, 0.4); g.beginPath(); g.arc(ox, oy + r * 0.55, r * 0.22, 0, 6.283); g.fill();
+      }
+      // moños rojos
+      for (const [x, y] of [[80, 50], [64, 96], [97, 116], [86, 78]]) {
+        const [ox, oy] = Q(x, y), r = 2.6 * kq, rojo = mezcla('#dc2626', '#2a0a10', nq);
+        g.fillStyle = rojo; g.beginPath();
+        g.moveTo(ox, oy); g.quadraticCurveTo(ox - r * 1.6, oy - r * 1.3, ox - r * 1.3, oy + r * 0.2); g.closePath();
+        g.moveTo(ox, oy); g.quadraticCurveTo(ox + r * 1.6, oy - r * 1.3, ox + r * 1.3, oy + r * 0.2); g.closePath(); g.fill();
+        g.strokeStyle = rojo; g.lineWidth = 1 * kq; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox - r * 0.7, oy + r * 1.4); g.moveTo(ox, oy); g.lineTo(ox + r * 0.6, oy + r * 1.5); g.stroke();
+        g.fillStyle = claro(rojo, 0.25); g.beginPath(); g.arc(ox, oy, r * 0.35, 0, 6.283); g.fill();
+      }
       // adornitos de ñandutí (blanco y dorado) colgando
       g.lineWidth = Math.max(0.5, 0.45 * kq);
       for (const [x, y] of [[66, 84], [95, 104], [72, 124], [88, 62]]) {
@@ -601,6 +629,30 @@
         for (let m = 0; m < 12; m++) { const a = m * 0.5236; g.moveTo(ox + Math.cos(a) * r * 0.4, oy + Math.sin(a) * r * 0.4); g.lineTo(ox + Math.cos(a) * r, oy + Math.sin(a) * r); }
         g.stroke(); g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(ox, oy, r * 0.22, 0, 6.283); g.fill();
       }
+      // falda del árbol: tela roja con guarda dorada (tapa el pie del tronco)
+      {
+        const [fx, fy] = Q(80, 134), gf = g.createRadialGradient(fx - 6 * kq, fy - 2 * kq, 0, fx, fy, 24 * kq);
+        gf.addColorStop(0, mezcla('#e2354d', '#2a0a12', nq)); gf.addColorStop(1, mezcla('#8f1028', '#14050a', nq));
+        g.fillStyle = gf; g.beginPath(); g.ellipse(fx, fy, 24 * kq, 4.5 * kq, 0, 0, 6.283); g.fill();
+        g.strokeStyle = mezcla('#f4cf63', '#2a2410', nq); g.lineWidth = Math.max(0.6, 0.9 * kq); g.setLineDash([1.6 * kq, 1.4 * kq]); g.beginPath(); g.ellipse(fx, fy, 22 * kq, 3.6 * kq, 0, 0, Math.PI); g.stroke(); g.setLineDash([]);
+      }
+      // regalos al pie, en cajas con tapa y costado, cinta y moño (lunares o rayas en algunos)
+      const regalo = (x, y, w, hh, col, cinta, dibujo) => {
+        const c = mezcla(col, '#000000', nq * 0.6), d = w * 0.28, [a, b] = Q(x, y), W = w * kq, H = hh * kq, D = d * kq, cn = mezcla(cinta, '#1a1408', nq * 0.6);
+        g.fillStyle = oscuro(c, 0.28); g.beginPath(); g.moveTo(a + W, b); g.lineTo(a + W + D, b - D * 0.6); g.lineTo(a + W + D, b + H - D * 0.6); g.lineTo(a + W, b + H); g.closePath(); g.fill();   // costado
+        g.fillStyle = claro(c, 0.18); g.beginPath(); g.moveTo(a, b); g.lineTo(a + D, b - D * 0.6); g.lineTo(a + W + D, b - D * 0.6); g.lineTo(a + W, b); g.closePath(); g.fill();                // tapa
+        g.fillStyle = c; g.fillRect(a, b, W, H);
+        if (dibujo === 'lunares') { g.fillStyle = 'rgba(255,255,255,0.55)'; for (let m = 0; m < 6; m++) { g.beginPath(); g.arc(a + W * (0.18 + (m % 3) * 0.32), b + H * (m < 3 ? 0.28 : 0.72), Math.max(0.5, 0.7 * kq), 0, 6.283); g.fill(); } }
+        if (dibujo === 'rayas') { g.save(); g.beginPath(); g.rect(a, b, W, H); g.clip(); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1 * kq; g.beginPath(); for (let m = -2; m < 6; m++) { g.moveTo(a + m * 3 * kq, b + H); g.lineTo(a + m * 3 * kq + H, b); } g.stroke(); g.restore(); }
+        g.fillStyle = cn; g.fillRect(a + W / 2 - 0.8 * kq, b, 1.6 * kq, H);                                                                                   // cinta
+        g.beginPath(); g.moveTo(a + W / 2 - 0.8 * kq, b); g.lineTo(a + W / 2 - 0.8 * kq + D, b - D * 0.6); g.lineTo(a + W / 2 + 0.8 * kq + D, b - D * 0.6); g.lineTo(a + W / 2 + 0.8 * kq, b); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(a + W, b + H * 0.45); g.lineTo(a + W + D, b + H * 0.45 - D * 0.6); g.lineTo(a + W + D, b + H * 0.45 - D * 0.6 + 1.4 * kq); g.lineTo(a + W, b + H * 0.45 + 1.4 * kq); g.closePath(); g.fill();
+        const mx = a + W / 2 + D * 0.5, my = b - D * 0.3, r = Math.max(1.4, w * 0.16) * kq;                                                          // moño
+        g.beginPath(); g.ellipse(mx - r * 0.75, my - r * 0.35, r * 0.85, r * 0.5, 0.5, 0, 6.283); g.ellipse(mx + r * 0.75, my - r * 0.35, r * 0.85, r * 0.5, -0.5, 0, 6.283); g.fill();
+        g.fillStyle = claro(cn, 0.3); g.beginPath(); g.arc(mx, my, r * 0.32, 0, 6.283); g.fill();
+      };
+      regalo(86, 121, 15, 12, '#b91c1c', '#fde68a', ''); regalo(53, 124, 13, 9, '#1d4ed8', '#f8fafc', 'lunares'); regalo(101, 126, 11, 8, '#7c3aed', '#fde68a', 'rayas');
+      regalo(68, 127, 10, 7, '#059669', '#fecaca', ''); regalo(40, 129, 8, 6, '#f59e0b', '#b91c1c', 'lunares');
     });
     ex.drawImage(spr, ...P(28, 24), 104 * k, 118 * k);
     // guirnaldas doradas de cuentas, con un destello que las recorre
@@ -615,14 +667,6 @@
     if (!eSprGuir) eSprGuir = spritesGuirnalda();
     PINO_FOCOS.forEach(([x, y], j) => { const [px, py] = P(x, y); foco(px, py, 2.2 * k, 2.2 * k, j, brilloFoco(j, t, fija), Math.max(noche, 0.45)); });
     ex.globalAlpha = 1;
-    // regalos al pie
-    const regalo = (x, y, w, h, col) => {
-      const [a, b] = P(x, y); ex.fillStyle = mezcla(col, '#000000', os * 0.6); ex.fillRect(a, b, w * k, h * k);
-      ex.fillStyle = 'rgba(255,255,255,0.18)'; ex.fillRect(a, b, w * k * 0.35, h * k);
-      ex.strokeStyle = '#fde68a'; ex.lineWidth = 1.2 * k; ex.beginPath(); ex.moveTo(a + w * k / 2, b); ex.lineTo(a + w * k / 2, b + h * k); ex.moveTo(a, b + h * k / 2); ex.lineTo(a + w * k, b + h * k / 2);
-      ex.moveTo(a + w * k / 2, b); ex.quadraticCurveTo(a + w * k * 0.2, b - 3.5 * k, a + w * k / 2 - 0.5, b); ex.moveTo(a + w * k / 2, b); ex.quadraticCurveTo(a + w * k * 0.8, b - 3.5 * k, a + w * k / 2 + 0.5, b); ex.stroke();
-    };
-    regalo(88, 122, 15, 12, '#b91c1c'); regalo(55, 125, 13, 9, '#1d4ed8'); regalo(103, 126, 11, 8, '#7c3aed'); regalo(70, 127, 10, 7, '#059669');
     // estrella dorada grande en la punta: brillo y rayos que giran despacio (quietos si `fija`)
     const [sx, sy] = P(80, 26), lat = fija ? 1 : 1 + 0.1 * Math.sin(t / 1600), rb = 22 * k * lat * (0.85 + 0.4 * noche);
     const gs = ex.createRadialGradient(sx, sy, 0, sx, sy, rb); gs.addColorStop(0, `rgba(253,230,138,${0.6 + 0.35 * noche})`); gs.addColorStop(1, 'rgba(253,230,138,0)');
@@ -630,10 +674,586 @@
     ex.save(); ex.translate(sx, sy); ex.rotate(fija ? 0 : t / 6000); ex.strokeStyle = `rgba(255,240,190,${0.35 + 0.4 * noche})`; ex.lineWidth = 0.8 * k; ex.beginPath();
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = (i % 2 ? 10 : 16) * k * lat; ex.moveTo(Math.cos(a) * 6 * k, Math.sin(a) * 6 * k); ex.lineTo(Math.cos(a) * L, Math.sin(a) * L); }
     ex.stroke(); ex.restore();
-    ex.fillStyle = '#fbbf24'; ex.strokeStyle = '#fff3c4'; ex.lineWidth = 0.9 * k; ex.lineJoin = 'round'; ex.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 4.2 : 10) * k; ex[i ? 'lineTo' : 'moveTo'](sx + Math.cos(a) * r, sy + 1.5 * k + Math.sin(a) * r); }
-    ex.closePath(); ex.fill(); ex.stroke();
+    const pe = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 4.2 : 10) * k; return [sx + Math.cos(a) * r, sy + 1.5 * k + Math.sin(a) * r]; });
+    for (let i = 0; i < 10; i++) {                                  // facetas: cada punta con una mitad clara y otra dorada oscura (parece tallada)
+      const [ax, ay] = pe[i], [bx, by] = pe[(i + 1) % 10];
+      ex.fillStyle = i % 2 ? '#f0a92a' : '#ffe08a'; ex.beginPath(); ex.moveTo(sx, sy + 1.5 * k); ex.lineTo(ax, ay); ex.lineTo(bx, by); ex.closePath(); ex.fill();
+    }
+    ex.strokeStyle = '#fff3c4'; ex.lineWidth = 0.9 * k; ex.lineJoin = 'round'; ex.beginPath(); pe.forEach(([px, py], i) => ex[i ? 'lineTo' : 'moveTo'](px, py)); ex.closePath(); ex.stroke();
+    ex.fillStyle = '#ffffff'; ex.globalAlpha = 0.85; ex.beginPath(); ex.arc(sx - 1.2 * k, sy, 1.3 * k, 0, 6.283); ex.fill(); ex.globalAlpha = 1;
     return P;
+  }
+  // Pesebre paraguayo en la loma del centro (en Navidad, salvo el 8 de diciembre, que ahí está la Basílica): un rancho de estaqueo con
+  // techo de paja en hileras, sobre dos horcones con la viga atada con tiento. Adentro, la Virgen arrodillada con la cabeza inclinada
+  // (manto azul con ribete y estrellitas doradas, túnica rosada con su cordón, velo blanco, las manos juntas y doce estrellas alrededor
+  // de la aureola), San José de pie con su vara florida de lirios y un farol con su vela que alumbra el rancho, y echados junto a los
+  // horcones el buey blanco con giba (como los de acá) y el burrito con la cruz en el lomo y su cabestro rojo, los dos con la cabeza
+  // levantada hacia el pesebre de tablas con paja y su sábana. El Niño, envuelto en pañales con fajitas doradas y con su aureola,
+  // se pone a la medianoche del 24, como es costumbre: antes, el pesebre está vacío.
+  // Adornado como acá: flor de coco colgando con su «canoa», un ñandutí, frutas al pie (sandía, piña, mangos y bananas en un canasto),
+  // una gallinita y un cántaro de cerámica de Itá, y luces en el alero. Afuera, un pastorcito con camisa de ao po'i bordada, pañuelo y
+  // faja rojos, alpargatas y sombrero piri, que agarra el cayado con una mano y con la otra acaricia a su corderito, y ovejas pastando.
+  // Arriba, la estrella de Belén: de noche brilla y echa un rayo de luz sobre el rancho.
+  // Lo fijo se pinta una vez en un lienzo aparte (pre), en unidades de h/100 contadas desde el frente del rancho (hacia arriba,
+  // negativas); en cada cuadro solo la estrella, su rayo, las luces del alero y el brillo del Niño. En el paisaje, una unidad mide más
+  // o menos un píxel: las figuras se leen por la silueta y el color, y los detalles más finos (pestañas, bordados, la cruz de la
+  // aureola, los bracitos del Niño) solo se dibujan cuando el pesebre se pinta en grande (`fino`); en chico ensuciarían las figuras.
+  let ePesGeo = '', eNinio = { t: -1e9, si: false };
+  const cablePes = v => { const s = Math.min(3.999, v * 4), k = s - Math.floor(s); return [-106 + 212 * v, -68.6 + 2.6 * Math.sin(k * Math.PI)]; };   // cable de las luces del alero
+  function pesebreEsc(t, anim, kLuz, kNb, T, yAgua) {
+    let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
+    const noche = 1 - kLuz, h = limitar(eW * 0.065, eH * 0.24, eH * 0.29), u = h / 100, base = altColina(x) + eH * 0.03;
+    const U = (ux, uy) => [x + ux * u, base + uy * u], fija = !anim || document.documentElement.classList.contains('navidad-quieta');
+    if (Date.now() - eNinio.t > 30000) { const f = fechaPY(); eNinio = { t: Date.now(), si: f.m === 1 || (f.m === 12 && f.d >= 25) }; }   // se mira cada 30 s
+    const ninio = eNinio.si, sx = x + h * 0.55, sy = Math.max(base - h * 1.78, eH * 0.27), tw = anim ? 0.88 + 0.12 * Math.sin(t / 900) : 1;
+    if (noche > 0.25) {                                             // rayo de la estrella sobre el techo
+      const k = (noche - 0.25) / 0.75, [ax, ay] = U(0, -112), gr = ex.createLinearGradient(sx, sy, ax, ay);
+      gr.addColorStop(0, `rgba(255,240,200,${0.24 * k})`); gr.addColorStop(1, 'rgba(255,240,200,0.03)');
+      ex.fillStyle = gr; ex.beginPath(); ex.moveTo(sx - h * 0.025, sy); ex.lineTo(...U(-36, -96)); ex.lineTo(...U(30, -96)); ex.lineTo(sx + h * 0.025, sy); ex.closePath(); ex.fill();
+    }
+    const x0 = Math.floor(x - h * 1.75), y0 = Math.floor(base - h * 1.42), an = Math.ceil(h * 3.5), al = Math.ceil(Math.max(yAgua + 4, base + h * 0.6) - y0);
+    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1], ninio ? 1 : 0].join('|');
+    ex.drawImage(pre('pesebre', clave, an, al, geo !== ePesGeo, g => { g.translate(-x0, -y0); armarPesebre(g, x, base, h, noche, kNb, T, yAgua, ninio); }), x0, y0, an, al);
+    ePesGeo = geo;
+    if (ninio && noche > 0.1) {                                     // el Niño ilumina el pesebre
+      const [nx, ny] = U(3, -18), r = h * 0.34 * (anim ? 0.92 + 0.08 * Math.sin(t / 1300) : 1), gn = ex.createRadialGradient(nx, ny, 0, nx, ny, r);
+      gn.addColorStop(0, `rgba(255,236,180,${0.3 * noche})`); gn.addColorStop(1, 'rgba(255,236,180,0)');
+      ex.fillStyle = gn; ex.fillRect(nx - r, ny - r, r * 2, r * 2);
+    }
+    if (!eSprGuir) eSprGuir = spritesGuirnalda();                   // luces del alero: titilan como las del pino (quietas si `fija`)
+    for (let i = 0; i < 12; i++) { const [ux, uy] = cablePes((i + 0.5) / 12), [px, py] = U(ux, uy + 1.9); foco(px, py, Math.max(1.1, 1.5 * u), Math.max(1.4, 1.9 * u), i + 1, brilloFoco(i + 1, t, fija), Math.max(noche, 0.35)); }
+    ex.globalAlpha = 1;
+    // la estrella de Belén: cuatro rayos largos (el de abajo más largo), cuatro cortos y su brillo; de día apenas se ve
+    const a = 0.25 + 0.75 * noche, R = h * 0.19 * tw;
+    const gs = ex.createRadialGradient(sx, sy, 0, sx, sy, R * 3.2); gs.addColorStop(0, `rgba(255,244,214,${0.5 * a})`); gs.addColorStop(1, 'rgba(255,244,214,0)');
+    ex.fillStyle = gs; ex.fillRect(sx - R * 3.2, sy - R * 3.2, R * 6.4, R * 6.4);
+    ex.fillStyle = `rgba(255,250,232,${0.95 * a})`; ex.beginPath();
+    for (const [ang, L, wd] of [[0, 1.5, 0.12], [Math.PI / 2, 2.3, 0.12], [Math.PI, 1.5, 0.12], [-Math.PI / 2, 1.5, 0.12], [Math.PI / 4, 0.8, 0.1], [3 * Math.PI / 4, 0.8, 0.1], [-Math.PI / 4, 0.8, 0.1], [-3 * Math.PI / 4, 0.8, 0.1]]) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      ex.moveTo(sx + c * R * L, sy + s * R * L); ex.lineTo(sx - s * R * wd, sy + c * R * wd); ex.lineTo(sx - c * R * 0.2, sy - s * R * 0.2); ex.lineTo(sx + s * R * wd, sy - c * R * wd); ex.closePath();
+    }
+    ex.fill();
+    ex.fillStyle = `rgba(255,255,255,${a})`; ex.beginPath(); ex.arc(sx, sy, Math.max(1, R * 0.22), 0, 6.283); ex.fill();
+  }
+  function armarPesebre(g, x, base, h, noche, kNb, T, yAgua, ninio) {
+    const u = h / 100, luz = noche > 0.3, R = semilla(4242), ya = (yAgua + 2 - base) / u;
+    const niebla = c => mezcla(c, '#cfd6da', kNb * 0.35);
+    const fuera = (c, k = 0.55) => niebla(mezcla(c, '#141a33', noche * k));                                   // a la intemperie: de noche, azulado
+    const dentro = c => niebla(mezcla(mezcla(c, '#141a33', noche * 0.32), '#ffc985', noche * 0.2));          // bajo el techo: la luz cálida del farol
+    const lw = v => Math.max(v, 0.45 / u);
+    const pinta = (d, c) => { g.fillStyle = c; g.fill(typeof d === 'string' ? new Path2D(d) : d); };
+    const traza = (d, c, w) => { g.strokeStyle = c; g.lineWidth = lw(w); g.stroke(typeof d === 'string' ? new Path2D(d) : d); };
+    const elip = (cx, cy, rx, ry, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, 6.283); g.fill(); };
+    const disco = (cx, cy, r, c) => elip(cx, cy, r, r, c);
+    const lineal = (x1, y1, x2, y2, ...cs) => { const gr = g.createLinearGradient(x1, y1, x2, y2); cs.forEach((c, i) => gr.addColorStop(i / (cs.length - 1), c)); return gr; };
+    const brillo = (cx, cy, r, rgb, al) => { const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${rgb},${al})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
+    const aureola = (cx, cy, r, doce) => {                         // el aro dorado con su brillo; el de la Virgen, con doce estrellitas alrededor
+      brillo(cx, cy, r * 1.45, '255,233,160', luz ? 0.6 : 0.42); g.strokeStyle = dentro('#f2cd5f'); g.lineWidth = lw(0.65); g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke();
+      if (doce) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; estrella(cx + Math.cos(a) * (r + 1.2), cy + Math.sin(a) * (r + 1.2), 0.6, dentro('#f6dc7c')); }
+    };
+    const PIEL = dentro('#e6b28e'), PIEL_O = dentro('#c48f6b'), OSC = '#2a1a10';
+    g.save(); g.translate(x, base); g.scale(u, u); g.lineCap = 'round'; g.lineJoin = 'round';
+    const fino = g.getTransform().a >= 2.4;                        // ¿cada unidad mide más de dos píxeles? solo entonces van los detalles finos
+
+    // ---- la loma, con matas de pasto y florcitas, y la tierra pisada delante del rancho
+    pinta(`M-168 ${ya} Q-115 2 -90 0 L90 0 Q115 2 168 ${ya} Z`, oscuro(T[1], 0.06));
+    const suelo = ux => Math.abs(ux) <= 90 ? 0 : ya * Math.pow(Math.min(1, (Math.abs(ux) - 90) / 78), 1.6);
+    for (const [col, n] of [[oscuro(T[1], 0.22), 70], [claro(T[1], 0.12), 46]]) {
+      g.strokeStyle = col; g.lineWidth = lw(0.5); g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const ux = (R() * 2 - 1) * 160, top = suelo(ux) + 1.5; if (top > ya - 2) continue;
+        const uy = top + R() * (ya - 2 - top); for (const d of [-1, 0, 1]) { g.moveTo(ux, uy); g.lineTo(ux + d * 1.1, uy - 2 - R() * 1.2); }
+      }
+      g.stroke();
+    }
+    for (let i = 0; i < 22; i++) { const ux = (R() * 2 - 1) * 150, top = suelo(ux) + 2; if (top > ya - 3 || Math.abs(ux) < 90) continue; disco(ux, top + R() * (ya - 3 - top), 0.7, fuera(i % 3 ? '#fff6dc' : '#f4c84a', 0.5)); }
+    elip(0, 3, 92, 6.5, mezcla(T[1], fuera('#b89262', 0.45), 0.5));
+    if (luz) { g.save(); g.clip(new Path2D(`M-168 ${ya} Q-115 2 -90 0 L90 0 Q115 2 168 ${ya} Z`)); brillo(0, -6, 110, '255,200,120', 0.3 * noche); g.restore(); }
+
+    // ---- adentro: piso de tierra, pared de estaqueo (palos parados con barro y dos travesaños atados) y los costados
+    pinta('M-82 1 L82 1 L64 -9 L-64 -9 Z', dentro('#9a7650'));
+    g.fillStyle = dentro('#8a6844'); g.fillRect(-64, -68, 128, 59);
+    for (let k = -15; k <= 15; k++) { g.fillStyle = dentro(R() < 0.5 ? '#6c4e32' : '#7a5939'); g.fillRect(k * 4.15 - 1.15, -68, 2.3, 59); }
+    for (let i = 0; i < 26; i++) elip((R() * 2 - 1) * 62, -10 - R() * 56, 1.2 + R() * 1.6, 0.8 + R() * 0.8, dentro('#9d7b52'));   // barro
+    g.fillStyle = dentro('#5a3f26'); g.fillRect(-64, -31, 128, 1.6); g.fillRect(-64, -53, 128, 1.6);
+    traza('M-49.7 -31.8 L-48.3 -28.8 M-48.3 -31.8 L-49.7 -28.8 M-0.7 -53.8 L0.7 -50.8 M0.7 -53.8 L-0.7 -50.8 M48.3 -31.8 L49.7 -28.8 M49.7 -31.8 L48.3 -28.8', dentro('#c9b07a'), 0.35);   // tientos
+    pinta('M-82 1 L-64 -9 L-64 -68 L-82 -70 Z', dentro('#5e452c')); pinta('M82 1 L64 -9 L64 -68 L82 -70 Z', dentro('#5e452c'));
+    g.fillStyle = lineal(0, -70, 0, -44, 'rgba(20,12,6,0.5)', 'rgba(20,12,6,0)'); g.fillRect(-82, -70, 164, 26);   // sombra del techo
+    if (!luz) { g.fillStyle = 'rgba(25,15,8,0.16)'; g.fillRect(-82, -70, 164, 71); }                              // de día, adentro hay sombra
+    else { g.save(); g.beginPath(); g.rect(-82, -70, 164, 71); g.clip(); brillo(23, -28, 66, '255,205,130', 0.5 * noche); g.restore(); }                                                             // de noche, la luz del farol
+
+    const estrella = (cx, cy, r, c) => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    const girado = (cx, cy, ang, f) => { g.save(); g.translate(cx, cy); g.rotate(ang); f(); g.restore(); };       // f dibuja alrededor de (0, 0), girado
+    // ---- el buey, echado junto al horcón con las patas dobladas y la cola en el piso: blanco y con giba, como los de acá;
+    //      levanta la cabeza hacia el pesebre
+    {
+      const pelo = dentro('#f3ede3'), peloS = dentro('#d8cebd'), peloO = dentro('#aea18d'), cuerno = dentro('#f1e8d3'), negro = dentro('#47423d');
+      elip(-62, 0.3, 14.5, 1.5, 'rgba(30,18,8,0.3)');                                                                                 // su sombra en el piso
+      traza('M-73.6 -5.2 C-73.8 -2.6 -72.6 -1.1 -70.4 -0.9 L-68.8 -0.9', peloS, 1.2);                                                 // la cola, tirada en el piso
+      elip(-67.9, -0.95, 1.7, 0.95, negro, 0.08);
+      pinta('M-78 0.4 L-78 -9.8 C-75.4 -12.3 -70.8 -13.2 -66 -13.4 C-63.8 -13.5 -62.4 -14.2 -61.4 -15.4 C-59.8 -19.2 -56.2 -21 -53.6 -19.2 C-52.4 -18.3 -51.4 -16.6 -50.6 -14.8 C-49.6 -12.2 -49.4 -9 -49.8 -6 L-51 0.4 Z',
+        lineal(0, -21, 0, 0.4, pelo, pelo, peloS));                                                                                     // el cuerpo echado, con la giba
+      pinta('M-61.4 -15.4 C-59.8 -19.2 -56.2 -21 -53.6 -19.2 C-55.6 -19.6 -57.8 -18.6 -59.2 -16.6 C-60 -15.4 -60.7 -15 -61.4 -15.4 Z', dentro('#cfc5b3'));   // la giba, más gris atrás
+      if (fino) { traza('M-73.4 -11.4 C-69.6 -11.6 -66.8 -9.2 -66.2 -5.6 C-65.9 -3.4 -66.4 -1.4 -67.2 0', peloS, 0.5); traza('M-57.8 -16.2 C-55.6 -13 -54.8 -9 -55.4 -5.2', peloS, 0.45); }
+      elip(-64.2, -0.35, 1.4, 0.75, negro);                                                                                           // la pezuña de atrás, asomando
+      pinta('M-51.2 -6.8 C-49.6 -6.2 -48.6 -4.6 -48.8 -3 C-49 -1.4 -50.2 -0.3 -52 0 L-54 0.4 L-53.4 -5.6 Z', peloS);                   // la mano doblada, con la rodilla adelante
+      elip(-55, -0.3, 1.45, 0.8, negro);
+      pinta('M-55.2 -18 C-53.8 -20.8 -51.8 -23.8 -49.2 -25.4 L-45.6 -22 C-46.2 -20.8 -46.6 -19.4 -46.6 -18.4 C-46.4 -16.4 -46.4 -14.6 -47.4 -12.8 C-48.2 -11.2 -49.4 -10.2 -50.6 -10 Z',
+        lineal(-55, 0, -46, 0, dentro('#cbc1af'), pelo));                                                                                           // el cogote, con su papada
+      if (fino) traza('M-47 -18.4 C-46.6 -16.6 -46.8 -14.6 -47.6 -13', peloO, 0.4);
+      // la cabeza, de frente y un poco girada hacia el pesebre: cuernos en media luna, orejas a los costados y el hocico oscuro
+      const cuernoO = oscuro(cuerno, 0.1);
+      g.save(); g.translate(-0.8, 0);                                  // un poco separada del manto de la Virgen
+      pinta('M-49.6 -26.8 C-51.2 -27.2 -52.6 -27.8 -53.4 -28.8 C-53.8 -29.4 -53.9 -30.2 -53.8 -31.2 C-53.8 -31.7 -54.4 -31.8 -54.5 -31.2 C-54.9 -29.6 -54.6 -28 -53.6 -27 C-52.6 -26 -51 -25.4 -49.8 -25.4 Z', cuernoO);
+      pinta('M-44.8 -26.8 C-43.2 -27.2 -41.8 -27.8 -41 -28.8 C-40.6 -29.4 -40.5 -30.2 -40.6 -31.2 C-40.6 -31.7 -40 -31.8 -39.9 -31.2 C-39.5 -29.6 -39.8 -28 -40.8 -27 C-41.8 -26 -43.4 -25.4 -44.6 -25.4 Z', cuerno);
+      pinta('M-49.8 -25.6 C-51.6 -26 -53.6 -25.4 -54.8 -24 C-53.6 -23.2 -51.6 -23.4 -50 -24 Z', peloS);                               // las orejas, a los costados
+      pinta('M-44.6 -25.6 C-42.8 -26 -40.8 -25.4 -39.6 -24 C-40.8 -23.2 -42.8 -23.4 -44.4 -24 Z', peloS);
+      pinta('M-50.2 -25.1 C-51.6 -25.3 -53 -24.9 -53.9 -24.1 C-53 -23.7 -51.6 -23.8 -50.4 -24.3 Z', dentro('#d9a9a0'));
+      pinta('M-44.2 -25.1 C-42.8 -25.3 -41.4 -24.9 -40.5 -24.1 C-41.4 -23.7 -42.8 -23.8 -44 -24.3 Z', dentro('#d9a9a0'));
+      pinta('M-47.2 -28.4 C-45.4 -28.4 -44.2 -27.4 -44 -25.8 C-43.8 -24.2 -44.2 -22.6 -44.6 -21.2 C-45 -19.6 -45.8 -18.6 -47 -18.6 C-48.3 -18.6 -49.1 -19.6 -49.5 -21.2 C-49.9 -22.6 -50.3 -24.2 -50.1 -25.8 C-49.9 -27.4 -48.9 -28.4 -47.2 -28.4 Z',
+        lineal(-50.2, 0, -43.8, 0, peloS, pelo, pelo));                                                                                   // la cara, larga como la de los cebú
+      pinta('M-49.4 -21.4 C-48.4 -21.9 -45.8 -21.9 -44.7 -21.4 C-44.6 -20.2 -45.2 -18.8 -47 -18.6 C-48.8 -18.8 -49.5 -20.2 -49.4 -21.4 Z', dentro('#58514a'));   // el hocico
+      elip(-49, -24.4, 0.72, 0.62, '#1d1714'); elip(-45.2, -24.4, 0.72, 0.62, '#1d1714');                                          // los ojos, a los costados
+      if (fino) {
+        for (const ox of [-49, -45.2]) disco(ox + 0.22, -24.6, 0.2, '#ffffff');
+        elip(-48.1, -20, 0.42, 0.55, '#24201d', -0.3); elip(-45.9, -20, 0.42, 0.55, '#24201d', 0.3);
+        traza('M-48.4 -27.6 Q-47.8 -28.4 -47.2 -27.7 Q-46.6 -28.4 -46 -27.6', peloO, 0.35);
+        pinta('M-53.4 -30.2 C-53.5 -30.6 -53.6 -30.9 -53.8 -31.2 C-53.8 -31.7 -54.4 -31.8 -54.5 -31.2 C-54.6 -30.8 -54.5 -30.4 -54.4 -30 Z', negro);
+        pinta('M-41 -30.2 C-40.9 -30.6 -40.8 -30.9 -40.6 -31.2 C-40.6 -31.7 -40 -31.8 -39.9 -31.2 C-39.8 -30.8 -39.9 -30.4 -40 -30 Z', negro);
+      }
+      g.restore();
+    }
+    // ---- el burrito, echado junto al otro horcón: gris, con la cruz oscura en el lomo, crin corta y parada, orejas largas, hocico
+    //      blanco y su cabestro rojo; también mira al Niño
+    {
+      const gris = dentro('#a29e98'), grisO = dentro('#7e7a75'), grisC = dentro('#cbc6be'), crin = dentro('#3e3a37'), blanco = dentro('#ede9e2'), rojo = dentro('#bd3530');
+      g.save(); g.translate(1, 0);
+      elip(62, 0.3, 14.5, 1.5, 'rgba(30,18,8,0.3)');                                                                                  // su sombra en el piso
+      pinta('M78 0.4 L78 -9.8 C75.4 -12.2 71 -13 66 -13.2 C61.6 -13.4 58 -13.8 55.2 -14.8 L52.2 -12.4 C51.4 -9.6 51.2 -6.4 51.4 -3.6 L51.8 0.4 Z',
+        lineal(0, -14, 0, 0.4, gris, gris, grisC));                                                                                      // el cuerpo echado, con la panza clara
+      traza('M56.4 -14.6 C61.4 -13.6 67.4 -13.3 74 -12.6', crin, 1);                                                                // la raya del lomo
+      traza('M58 -14.2 C58.2 -11.8 58 -9.4 57.4 -7.2', crin, 0.9);                                                                  // y la de los hombros: la cruz
+      elip(65.2, -0.35, 1.3, 0.72, crin);                                                                                             // la pezuña de atrás, asomando
+      pinta('M52.2 -6.4 C50.6 -5.8 49.6 -4.4 49.8 -2.8 C50 -1.2 51 -0.3 52.6 0 L54.6 0.4 L53.8 -5.4 Z', grisO);                        // la mano doblada
+      elip(55.8, -0.3, 1.35, 0.78, crin);
+      pinta('M57.4 -14.4 C56 -18.6 53.8 -23.6 51.6 -27.4 L47.8 -22.6 C48.4 -19.2 49.4 -15.4 50.8 -11.4 Z', lineal(48, 0, 57, 0, grisC, gris));   // el cogote
+      traza('M52 -27.6 C54 -23.8 56 -19.4 57.8 -15', crin, 1.5);                                                           // la crin, corta y parada
+      if (fino) {
+        g.strokeStyle = crin; g.lineWidth = 0.4; g.beginPath();
+        const Rc = semilla(77); for (let k = 0; k <= 14; k++) { const v = k / 14, px = 52 + v * 5.8, py = -27.6 + v * 12.6, L = 0.7 + Rc() * 0.7; g.moveTo(px, py); g.lineTo(px + L * 0.8, py - L * 0.6); }
+        g.stroke();
+      }
+      for (const [bx, by, an] of [[50.4, -27.6, -0.14], [52.3, -27.3, 0.3]]) girado(bx, by, an, () => {                           // las orejas largas
+        pinta('M-1.2 0 C-1.6 -2.6 -1.3 -5.8 0 -8.2 C1.3 -5.8 1.6 -2.6 1.2 0 Z', grisO);
+        pinta('M-0.55 -0.8 C-0.8 -2.8 -0.65 -5 0 -6.6 C0.65 -5 0.8 -2.8 0.55 -0.8 Z', dentro('#d8aba3'));
+        pinta('M-0.7 -6.2 C-0.4 -7 -0.2 -7.7 0 -8.2 C0.2 -7.7 0.4 -7 0.7 -6.2 C0.3 -6.5 -0.3 -6.5 -0.7 -6.2 Z', crin);
+      });
+      pinta('M51.6 -27.2 C50.8 -28.4 49.6 -28.4 48.8 -27.4 C47.8 -25.8 47.2 -23.6 46.8 -21.8 C46.5 -20.6 46.6 -19.4 47.6 -18.8 C48.6 -18.3 50 -18.6 51 -19.4 C52.2 -20.4 52.8 -22.2 52.8 -24 C52.8 -25.4 52.4 -26.4 51.6 -27.2 Z',
+        lineal(46.5, 0, 53, 0, grisC, gris));                                                                                           // la cabeza, de perfil
+      pinta('M46.9 -22.2 C46.5 -21 46.4 -19.6 47.4 -18.9 C48.4 -18.3 49.8 -18.6 50.6 -19.4 C50 -20.6 48.6 -21.8 46.9 -22.2 Z', blanco);   // el hocico blanco
+      pinta('M50 -28.4 C50.6 -29.6 51.8 -29.4 52 -28.2 C51.6 -27.8 51 -27.5 50.5 -27.3 Z', crin);                                    // el flequillo
+      elip(49.8, -24.6, 1.15, 1, blanco); elip(49.8, -24.6, 0.68, 0.6, '#161414');                                                   // el ojo, con su aro claro
+      traza('M47.3 -23.1 C47.7 -21.6 48.3 -20.2 49 -18.8 M48.2 -21 C49.4 -21.8 50.6 -23 51.6 -24.6 C52.1 -25.5 52.4 -26.3 52.6 -27', rojo, 0.85);   // el cabestro
+      disco(48.2, -21, 0.55, dentro('#e3b04a'));
+      if (fino) {
+        disco(50, -24.8, 0.2, '#ffffff'); traza('M48.9 -25.6 Q49.8 -26.1 50.7 -25.5', crin, 0.3);
+        elip(47.1, -20.6, 0.3, 0.45, '#2d2a28', -0.4); traza('M47.2 -19.2 Q48 -18.9 48.9 -19.1', '#4a4643', 0.3);
+        traza('M48.6 -20.6 C48.4 -16.6 49.2 -12.4 50.8 -9.4', dentro('#c9a46a'), 0.5);                                                // y la soga
+      }
+      g.restore();
+    }
+    // ---- el pesebre: tablas clavadas sobre patas en cruz, colmado de paja, con la sábana; y el Niño, desde la medianoche del 24
+    {
+      const tabla = dentro('#5c3d22');
+      for (const s of [-1, 1]) { traza(`M${s * 17.5} 0.5 L${s * 9} -10`, tabla, 2.2); traza(`M${s * 9} 0.5 L${s * 17.5} -10`, tabla, 2.2); }
+      pinta('M-19.5 -17.5 L19.5 -17.5 L15.5 -9 L-15.5 -9 Z', lineal(-19, 0, 19, 0, dentro('#9a6a3e'), dentro('#74502e')));
+      traza('M-17.6 -13.2 L17.6 -13.2', dentro('#4e331d'), 0.6);
+      if (fino) traza('M-14 -16 Q-8 -15.4 -3 -16 M3 -11.6 Q8 -12.2 12 -11.4 M-12 -11 Q-8 -11.6 -5 -10.8 M4 -15.8 Q9 -15.2 14 -15.9', dentro('#5e3f24'), 0.4);
+      for (const [nx, ny] of [[-17, -15.4], [17, -15.4], [-14.6, -11.2], [14.6, -11.2]]) disco(nx, ny, 0.5, '#2b2b2b');
+      // el Niño se dibuja un poco más grande que el resto, para que en el celular se le vea la carita
+      const H = [-8.6, -22.9], crecer = () => { g.save(); g.translate(2, -18.5); g.scale(1.15, 1.15); g.translate(-2, 18.5); };
+      if (ninio) {                                                     // su aureola: un disco claro detrás de la cabeza, que la despega de la pared; de cerca, con la cruz
+        crecer();
+        brillo(H[0], H[1], 11.0, '255,238,175', luz ? 0.8 : 0.5);
+        disco(H[0], H[1], 6.6, luz ? '#fff0c0' : dentro('#fcebb6'));
+        g.strokeStyle = luz ? '#f3c95a' : dentro('#e2b13f'); g.lineWidth = fino ? 0.55 : 0.8; g.beginPath(); g.arc(H[0], H[1], 6.6, 0, 6.283); g.stroke();
+        if (fino) {
+          g.fillStyle = dentro('#ebc251'); g.beginPath();
+          for (const a of [-Math.PI / 2, Math.PI, 0]) {                // los brazos de la cruz se abren hacia el aro
+            const c = Math.cos(a), s = Math.sin(a), P = (r, w) => [H[0] + c * r - s * w, H[1] + s * r + c * w];
+            g.moveTo(...P(4.9, -0.4)); g.lineTo(...P(6.6, -0.85)); g.lineTo(...P(6.6, 0.85)); g.lineTo(...P(4.9, 0.4)); g.closePath();
+          }
+          g.fill();
+          g.strokeStyle = dentro('#f2cd5f'); g.globalAlpha = 0.75; g.lineWidth = 0.3; g.beginPath();
+          for (let k = 0; k < 11; k++) { const a = Math.PI * 1.08 + k * Math.PI * 0.084, r2 = k % 2 ? 8.3 : 9.2; g.moveTo(H[0] + Math.cos(a) * 7.4, H[1] + Math.sin(a) * 7.4); g.lineTo(H[0] + Math.cos(a) * r2, H[1] + Math.sin(a) * r2); }
+          g.stroke(); g.globalAlpha = 1;
+        }
+        g.restore();
+      }
+      pinta('M-19.5 -17.5 Q-17 -21.5 -12.5 -20.5 Q-8.5 -23.5 -3 -21.5 Q2 -24.5 7 -21.5 Q12 -23.5 16 -20.5 Q19.8 -20.3 19.5 -17.5 Z', dentro('#e2c06f'));
+      const Rz = semilla(31);                                          // pajitas sueltas: en chico, pocas y lejos del Niño
+      for (const col of [dentro('#f2dc9c'), dentro('#b8913f')]) {
+        g.strokeStyle = col; g.lineWidth = lw(0.45); g.beginPath();
+        for (let k = 0; k < 16; k++) {
+          const px = -19 + Rz() * 38, py = -19.5 - Rz() * 3, dx = (Rz() - 0.5) * 6, dy = 1.5 + Rz() * 2.5;
+          if (!fino && (k % 2 || (ninio && px > -15.5 && px < 4))) continue;
+          g.moveTo(px, py); g.lineTo(px + dx, py - dy);
+        }
+        for (let k = 0; k < 5; k++) { const px = -18 + Rz() * 36, dx = (Rz() - 0.5) * 2, dy = Rz() * 1.4; g.moveTo(px, -17.6); g.lineTo(px + dx, -14.6 - dy); }
+        g.stroke();
+      }
+      pinta('M-14.5 -19.5 Q-4 -21.5 10 -20 Q14.5 -19.5 15.5 -17.5 L14.6 -12.6 Q12 -11.4 10 -13 Q7 -11.2 4 -13 Q1 -11.2 -2 -13 Q-5 -11.4 -8 -13 Q-10.8 -11.6 -13 -13 L-13.8 -17 Z', dentro('#f6f1e6'));
+      traza('M-10 -17 Q-10.4 -15 -10.6 -13.2 M-5 -17 Q-5.2 -15 -5 -13.1 M1 -17 Q1.2 -15 1 -13.1 M7 -17.2 Q7.3 -15 7 -13.2 M12 -17.4 Q12.4 -15.4 12.2 -13.3', dentro('#d8cfbf'), 0.4);
+      traza('M-14.5 -19.5 Q-4 -21.5 10 -20 Q14.5 -19.5 15.5 -17.5', dentro('#e3b74e'), 0.45);                                           // la sábana con su orla
+      if (ninio) {
+        crecer();
+        const pielN = dentro('#f4c7a4'), pielNO = dentro('#d99d78'), pelo = dentro('#83532b');
+        // el cuerpito, envuelto en pañales con dos fajitas doradas; sin bracitos a la vista (en chico parecían antenas)
+        elip(3.6, -18.4, 9.6, 1.3, 'rgba(110,80,40,0.25)');                                          // su sombrita sobre la sábana
+        const PANAL = 'M-5.4 -19 C-6.2 -22.2 -4.8 -25.8 -1.4 -26.2 C2.8 -26.8 7.6 -25.6 10.6 -24.2 C12.8 -23.2 13.4 -20.8 12.2 -19.4 C10.6 -18.2 6.2 -18 1.8 -18.1 C-1.2 -18.2 -4 -18.2 -5.4 -19 Z';
+        pinta(PANAL, lineal(0, -26.6, 0, -18, dentro('#ffffff'), dentro('#f8f4ec'), dentro('#d8d0c2')));
+        traza(PANAL, dentro('#c9bba1'), 0.5);                                                          // y el borde, que lo despega de la sábana
+        g.save(); g.clip(new Path2D(PANAL)); traza('M2.6 -27 Q3.4 -22.4 2.4 -17.6 M8.4 -26.4 Q9.2 -22 8.2 -17.6', dentro('#e2b94f'), 1.05); g.restore();
+        if (fino) traza('M11.6 -23.6 Q13.2 -21 12 -19 M-2.4 -25.6 Q-4.4 -22.6 -3.8 -18.6', dentro('#d4c9b6'), 0.35);
+        if (fino) {                                                    // de cerca, eso sí, con los bracitos levantados
+          traza('M-4.2 -24 C-4.6 -25.8 -5.1 -27.4 -5.7 -28.8', pielN, 2.3);
+          traza('M-1.6 -25 C-0.8 -26.6 0 -27.8 0.9 -29', pielN, 2.2);
+          disco(-5.95, -29.5, 1.35, pielN); disco(1.25, -29.6, 1.3, pielN);
+          traza('M-5.3 -24.6 Q-4.2 -25.2 -3.1 -24.6 M-2.7 -25.6 Q-1.6 -26 -0.5 -25.2', dentro('#e8e1d4'), 0.5);
+          for (const [mx, my, an] of [[-5.95, -29.5, -0.25], [1.25, -29.6, 0.55]]) girado(mx, my, an, () => {
+            for (const [fx, fy] of [[-0.75, -0.95], [-0.25, -1.25], [0.25, -1.25], [0.75, -0.95]]) disco(fx, fy, 0.34, pielN);
+            disco(-1.15, 0.05, 0.34, pielN);
+          });
+        }
+        // la cabeza: orejitas, carita redonda, el pelo con rulos
+        elip(H[0] - 4.55, H[1] + 0.4, 0.75, 1.05, pielNO); elip(H[0] + 4.5, H[1] + 0.4, 0.7, 1, pielNO);
+        elip(H[0], H[1], 4.7, 4.45, pielN);
+        brillo(H[0] + 0.8, H[1] - 0.8, 3.4, '255,242,224', 0.35);
+        pinta(`M${H[0] - 4.65} ${H[1] - 0.6} C${H[0] - 4.7} ${H[1] - 4} ${H[0] - 2.4} ${H[1] - 4.9} ${H[0]} ${H[1] - 4.9} C${H[0] + 2.5} ${H[1] - 4.9} ${H[0] + 4.7} ${H[1] - 3.9} ${H[0] + 4.65} ${H[1] - 0.8} ` +
+          `C${H[0] + 3.9} ${H[1] - 2.4} ${H[0] + 2.7} ${H[1] - 3} ${H[0] + 1.7} ${H[1] - 2.8} C${H[0] + 0.9} ${H[1] - 3.4} ${H[0] - 0.4} ${H[1] - 3.4} ${H[0] - 1.1} ${H[1] - 2.9} ` +
+          `C${H[0] - 2.2} ${H[1] - 3.2} ${H[0] - 3.6} ${H[1] - 2.5} ${H[0] - 4.65} ${H[1] - 0.6} Z`, pelo);
+        if (fino) for (const [cx, cy, r] of [[-3.4, -3.7, 0.8], [-1.7, -4.6, 0.85], [0.3, -4.8, 0.85], [2.3, -4.5, 0.8], [3.8, -3.3, 0.7]]) disco(H[0] + cx, H[1] + cy, r, pelo);
+        for (const s of [-1, 1]) {
+          const ox = H[0] + s * 1.6;
+          elip(ox, H[1] + 0.4, 0.68, 0.8, '#24160f');
+          elip(H[0] + s * 2.75, H[1] + 1.85, 1.15, 0.72, 'rgba(240,110,110,0.45)');
+          if (fino) { disco(ox + 0.2, H[1] + 0.12, 0.19, '#ffffff'); traza(`M${ox - 0.58} ${H[1] - 0.78} Q${ox} ${H[1] - 1.1} ${ox + 0.58} ${H[1] - 0.78}`, dentro('#c79268'), 0.22); }
+        }
+        if (fino) {
+          traza(`M${H[0] - 0.35} ${H[1] + 1.3} Q${H[0]} ${H[1] + 1.6} ${H[0] + 0.35} ${H[1] + 1.3}`, pielNO, 0.25);                    // la naricita
+          pinta(`M${H[0] - 0.9} ${H[1] + 2.35} Q${H[0]} ${H[1] + 3.4} ${H[0] + 0.9} ${H[1] + 2.35} Q${H[0]} ${H[1] + 2.7} ${H[0] - 0.9} ${H[1] + 2.35} Z`, '#b9545a');   // sonriendo
+        } else elip(H[0], H[1] + 2.55, 0.8, 0.45, '#c45c62');
+        g.restore();
+      }
+    }
+    // ---- la Virgen, arrodillada frente al Niño, con la cabeza inclinada: túnica rosada con su cordón, manto azul con ribete y estrellitas
+    //      doradas que cae por la espalda hasta el suelo, velo blanco, las manos juntas y la aureola con doce estrellas
+    {
+      const oro = dentro('#ecc75a'), azulO = dentro('#1c3a7c'), azulC = dentro('#8db3f0'), rosaO = dentro('#b9606e');
+      aureola(-28.6, -38.4, 7.8, true);
+      pinta('M-26.4 -31.6 C-25 -31 -24.3 -29.6 -24.2 -27.6 C-24.1 -25.2 -24.4 -23.4 -24.2 -21.4 C-23.8 -17.8 -22.5 -12.4 -21 -7.8 C-20.2 -5.2 -18.9 -3 -18.3 -1.3 C-18 -0.3 -18.6 0.4 -19.8 0.4 L-31 0.4 L-29.4 -30.8 Z',
+        lineal(-30, -30, -18, 0, dentro('#f5bfc8'), dentro('#de8e9b'), dentro('#c26a79')));
+      traza('M-23.4 -17 C-22.6 -12 -21.4 -7 -19.8 -2.6 M-25.6 -15.4 C-25 -10 -24.2 -5 -23 -0.6 M-21.6 -7.6 C-20.6 -6.4 -19.7 -5 -19.1 -3.4', rosaO, 0.45);
+      traza('M-27.6 -21.4 Q-25.8 -20.9 -24.2 -21.6', oro, 0.6); disco(-25.6, -21.2, 0.5, oro);
+      traza('M-25.7 -21 L-26 -17.8 M-25.4 -21 L-24.8 -18.2', oro, 0.38); disco(-26, -17.6, 0.35, oro); disco(-24.75, -18, 0.35, oro);
+      pinta('M-34.4 -36 C-36.4 -31.6 -38.6 -26 -40.4 -20.4 C-42.4 -13.8 -45 -7.4 -48.8 -2.6 C-49.8 -1.2 -49.4 0.4 -47.8 0.4 L-30.6 0.4 C-29.2 -6.4 -28 -13.6 -27.6 -20 C-27.3 -24.6 -26.6 -28.6 -25.2 -31.4 L-24.2 -33.4 Z',
+        lineal(-48, -36, -26, -2, dentro('#6b9ce8'), dentro('#3567c6'), dentro('#1f418a')));
+      traza('M-33.6 -30 Q-36.6 -18 -40 -3.6 M-30.6 -27 Q-32.2 -14 -35.4 -1.6 M-29 -20 Q-29.8 -10 -32.6 -1.2 M-37.2 -24 Q-40.6 -13 -44.6 -3', azulO, 0.55);
+      traza('M-35.6 -33.4 Q-38.2 -26 -40.4 -18', azulC, 0.6);
+      traza('M-25.2 -31.4 C-26.6 -28.6 -27.3 -24.6 -27.6 -20 C-28 -13.6 -29.2 -6.4 -30.6 0.4', oro, 0.75);
+      for (const [cx, cy] of [[-36.2, -27], [-40.6, -15.6], [-33.4, -13.4], [-45.2, -4.6], [-37.6, -5.4], [-31.2, -22.6], [-31.8, -4]]) estrella(cx, cy, 0.85, dentro('#f3d36e'));
+      // el antebrazo (la manga rosada sale del manto) y las manos juntas, apuntando al Niño
+      pinta('M-28.2 -22.4 C-27.2 -24.4 -25.8 -26.2 -24.2 -27.4 L-23.2 -25.6 C-24.6 -24.6 -25.8 -23.2 -26.6 -21.6 Z', dentro('#e7a1ad'));
+      traza('M-24.5 -27.6 L-23.3 -25.4', dentro('#c77583'), 0.8);
+      pinta('M-23.9 -25.8 C-23.1 -27.3 -22 -29 -21 -30.4 C-20.5 -31 -19.9 -30.7 -20.1 -30 C-20.5 -28.7 -21.3 -27.1 -22.2 -25.4 C-22.7 -24.7 -23.6 -24.9 -23.9 -25.8 Z', PIEL_O);
+      pinta('M-24.4 -26 C-23.6 -27.5 -22.5 -29.2 -21.5 -30.6 C-21 -31.2 -20.4 -30.9 -20.6 -30.2 C-21 -28.9 -21.8 -27.3 -22.7 -25.6 C-23.2 -24.9 -24.1 -25.1 -24.4 -26 Z', PIEL);
+      elip(-23.05, -27.1, 0.42, 0.95, PIEL, 0.55); traza('M-23.2 -26.3 L-21.4 -29.8', PIEL_O, 0.2);
+      // la cabeza, inclinada hacia el Niño
+      girado(-28.3, -37.8, 0.16, () => {
+        elip(-0.4, -0.4, 6.1, 7, lineal(-6, -6, 4, 6, dentro('#6b9ce8'), dentro('#3567c6')));                                                     // la capucha del manto
+        estrella(-5.1, 1.2, 0.7, dentro('#f3d36e'));
+        traza('M-3.6 -5.4 Q-5.4 -3 -5.6 0.6', azulC, 0.5);
+        const velo = 'M0.2 -5.8 C3.2 -5.8 5.1 -3.4 5.1 -0.2 C5.1 2.4 4.3 4.4 3.4 5.6 C2.6 6.8 1.2 7.6 -0.6 7.6 C-2.8 7.6 -4.6 5.4 -4.7 2.4 C-4.9 -1.2 -4 -5.8 0.2 -5.8 Z';
+        pinta(velo, dentro('#f8f4ec')); traza(velo, oro, 0.45);
+        traza('M-4 -2.4 Q-4.3 0.6 -3.7 3.8 M3.4 5.2 Q2.6 6.4 1 7', dentro('#e6dfd2'), 0.25);
+        pinta('M-3.2 -1 C-3.2 -3.4 -1.4 -4.5 0.6 -4.5 C2.7 -4.5 3.9 -2.9 3.9 -0.6 C3.9 1.8 3 3.7 1.7 4.6 C1 5.1 0.2 5.1 -0.6 4.7 C-2.2 3.9 -3.2 1.9 -3.2 -1 Z',
+          lineal(-3.2, 0, 3.9, 0, dentro('#d7a382'), dentro('#f2caa9')));
+        pinta('M-3.3 -0.9 C-3.4 -3.7 -1.3 -4.9 0.7 -4.8 C2.7 -4.7 3.9 -3.5 4 -1.5 C3.4 -2.8 2.4 -3.5 1.2 -3.5 C1 -3.4 0.85 -3.25 0.75 -3 C0.6 -3.3 0.4 -3.45 0.1 -3.45 C-1.6 -3.4 -2.8 -2.4 -3.3 -0.9 Z', dentro('#5a3a24'));
+        traza('M-0.6 -4.3 Q-2 -3.8 -2.8 -2.2 M2 -4.4 Q3.2 -3.8 3.6 -2.6', dentro('#7a5236'), 0.22);
+        traza('M-1.9 -0.25 Q-0.95 0.45 0 -0.25 M1.6 -0.3 Q2.2 0.2 2.8 -0.3', '#3a2418', 0.3);                                                       // los ojos bajos
+        traza('M-1.6 0 L-1.78 0.36 M-0.95 0.14 L-0.95 0.55 M-0.3 0 L-0.14 0.38 M1.9 -0.05 L1.85 0.3 M2.5 -0.05 L2.6 0.28', '#3a2418', 0.16);
+        traza('M-2.1 -1.55 Q-1 -2.05 0.15 -1.6 M1.4 -1.6 Q2.15 -1.95 3 -1.5', dentro('#5a3a26'), 0.26);
+        traza('M1.05 -0.2 C1.35 0.5 1.75 1.1 1.85 1.55 C1.6 1.85 1.25 1.85 0.95 1.7', dentro('#c08566'), 0.26);
+        pinta('M0.45 2.85 Q0.85 2.65 1.2 2.8 Q1.55 2.65 1.95 2.85 Q1.25 3.4 0.45 2.85 Z', dentro('#c96b6f'));
+        elip(-1.3, 1.5, 1.15, 0.75, 'rgba(235,125,125,0.32)'); elip(3, 1.2, 0.6, 0.5, 'rgba(235,125,125,0.25)');
+      });
+    }
+    // ---- San José, de pie mirando al Niño: túnica verde con su cordón, capa marrón con forro claro, barba, la vara florida de lirios
+    //      y el farol en la otra mano, que alumbra el rancho
+    {
+      const capa = lineal(28, 0, 47, 0, dentro('#b77a3c'), dentro('#8f5826'), dentro('#6c3f1a')), capaO = dentro('#5e3818'), verdeO = dentro('#4a6331'), manga = dentro('#789a52');
+      traza('M46.2 1 C45.8 -18 45.2 -38 44.8 -57.4', dentro('#7a5332'), 1.5);                                                                     // la vara
+      traza('M45.9 -12 L46.5 -12.8 M45.3 -33.6 L45.9 -34.4', dentro('#5a3a20'), 0.6);
+      for (const [cx, cy, rt] of [[45.7, -52.8, 0.7], [44, -54.6, -0.7], [45.9, -56.4, 0.9], [44.1, -50.4, -0.6]]) elip(cx, cy, 0.75, 2, dentro('#4f8a3a'), rt);
+      const lirio = (bx, by, an) => girado(bx, by, an, () => {
+        pinta('M-0.35 0 C-0.5 -0.9 -0.7 -1.6 -1 -2.2 L1 -2.2 C0.7 -1.6 0.5 -0.9 0.35 0 Z', lineal(0, 0, 0, -2.2, dentro('#cfe0a8'), dentro('#fbf8f0')));
+        traza('M0 -2.1 L0.3 -3.5 M0 -2.1 L-0.35 -3.4', dentro('#c9b06a'), 0.12); disco(0.3, -3.55, 0.2, dentro('#e08a2e')); disco(-0.35, -3.45, 0.2, dentro('#e08a2e'));
+        pinta('M-0.45 -2 C-0.6 -2.9 -0.3 -3.6 0 -4.1 C0.3 -3.6 0.6 -2.9 0.45 -2 Z', dentro('#fbf8f0'));
+        for (const s of [-1, 1]) pinta(`M${s * 0.6} -1.9 C${s * 1.4} -2.4 ${s * 2.1} -2.9 ${s * 2.7} -2.7 C${s * 2.4} -3.3 ${s * 1.5} -3.4 ${s * 0.8} -2.6 Z`, dentro('#f6f2e8'));
+      });
+      lirio(44.9, -57, -0.35); lirio(44.6, -55.2, -1.25); lirio(45.2, -55.8, 0.75); disco(44.5, -50.8, 0.55, dentro('#f4efe0'));
+      pinta('M28.8 -47.4 C32.4 -49.8 38.4 -49.2 40.8 -46.2 C42.8 -40 44.4 -30 45.6 -20 C46.4 -13 47 -7 47.4 -1.6 L39 -1.6 C38.6 -10 37.6 -24 36.2 -36 Z', capa);   // la capa, atrás
+      traza('M42.6 -38 Q44.6 -24 46 -6', capaO, 0.45);
+      traza('M38.8 -45.4 C40.8 -44.2 42.4 -41.6 43.8 -38.6', dentro('#5f7b40'), 3); traza('M42.7 -38.2 L44.9 -39.4', dentro('#4d6634'), 0.6);                                                                           // el brazo de atrás, a la vara
+      girado(45.2, -37.4, 0.15, () => { elip(0, 0, 1.4, 1.25, dentro('#d39a74')); traza('M-0.9 -0.45 L0.9 -0.45 M-0.9 0.2 L0.9 0.2', dentro('#b07a55'), 0.18); elip(-0.9, -0.2, 0.45, 0.8, dentro('#c88d68'), 0.3); });
+      pinta('M28.6 -47 C31.8 -48.6 36.6 -48.6 39.4 -46.6 C40.8 -39 41.8 -26 43.4 -1.4 L24.2 -1.4 C25.2 -12 26.2 -24 26.8 -34 C27 -40 27.4 -44.4 28.6 -47 Z',
+        lineal(24, 0, 44, 0, dentro('#86a85e'), dentro('#6f8c4c'), dentro('#536e38')));
+      traza('M33.6 -27.6 Q34.8 -14 34.2 -2.2 M30 -27 Q29.4 -14 27.9 -2.2 M38.6 -27.6 Q39.8 -14 40.8 -2.4 M36.4 -22 Q37 -12 37.2 -3', verdeO, 0.5);
+      pinta('M24.45 -3.6 Q34 -2.8 43.25 -3.8 L43.4 -1.4 L24.2 -1.4 Z', verdeO);                                                                   // el ruedo
+      traza('M24.5 -3.1 Q34 -2.3 43.2 -3.3', dentro('#c9b27a'), 0.3);
+      traza('M26.9 -29.8 Q33.6 -28.2 40.9 -30.1', dentro('#e3cf9e'), 1.2);                                                                         // el cordón
+      g.setLineDash([0.5, 0.5]); traza('M26.9 -29.8 Q33.6 -28.2 40.9 -30.1', dentro('#b89c66'), 0.4); g.setLineDash([]);
+      disco(30.2, -29, 0.9, dentro('#d8c08a'));
+      traza('M30 -28.6 L29.1 -23.2 M30.6 -28.6 L31.4 -23.6', dentro('#e3cf9e'), 0.75);
+      for (const [cx, cy] of [[29.1, -23.2], [31.4, -23.6]]) pinta(`M${cx - 0.5} ${cy} L${cx + 0.5} ${cy} L${cx + 0.75} ${cy + 1.7} L${cx - 0.75} ${cy + 1.7} Z`, dentro('#d8c08a'));
+      pinta('M27.8 -46.8 C30.4 -48.8 34.2 -49.2 36.8 -48 C35.4 -45.2 33.2 -40.8 30.4 -36.2 C29.6 -35.4 28.6 -35.6 28 -36.6 C27.4 -39.6 27.4 -43.6 27.8 -46.8 Z', capa);   // el manto sobre el hombro
+      pinta('M36.8 -48 C35.4 -45.2 33.2 -40.8 30.4 -36.2 C31.6 -36.6 32.4 -37.6 33.2 -38.8 C34.8 -41.6 36.4 -44.8 37.8 -47.6 Z', dentro('#d3a466'));   // y su forro
+      traza('M30.4 -45.6 Q29.4 -41.6 29.2 -37.4 M32.6 -46.4 Q31.8 -43 30.6 -39.4', capaO, 0.4); traza('M28.6 -45.6 Q31.6 -47.6 35.4 -47.4', dentro('#c8894a'), 0.5);
+      // el brazo de adelante, con la manga ancha, y la mano que sostiene el farol
+      pinta('M28 -46.4 C30.4 -46.2 31.2 -43.6 30 -40.6 C29.4 -38.8 28.6 -37 27.6 -35.6 C26.8 -34.4 25.8 -33.2 24.4 -32.2 L22.6 -35.2 C24 -36 25 -37 25.6 -38.2 C26.2 -39.8 26 -42.2 26.4 -44 C26.6 -45.4 27.2 -46.4 28 -46.4 Z', manga);
+      traza('M27.6 -44.6 Q28 -40.6 26.4 -37.4', verdeO, 0.4); traza('M22.6 -35.2 L24.4 -32.2', verdeO, 0.7);
+      traza('M23 -32.4 L23 -31', '#3a2e22', 0.45); g.strokeStyle = '#3a2e22'; g.lineWidth = lw(0.35); g.beginPath(); g.arc(23, -32.4, 0.9, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke();
+      girado(23.1, -33.5, -0.4, () => { elip(0, 0, 1.45, 1.25, dentro('#dba27c')); traza('M-0.7 -0.9 L-0.7 0.7 M0 -1.1 L0 0.8 M0.7 -0.9 L0.7 0.7', dentro('#b07a55'), 0.18); });
+      pinta('M20.9 -30.6 L23 -32.3 L25.1 -30.6 Z', dentro('#4a3a2a')); disco(23, -32.4, 0.4, dentro('#4a3a2a'));                                 // el farol
+      g.fillStyle = luz ? 'rgba(255,214,130,0.95)' : dentro('#efe0b0'); g.fillRect(21.2, -30.6, 3.6, 4.8);
+      if (!luz) { g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(21.5, -30.2, 0.6, 3.8); }
+      traza('M21.2 -30.6 L21.2 -25.8 M23 -30.6 L23 -25.8 M24.8 -30.6 L24.8 -25.8 M21.2 -28.2 L24.8 -28.2', '#3a2e22', 0.4);
+      g.fillStyle = '#3a2e22'; g.fillRect(20.8, -25.9, 4.4, 1);
+      g.fillStyle = dentro('#f4ead0'); g.fillRect(22.55, -27.6, 0.9, 1.7);                                                                          // la vela
+      elip(23, -28.6, 0.5, 0.95, luz ? '#ff9a2e' : '#e8a050'); elip(23, -28.4, 0.22, 0.45, luz ? '#fff3c4' : '#f6d48a');
+      if (luz) brillo(23, -28.4, 9, '255,220,150', 0.7 * noche);
+      // los pies, con sus sandalias
+      pinta('M26.6 -1.5 L26.6 0.4 L22.4 0.4 C21.4 0.4 21.2 -0.3 21.9 -0.7 C22.6 -1.2 23.8 -1.5 25 -1.5 Z', dentro('#d8a07a'));
+      pinta('M41.6 -1.4 L38.4 -1.4 C37.4 -1.2 37.2 -0.2 38 0.4 L41.6 0.4 Z', dentro('#c48d66'));
+      g.fillStyle = dentro('#5a3a20'); g.fillRect(21.4, 0.3, 5.4, 0.6); g.fillRect(37.4, 0.3, 4.4, 0.6);
+      traza('M23.2 -1.3 L24.4 0.4 M24.8 -1.5 L25.4 0.4 M38.8 -1.3 L39.8 0.4', dentro('#6b4425'), 0.4);
+      traza('M22 -0.4 L22.6 -0.5 M22.6 -0.85 L23.1 -0.95', dentro('#b07a55'), 0.15);
+      // la cabeza, mirando hacia el Niño
+      aureola(32.4, -54.2, 7.7);
+      pinta('M33 -61.4 C36.4 -62 39.2 -59.6 39.2 -56.2 C39.2 -54 38.6 -52.4 38.8 -50.6 C38.2 -50.4 37.8 -50 37.4 -49.4 C36.8 -49.6 36.2 -49.4 35.8 -49 C35.4 -49.6 35 -50.2 34.4 -50.4 Z', dentro('#4a2f1e'));   // el pelo de atrás, hasta la nuca
+      pinta('M30.4 -59.2 C29 -58.8 28.3 -57.6 28.4 -56.3 C28.4 -55.9 28.2 -55.5 27.9 -55.2 C27.4 -54.4 26.9 -53.6 26.9 -53.1 C26.9 -52.7 27.3 -52.5 27.8 -52.6 C28 -52 28.1 -51.4 28.2 -50.8 C28.6 -49 30 -47.8 31.8 -47.8 C33.8 -47.8 35.3 -49.6 35.3 -52.4 L35.3 -56 C35.3 -58.4 33.2 -59.6 30.4 -59.2 Z',
+        lineal(27, 0, 35.3, 0, dentro('#f0c2a0'), dentro('#d29b77')));
+      pinta('M34.6 -54.8 C35.6 -55.2 36.2 -54.3 36 -53.1 C35.9 -52.1 35.3 -51.5 34.7 -51.7 Z', dentro('#cf9670')); traza('M35 -54.2 Q35.6 -53.6 35.1 -52.4', dentro('#a8704e'), 0.25);
+      pinta('M28.6 -56.9 C28.7 -59.8 31.2 -61.4 34 -61 C36.4 -60.6 37.8 -58.8 37.6 -56.4 C37.4 -55.6 37 -55.2 36.4 -55.2 C35.8 -55.4 35.2 -55.2 34.8 -54.6 C34.6 -53.4 34.6 -52.2 34.4 -51.2 L33.8 -51.4 C33.6 -52.8 33.4 -54.2 32.8 -55.2 C32.2 -56.1 31.4 -56.6 30.5 -56.6 C30 -56.2 29.3 -56.3 28.6 -56.9 Z', dentro('#55361f'));
+      traza('M30 -59.2 Q32.4 -60.6 35 -59.8 M31.4 -57.8 Q34 -58.6 36.4 -56.8 M33 -56.4 Q35 -57 36.8 -55.8 M37.4 -54.4 Q38.2 -52.6 37.8 -50.6', dentro('#7a5236'), 0.28);
+      traza('M30.6 -56.8 Q29.9 -56.2 30.1 -55.5', dentro('#55361f'), 0.4);
+      pinta('M27.9 -52 C27.5 -50.4 27.7 -48.6 28.5 -47.2 C29.3 -45.8 30.6 -45 31.7 -45.2 C33.4 -45.6 34.8 -47.4 35.4 -49.8 C35.8 -51.4 35.8 -52.6 35.6 -53.6 C35 -52.6 33.6 -51.9 31.9 -51.8 C30.4 -51.7 29 -51.9 27.9 -52 Z', dentro('#5a3b26'));   // la barba
+      pinta('M34 -55.2 C34.6 -53.8 35 -52.4 35 -51 L35.9 -51 C35.9 -52.6 35.6 -54 34.9 -55.4 Z', dentro('#5a3b26'));
+      traza('M29 -49.6 Q29.4 -47.6 30.6 -46.2 M31.2 -49.8 Q31.6 -47.6 32.2 -45.8 M33.2 -49.6 Q33.6 -47.8 33.6 -46.4', dentro('#7d5539'), 0.25);
+      traza('M30.1 -49.2 Q30.4 -47.4 31.3 -46.1 M32.3 -49.4 Q32.7 -47.6 32.9 -46.1 M34.3 -50.4 Q34.6 -48.8 34.4 -47.6', dentro('#3e2818'), 0.22);
+      pinta('M27.8 -52.45 C28.5 -52.8 29.5 -52.75 30.2 -52.25 C30.7 -51.85 31 -51.2 30.9 -50.4 C30.4 -50.9 29.7 -51.3 28.9 -51.35 C28.4 -51.35 27.9 -51.6 27.8 -52.45 Z', dentro('#47301f'));   // el bigote
+      elip(29.75, -55.3, 0.78, 0.38, '#f6efe6'); disco(29.45, -55.2, 0.32, '#3a2516'); disco(29.35, -55.32, 0.1, '#ffffff');
+      traza('M28.95 -55.5 Q29.75 -55.95 30.55 -55.45', '#3a2418', 0.3); traza('M28.6 -56.55 Q29.6 -57.3 30.7 -56.85', dentro('#3e2818'), 0.4); traza('M29.05 -55.75 Q29.75 -56.1 30.45 -55.75', dentro('#c48a64'), 0.14);
+      traza('M27.7 -52.95 Q28.05 -52.65 28.4 -52.95', dentro('#b07a55'), 0.25); traza('M28.3 -55.3 Q28.1 -54.2 27.5 -53.5', dentro('#c88f68'), 0.2);
+      elip(31, -52.8, 1, 0.65, 'rgba(220,110,90,0.25)');
+    }
+    // ---- horcones con su corteza, la viga atada con tiento y el techo de paja a dos aguas en cuatro hileras, con los palos cruzados arriba
+    const madera = fuera('#7a5332', 0.45), maderaO = fuera('#523720', 0.45), maderaC = fuera('#9a7048', 0.45), tiento = fuera('#d8c08a', 0.45);
+    for (const cx of [-76, 76]) {
+      g.fillStyle = lineal(cx - 3, 0, cx + 3, 0, maderaC, madera, maderaO); g.fillRect(cx - 3, -66, 6, 67);
+      traza(`M${cx - 1.6} -60 L${cx - 1.4} -44 M${cx + 1} -50 L${cx + 1.2} -30 M${cx - 0.6} -24 L${cx - 0.8} -6 M${cx + 1.4} -18 L${cx + 1.5} -4`, maderaO, 0.4);
+      elip(cx + 0.4, -38, 1.1, 1.6, maderaO);
+      pinta(`M${cx - 3} -66 L${cx - 5.2} -73 L${cx - 2.6} -73 L${cx} -68.2 L${cx + 2.6} -73 L${cx + 5.2} -73 L${cx + 3} -66 Z`, madera);
+    }
+    g.fillStyle = lineal(0, -70.5, 0, -65.5, maderaC, madera, maderaO); g.fillRect(-90, -70.5, 180, 5);
+    elip(-90, -68, 1.2, 2.5, maderaO); elip(90, -68, 1.2, 2.5, maderaC);
+    traza('M-84 -68.6 Q-56 -68 -26 -68.8 M-10 -67.4 Q20 -66.8 46 -67.6 M58 -68.8 Q72 -68.4 86 -68.9', maderaO, 0.35);
+    for (const cx of [-76, 76]) traza(`M${cx - 3.6} -71 L${cx + 3.6} -65 M${cx + 3.6} -71 L${cx - 3.6} -65 M${cx - 3.8} -68 L${cx + 3.8} -68`, tiento, 0.7);
+    const paja = fuera('#dcb86a', 0.6), pajaO = oscuro(paja, 0.25), pajaC = claro(paja, 0.28), TECHO = new Path2D('M-114 -72 L0 -128 L114 -72 Z');
+    g.save(); g.clip(TECHO);
+    for (let i = 3; i >= 0; i--) {                                  // de abajo hacia arriba: cada hilera cubre el borde de la de abajo
+      const y0 = -128 + i * 14;
+      g.fillStyle = lineal(-114, 0, 114, 0, pajaC, paja, pajaO); g.fillRect(-118, y0, 236, 14);
+      g.fillStyle = oscuro(paja, 0.42); g.beginPath(); g.moveTo(-118, y0 + 13);                     // sombra que echa sobre la de abajo
+      for (let px = -118; px <= 118; px += 2) g.lineTo(px, y0 + 14.5 + ((px / 2) & 1 ? 2.4 : 0.8) + R());
+      g.lineTo(118, y0 + 13); g.closePath(); g.fill();
+      for (const [col, al] of [[pajaO, 0.75], [pajaC, 0.85]]) {
+        g.strokeStyle = col; g.globalAlpha = al; g.lineWidth = lw(0.42); g.beginPath();
+        for (let px = -114; px <= 114; px += 1.5) { const q = px + (R() - 0.5) * 1.4, y1 = y0 + R() * 4; g.moveTo(q, y1); g.lineTo(q + q / 114 * 2.4, y0 + 13.5 + R() * 2.2); }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+    traza('M-114 -72 L0 -128 L114 -72', pajaO, 0.9);
+    g.fillStyle = pajaO; g.beginPath(); g.moveTo(-114, -72);                                         // flecos del alero
+    for (let k = 0; k <= 60; k++) g.lineTo(-114 + 228 * k / 60, -72 + (k % 2 ? 4.6 : 1.4) + R() * 1.2);
+    g.lineTo(114, -73.5); g.lineTo(-114, -73.5); g.closePath(); g.fill();
+    g.strokeStyle = pajaC; g.lineWidth = lw(0.4); g.beginPath();
+    for (let k = 0; k < 76; k++) { const px = -113 + 226 * R(); g.moveTo(px, -73); g.lineTo(px + (R() - 0.5) * 1.2, -69.4 + R() * 2.4); }
+    g.stroke();
+    traza('M-17 -138 L7 -118', madera, 2.5); traza('M17 -138 L-7 -118', madera, 2.5);
+    traza('M-2.2 -124 L2.2 -128.4 M-2.2 -128.4 L2.2 -124', tiento, 0.75);
+    // ---- flor de coco colgando de la viga, cada una con su «canoa» (la espata leñosa) y el racimo de florcitas color crema
+    const florCoco = () => {
+      pinta('M-60.5 -66 C-58 -61 -59 -54 -62 -48.5 C-63.5 -46 -65.6 -46.6 -65 -49.5 C-64.2 -54 -63 -60 -60.5 -66 Z', lineal(-66, 0, -58, 0, dentro('#8a5a2a'), dentro('#b07a3c')));
+      traza('M-60.7 -64.8 C-58.7 -60.4 -59.5 -54 -62.3 -49.2', dentro('#e3b871'), 0.55);
+      const Rf = semilla(91), puntas = [];
+      g.strokeStyle = dentro('#e6d095'); g.lineWidth = lw(0.26); g.beginPath();
+      for (let k = 0; k < 15; k++) { const fx = -63.5 + (k - 7) * 0.95 + (Rf() - 0.5), fy = -32.5 - Rf() * 7, cx = -63 + (k - 7) * 0.35; g.moveTo(-62.6, -50.5); g.quadraticCurveTo(cx, -43, fx, fy); puntas.push([cx, fx, fy]); }
+      g.stroke();
+      for (const [cx, fx, fy] of puntas) for (let k = 0.2; k <= 1.001; k += 0.075) {
+        const v = 1 - k, px = v * v * -62.6 + 2 * v * k * cx + k * k * fx, py = v * v * -50.5 + 2 * v * k * -43 + k * k * fy;
+        disco(px + (Rf() - 0.5) * 0.7, py, 0.3 + Rf() * 0.16, dentro(Rf() < 0.3 ? '#ead07a' : '#f8efcf'));
+      }
+    };
+    g.save(); g.translate(-8, 0); florCoco(); g.restore(); g.save(); g.scale(-1, 1); g.translate(-8, 0); florCoco(); g.restore();
+    // ---- un ñandutí colgado en el medio de la viga
+    {
+      const blanco = dentro('#fbf8f0');
+      traza('M0 -65.5 L0 -62.4', dentro('#e8dcc0'), 0.35);
+      g.strokeStyle = blanco; g.lineWidth = lw(0.32); g.beginPath();
+      for (let k = 0; k < 16; k++) { const an2 = k * Math.PI / 8; g.moveTo(Math.cos(an2) * 1.3, -57.6 + Math.sin(an2) * 1.3); g.lineTo(Math.cos(an2) * 4.3, -57.6 + Math.sin(an2) * 4.3); }
+      g.moveTo(4.6, -57.6); g.arc(0, -57.6, 4.6, 0, 6.283); g.moveTo(2.7, -57.6); g.arc(0, -57.6, 2.7, 0, 6.283);
+      g.stroke();
+      for (let k = 0; k < 16; k++) { const an2 = (k + 0.5) * Math.PI / 8; disco(Math.cos(an2) * 4.6, -57.6 + Math.sin(an2) * 4.6, 0.55, blanco); }
+      disco(0, -57.6, 1.1, dentro('#e85d75'));
+    }
+    { g.strokeStyle = fuera('#25301f', 0.3); g.lineWidth = lw(0.45); g.beginPath(); for (let k = 0; k <= 48; k++) { const [cx, cy] = cablePes(k / 48); if (k) g.lineTo(cx, cy); else g.moveTo(cx, cy); } g.stroke(); }   // cable de las luces
+    // ---- frutas al pie: una sandía entera y una tajada, y un canasto con piña, mangos y bananas
+    {
+      elip(-21, 4.5, 6.2, 4.3, dentro('#3c8a3c'));
+      traza('M-25.5 2 Q-24.5 4.5 -25 7.2 M-22 0.6 Q-21 4.5 -21.6 8.4 M-18 1 Q-17 4.5 -17.6 8 M-15.6 2.4 Q-15 4.5 -15.4 6.6', dentro('#245f27'), 0.8);
+      elip(-22.5, 2.6, 2.2, 0.9, 'rgba(255,255,255,0.25)');
+      for (const [r, c] of [[5, '#3d8b3d'], [4.3, '#eef3dc'], [3.7, '#e8394d']]) { g.fillStyle = dentro(c); g.beginPath(); g.arc(-8, 7.8, r, Math.PI, 0); g.closePath(); g.fill(); }
+      for (const [an2, rr] of [[0.25, 0.5], [0.5, 0.55], [0.75, 0.5], [0.38, 0.28], [0.62, 0.28]]) disco(-8 - Math.cos(an2 * Math.PI) * 3.7 * rr, 7.8 - Math.sin(an2 * Math.PI) * 3.7 * rr, 0.35, '#2a1a1a');
+      pinta('M6 2.5 L20 2.5 L18.6 9.2 L7.4 9.2 Z', dentro('#a87a45'));                                                                   // canasto
+      traza('M6.4 4.5 L19.6 4.5 M6.9 6.6 L19.1 6.6 M7.2 8.4 L18.8 8.4', dentro('#7d5630'), 0.45);
+      g.strokeStyle = dentro('#8c6236'); g.lineWidth = lw(0.35); g.beginPath(); for (let k = 0; k < 9; k++) { g.moveTo(6.8 + k * 1.6, 2.6); g.lineTo(7.6 + k * 1.4, 9.1); } g.stroke();
+      elip(11.5, -2.5, 2.6, 3.8, dentro('#d9a33a'));                                                                                      // piña
+      traza('M9.4 -4.6 L13.6 -0.4 M9.2 -2.2 L12.4 1 M10 -6 L13.9 -2.2 M13.6 -4.6 L9.4 -0.4 M13.8 -2.2 L10.6 1 M13 -6 L9.1 -2.2', dentro('#a8741e'), 0.35);
+      traza('M11.5 -6.2 L11.4 -10.8 M11.5 -6.2 L9.4 -9.8 M11.5 -6.2 L13.6 -9.8 M11.5 -6.2 L8.6 -7.8 M11.5 -6.2 L14.4 -7.8', dentro('#3f8f3a'), 0.8);
+      for (let k = 0; k < 3; k++) traza(`M14.4 ${-2.2 - k * 0.9} Q17.6 ${-3.4 - k * 0.9} 19.8 ${-1.4 - k * 0.9}`, dentro(k % 2 ? '#f6dc5a' : '#f0cc3e'), 1.25);   // bananas
+      elip(16.3, 0.2, 2.5, 1.9, dentro('#f2a03a'), 0.4); elip(17, 0.5, 1.3, 1, dentro('#e2552f'), 0.4);                                   // mangos
+      elip(8.2, 0.6, 2.3, 1.75, dentro('#f6c04a'), -0.3); elip(7.6, 0.9, 1.2, 0.9, dentro('#ef7d2e'), -0.3);
+      g.strokeStyle = dentro('#8c6236'); g.lineWidth = lw(1); g.beginPath(); g.ellipse(13, 2.5, 7.2, 1.5, 0, 0, Math.PI); g.stroke();
+    }
+    // ---- cerámica de Itá: una gallinita de barro y un cántaro con su guarda blanca, como en los pesebres de acá
+    {
+      const barro = dentro('#b65f3c'), barroO = dentro('#8a4229'), barroC = dentro('#d98a60'), blanco = dentro('#f3ead8');
+      girado(-60, 3.4, 0, () => {
+        pinta('M-3 0.6 C-3.4 -1.8 -2.2 -3.4 0 -3.6 C1.2 -3.7 1.9 -3 2.2 -2.2 C2.8 -2.6 3.5 -2.3 3.5 -1.7 C3.1 -1.2 2.7 -1 2.3 -0.8 C2.2 0 1.6 0.6 0.8 0.8 L-2.4 0.8 Z', lineal(-3, 0, 3, 0, barroO, barro, barroC));
+        pinta('M-2.6 -1.4 C-3.6 -2.6 -3.8 -4.4 -3 -5.2 C-2.4 -4.2 -2.2 -3 -2 -2 Z', barroO);                                                      // la cola
+        pinta('M1.6 -3.6 C1.8 -4.3 2.3 -4.4 2.4 -3.9 C2.7 -4.3 3.1 -4 2.9 -3.5 L2.3 -3 Z', dentro('#c8302c'));                                     // la cresta
+        pinta('M3.5 -1.9 L4.3 -1.6 L3.5 -1.4 Z', dentro('#e3a33c')); disco(2.6, -2.3, 0.25, '#1e1410');
+        for (const [px, py] of [[-1.6, -1.4], [-0.6, -2.2], [0.4, -1.4], [-0.6, -0.6], [1.2, -2.4], [-1.8, -0.2], [0.6, -0.2]]) disco(px, py, 0.22, blanco);
+        if (fino) traza('M-2.2 -2 Q-0.4 -0.6 1.6 -1.6', blanco, 0.2);
+      });
+      const CANT = 'M49.8 4.2 C48.6 2.8 48.6 0 49.8 -1.4 C50.4 -2.1 50.7 -2.7 50.5 -3.4 L53.5 -3.4 C53.3 -2.7 53.6 -2.1 54.2 -1.4 C55.4 0 55.4 2.8 54.2 4.2 Z';
+      g.save(); g.translate(7, 0);
+      traza('M54.4 -2.4 C56.2 -2.6 56.4 0 54.9 0.6', barro, 0.7);                                                                                // el asa
+      pinta(CANT, lineal(48.6, 0, 55.4, 0, barroC, barro, barroO));
+      elip(52, -3.5, 1.9, 0.55, barroO); elip(52, -3.6, 1.3, 0.3, dentro('#5a2a18'));
+      g.save(); g.clip(new Path2D(CANT)); g.fillStyle = blanco; g.fillRect(48, 0, 8, 0.4); g.fillRect(48, 1.6, 8, 0.4);
+      if (fino) { g.strokeStyle = blanco; g.lineWidth = 0.25; g.beginPath(); for (let k = 0; k < 8; k++) { g.moveTo(48.8 + k * 0.9, 1.6); g.lineTo(49.25 + k * 0.9, 0.4); g.lineTo(49.7 + k * 0.9, 1.6); } g.stroke(); }
+      g.restore(); elip(50.4, -0.4, 0.5, 1.6, 'rgba(255,255,255,0.18)');
+      g.restore();
+    }
+    // ---- el pastorcito, mirando al rancho: camisa de ao po'i bordada, pañuelo y faja rojos, pantalón arremangado, alpargatas y
+    //      sombrero piri. Con una mano agarra el cayado y la otra la apoya en el lomo de su corderito
+    {
+      const pielP = fuera('#c98e66', 0.45), pielPO = fuera('#a8704c', 0.45), camisa = fuera('#f7f3ea', 0.45), camisaO = fuera('#d2c8b3', 0.45), bordado = fuera('#e3d4b0', 0.45);
+      const lana = fuera('#f8f5ef', 0.45), lanaO = fuera('#d4ccbd', 0.45), negro = fuera('#33302f', 0.3), rojo = fuera('#c62b33', 0.45), pantalon = fuera('#3b4255', 0.45);
+      const paja = fuera('#e6cb80', 0.45), pajaO = fuera('#b39246', 0.45), pelo = fuera('#211810', 0.45), alp = fuera('#ece2c8', 0.45), suela = fuera('#a88a5a', 0.45);
+      g.save(); g.translate(0, 0.9);                                   // ahí la loma ya empieza a bajar
+      elip(-97, 0.6, 6.4, 1, 'rgba(10,22,10,0.22)'); elip(-86.4, 0.5, 5.4, 0.9, 'rgba(10,22,10,0.2)');                                     // las sombras en el pasto
+      traza('M-104.4 1.9 L-104.4 -40.8 C-104.4 -46.2 -98.6 -46.8 -98.6 -42.9', fuera('#7a5332', 0.45), 1.3);                               // el cayado, apoyado en el pasto
+      if (fino) traza('M-104.9 -30 L-103.9 -30.2 M-104.8 -8 L-104 -8.1', fuera('#5a3a20', 0.45), 0.45);
+      // las piernas, con el pantalón arremangado, y las alpargatas
+      pinta('M-100.8 -13 L-97.4 -13 L-97.8 -3.4 L-100.4 -3.4 Z', oscuro(pantalon, 0.2));
+      pinta('M-97.6 -13 L-93.8 -13 L-94.2 -3.4 L-97 -3.4 Z', pantalon);
+      g.fillStyle = claro(oscuro(pantalon, 0.2), 0.14); g.fillRect(-100.5, -4.4, 2.8, 1.1); g.fillStyle = claro(pantalon, 0.14); g.fillRect(-97.1, -4.4, 3, 1.1);   // el ruedo doblado
+      g.fillStyle = pielPO; g.fillRect(-100, -3.4, 2, 2); g.fillStyle = pielP; g.fillRect(-96.6, -3.4, 2.1, 2);                             // los tobillos
+      for (const [fx, c] of [[-100.6, oscuro(alp, 0.12)], [-97.2, alp]]) {
+        pinta(`M${fx} -1.6 L${fx + 3} -1.6 C${fx + 4.1} -1.4 ${fx + 4.3} -0.2 ${fx + 3.5} 0.4 L${fx} 0.4 Z`, c);
+        g.fillStyle = suela; g.fillRect(fx - 0.1, 0.2, 3.9, 0.6);
+      }
+      // el brazo de atrás, arremangado (casi tapado por el cuerpo): la mano agarra el cayado
+      traza('M-100.4 -25.6 C-101.2 -23.6 -101.6 -21.6 -101.6 -19.9', camisaO, 2.5);
+      elip(-101.6, -19.9, 1.45, 0.95, oscuro(camisaO, 0.06));
+      traza('M-101.6 -19.9 L-103.4 -20.3', pielPO, 1.8);
+      // la camisa de ao po'i, con las franjas bordadas en el pecho
+      pinta('M-101.3 -26.8 C-98.6 -28.2 -94.8 -28.2 -92.6 -26.8 C-92.2 -21.8 -92.2 -17.2 -92.4 -12.6 L-101.5 -12.6 C-101.7 -17.2 -101.7 -21.8 -101.3 -26.8 Z', lineal(-101.6, 0, -92.2, 0, camisaO, camisa, camisa));
+      g.fillStyle = bordado; g.fillRect(-97.7, -26.4, 1.2, 10.2); g.fillRect(-95.4, -26.6, 1.2, 10.4);
+      if (fino) {
+        g.strokeStyle = fuera('#b9a57c', 0.45); g.lineWidth = 0.2; g.beginPath();
+        for (const bx of [-97.1, -94.8]) for (let y = -25.8; y < -16.8; y += 1.1) { g.moveTo(bx - 0.42, y); g.lineTo(bx, y + 0.55); g.lineTo(bx + 0.42, y); }
+        g.stroke();
+      }
+      pinta('M-101.6 -16 C-98.4 -15.4 -95.4 -15.4 -92.3 -16 L-92.3 -12.8 C-95.4 -12.4 -98.4 -12.4 -101.6 -12.8 Z', rojo);                   // la faja
+      pinta('M-93.4 -14.8 L-92 -15 L-91.4 -9.4 L-92.6 -9.2 Z', rojo);
+      if (fino) { traza('M-101.6 -14.4 C-98.4 -13.9 -95.4 -13.9 -92.3 -14.4', oscuro(rojo, 0.22), 0.25); traza('M-92.5 -9.2 L-92.6 -8.2 M-92 -9.3 L-91.9 -8.3 M-91.6 -9.4 L-91.3 -8.4', oscuro(rojo, 0.1), 0.2); }
+      disco(-104.2, -20.4, 1.15, pielPO);                              // la mano, cerrada sobre el palo
+      if (fino) traza('M-104.9 -21.1 L-103.6 -21.1 M-104.95 -20.4 L-103.5 -20.4 M-104.85 -19.7 L-103.6 -19.7', oscuro(pielPO, 0.18), 0.18);
+      g.fillStyle = pielPO; g.fillRect(-97.6, -29.6, 2.6, 2.2);                                                                              // el cuello
+      pinta('M-99.6 -27.8 C-97.8 -28.4 -95.6 -28.4 -94 -27.6 L-96.6 -23.8 Z', rojo); disco(-96.8, -27.4, 0.7, oscuro(rojo, 0.18));        // el pañuelo
+      // la cabeza, de tres cuartos, mirando al rancho
+      elip(-97, -32.6, 3.9, 4.1, pelo);
+      elip(-96.1, -31.8, 3.35, 3.8, pielP);
+      elip(-98.75, -31.6, 0.7, 1.05, pielPO);                                                                                                // la oreja
+      elip(-95.8, -34.1, 3, 0.7, 'rgba(60,30,10,0.2)');                                                                                       // la sombra del ala
+      disco(-96.6, -32.1, 0.52, OSC); disco(-93.95, -32.1, 0.48, OSC);                                                                        // los ojos
+      elip(-95, -30.5, 0.9, 0.55, 'rgba(220,110,90,0.3)');
+      if (fino) {
+        disco(-96.45, -32.3, 0.15, '#ffffff'); disco(-93.82, -32.3, 0.14, '#ffffff');
+        traza('M-97.3 -33.2 Q-96.6 -33.6 -95.9 -33.2 M-94.6 -33.2 Q-94 -33.5 -93.4 -33.1', pelo, 0.3);
+        traza('M-93 -32 Q-92.4 -31 -93 -30.6', pielPO, 0.3);
+        traza('M-94.9 -29.7 Q-94.3 -29.3 -93.7 -29.7', '#7a3a2a', 0.3);
+      }
+      // el sombrero piri, tejido
+      elip(-96.2, -35.1, 6.7, 1.25, pajaO);
+      elip(-96.2, -35.5, 6.9, 1.45, paja);
+      if (fino) {
+        g.save(); g.beginPath(); g.ellipse(-96.2, -35.5, 6.9, 1.45, 0, 0, 6.283); g.clip();
+        g.strokeStyle = pajaO; g.lineWidth = 0.2; g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; g.moveTo(-96.2, -35.5); g.lineTo(-96.2 + Math.cos(a) * 6.9, -35.5 + Math.sin(a) * 1.45); } g.stroke();
+        g.restore();
+      }
+      pinta('M-99.6 -35.7 C-99.8 -39.7 -92.6 -39.7 -92.8 -35.7 Z', lineal(-99.8, 0, -92.6, 0, paja, pajaO));
+      traza('M-99.62 -36.4 L-92.78 -36.4', fuera('#2e2a26', 0.45), 0.9);
+      if (fino) traza('M-99 -37.4 L-93.4 -37.4 M-98 -38.3 L-94.4 -38.3', pajaO, 0.18);
+      // el corderito, parado a su lado y mirando también al rancho
+      g.strokeStyle = negro; g.lineWidth = lw(0.95); g.beginPath();
+      for (const lx of [-90, -88.6, -85, -83.6]) { g.moveTo(lx, -6.2); g.lineTo(lx + 0.1, 0.2); }
+      g.stroke();
+      elip(-87, -7.8, 4.7, 3, lanaO);
+      for (const [cx, cy, r] of [[-90.4, -8.4, 2], [-88.6, -9.6, 2.2], [-86.2, -9.8, 2.2], [-84, -8.8, 2], [-87.2, -7.4, 2.6], [-89.6, -6.8, 1.8], [-84.8, -6.8, 1.8]]) disco(cx, cy, r, lana);
+      disco(-91.8, -8.8, 1, lana); disco(-82.6, -9.8, 1.6, lana);
+      girado(-80.9, -9.9, 0.35, () => {
+        elip(0, 0, 1.85, 1.4, negro);
+        elip(-0.95, -0.95, 1, 0.42, negro, -0.6);
+        disco(-0.95, -1.15, 0.85, lana);
+        if (fino) disco(0.45, -0.3, 0.22, '#ffffff');
+      });
+      // el brazo de adelante, arremangado, con la mano en el lomo del corderito
+      const brazo = 'M-93.4 -25.9 C-92.4 -24 -91.6 -22 -91 -19.9';
+      traza(brazo, camisaO, 2.9); traza(brazo, camisa, 2.2);
+      traza('M-91 -19.9 C-90.2 -17.2 -89.2 -14.8 -88.4 -12.8', pielP, 1.75);
+      elip(-91, -19.9, 1.45, 0.95, camisa, 0.5);
+      disco(-88, -12, 1.15, pielP);
+      g.restore();
+    }
+    // ---- ovejas pastando en la loma
+    const oveja = (ox, oy, s, d) => {
+      const lana = fuera('#f6f3ec', 0.5), lanaO = fuera('#d9d3c6', 0.5), cara = fuera('#3a3433', 0.3);
+      g.strokeStyle = cara; g.lineWidth = lw(1 * s); g.beginPath(); for (const dx of [-3.4, -1.4, 1.8, 3.6]) { g.moveTo(ox + dx * s, oy + 1); g.lineTo(ox + dx * s, oy + 5 * s); } g.stroke();
+      elip(ox, oy + 0.4 * s, 6 * s, 3.8 * s, lanaO);
+      for (const [dx, dy, r] of [[-3.6, -0.6, 2.6], [-1.2, -2.2, 2.8], [1.6, -2.2, 2.7], [3.8, -0.8, 2.4], [0, 0.2, 3], [-2.6, 1, 2.2], [2.6, 1, 2.2]]) disco(ox + dx * s, oy + dy * s, r * s, lana);
+      for (const [dx, dy] of [[-1.6, -3.4], [1.2, -3.6], [-3.8, -1.8]]) disco(ox + dx * s, oy + dy * s, 0.9 * s, fuera('#ffffff', 0.5));
+      elip(ox + d * 6.4 * s, oy - 1.2 * s, 1.9 * s, 1.5 * s, cara, d * 0.4); elip(ox + d * 5.2 * s, oy - 2.6 * s, 1.2 * s, 0.55 * s, cara, -d * 0.5);
+      disco(ox + d * 5.6 * s, oy - 2.6 * s, 1.1 * s, lana); disco(ox + d * 6.9 * s, oy - 1.6 * s, 0.3 * s, '#e8e0d0');
+    };
+    oveja(113, 9, 1, -1); oveja(131, 15, 0.85, -1); oveja(-117, 11, 0.9, 1);
+    g.restore();
   }
   // Luces en espiral alrededor de un tronco (tr: función de palmaEsc); las que quedan "detrás" del tronco se ven más tenues
   function lucesEspiral(tr, t, fija, noche, ancho, yMax = Infinity) {   // yMax: solo las luces más arriba que esa altura
@@ -1005,6 +1625,7 @@
       ex.globalAlpha = 1;
     }
     if (esp && document.documentElement.classList.contains('caacupe')) { ex.translate(pX(0.45), 0); basilicaEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }
+    else if (esp && document.documentElement.classList.contains('navidad')) { ex.translate(pX(0.45), 0); pesebreEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }   // el pesebre, en el mismo lugar (el 8 de diciembre, la Basílica)
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
       const y0 = Math.round(eH * 0.47), y1 = Math.round(yAgua), paso = 3;

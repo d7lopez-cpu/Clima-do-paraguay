@@ -796,6 +796,25 @@ html.navidad .barra-nav { border-color: rgba(253, 230, 138, 0.22); }
 .saludo-cuenta { font-size: 0.86rem; color: var(--nv-texto); }
 .saludo-navidad .btn { width: 44px; padding: 0; border: 0; background: transparent; color: var(--nv-texto); box-shadow: none; }
 :root[data-tema=claro] .saludo-navidad { background: linear-gradient(120deg, rgba(220, 38, 38, 0.1), rgba(22, 163, 74, 0.1)); border-color: rgba(180, 83, 9, 0.35); }
+/* Navidad (no el 8 de diciembre, que tiene el suyo): estrellitas doradas en los bordes, lejos del texto, y el logo con marco dorado
+   y un brillo cálido detrás que «respira» despacio */
+html.navidad:not(.caacupe) .saludo-navidad { position: relative; isolation: isolate; background:
+  radial-gradient(circle at 36% 9%, rgba(253, 230, 138, 0.95) 0 1.1px, transparent 1.8px), radial-gradient(circle at 52% 92%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.7px),
+  radial-gradient(circle at 66% 7%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.7px), radial-gradient(circle at 80% 93%, rgba(253, 230, 138, 0.9) 0 1.2px, transparent 2px),
+  radial-gradient(circle at 95% 15%, rgba(253, 230, 138, 0.85) 0 1px, transparent 1.7px), radial-gradient(circle at 97% 82%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.7px),
+  radial-gradient(circle at 44% 94%, rgba(253, 230, 138, 0.7) 0 0.8px, transparent 1.5px), radial-gradient(circle at 87% 6%, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.5px),
+  linear-gradient(120deg, rgba(220, 38, 38, 0.2), rgba(22, 163, 74, 0.16)); }
+html.navidad:not(.caacupe) .saludo-navidad::before { content: ''; position: absolute; z-index: -1; left: -2px; top: 50%; width: 82px; height: 82px; margin-top: -41px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.5), rgba(251, 191, 36, 0.2) 45%, rgba(251, 191, 36, 0) 70%); }
+html.navidad:not(.caacupe) .saludo-navidad img { box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.6), 0 4px 12px -6px rgba(0, 0, 0, 0.6); }
+:root[data-tema=claro].navidad:not(.caacupe) .saludo-navidad { background:
+  radial-gradient(circle at 36% 9%, rgba(202, 138, 4, 0.75) 0 1.1px, transparent 1.8px), radial-gradient(circle at 52% 92%, rgba(185, 28, 28, 0.5) 0 1px, transparent 1.7px),
+  radial-gradient(circle at 66% 7%, rgba(21, 128, 61, 0.55) 0 1px, transparent 1.7px), radial-gradient(circle at 80% 93%, rgba(202, 138, 4, 0.7) 0 1.2px, transparent 2px),
+  radial-gradient(circle at 95% 15%, rgba(202, 138, 4, 0.65) 0 1px, transparent 1.7px), radial-gradient(circle at 97% 82%, rgba(185, 28, 28, 0.45) 0 1px, transparent 1.7px),
+  radial-gradient(circle at 44% 94%, rgba(21, 128, 61, 0.45) 0 0.8px, transparent 1.5px), radial-gradient(circle at 87% 6%, rgba(185, 28, 28, 0.45) 0 0.8px, transparent 1.5px),
+  linear-gradient(120deg, rgba(220, 38, 38, 0.1), rgba(22, 163, 74, 0.1)); }
+:root[data-tema=claro].navidad:not(.caacupe) .saludo-navidad::before { background: radial-gradient(circle, rgba(253, 230, 138, 0.85), rgba(251, 191, 36, 0.25) 45%, rgba(251, 191, 36, 0) 70%); }
+:root[data-tema=claro].navidad:not(.caacupe) .saludo-navidad img { box-shadow: 0 0 0 2px #fbbf24, 0 4px 12px -7px rgba(120, 53, 15, 0.5); }
 /* Tarjeta para pedir la ubicación la primera vez que se abre la app */
 .tarjeta-ubic { display: flex; align-items: flex-start; gap: var(--e-3); padding: 14px; border-radius: var(--r-l); background: var(--vidrio); border: 1px solid var(--borde-fuerte); color: var(--texto); }
 .tarjeta-ubic[hidden] { display: none; }
@@ -849,6 +868,9 @@ html.caacupe .saludo-navidad img { width: 76px; height: 76px; border-radius: 16p
   /* microinteracciones (app.js, sección 7): entrada al cambiar de ciudad o pestaña y aparición en cascada */
   .entra { animation: entra var(--d-3) var(--curva-salida) both; }
   .cascada > * { animation: entra var(--d-entrada) var(--curva-salida) both; animation-delay: calc(min(var(--i, 0), 10) * var(--d-escalon)); }
+  /* brillo del logo en el saludo de Navidad: crece y se atenúa muy despacio (solo opacidad y escala: no repinta) */
+  html.navidad:not(.caacupe):not(.navidad-quieta) .saludo-navidad::before { animation: haloNavidad 5s ease-in-out infinite; }
+  @keyframes haloNavidad { 50% { opacity: 0.5; transform: scale(0.86); } }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
