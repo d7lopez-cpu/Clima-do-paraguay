@@ -27,12 +27,14 @@
     const alta = con.reduce((a, b) => valor(b) > valor(a) ? b : a);
     const baja = con.reduce((a, b) => valor(b) < valor(a) ? b : a);
     const prom = con.reduce((s, x) => s + valor(x), 0) / con.length;
+    // la temperatura, en la unidad elegida (antes el promedio seguía en °C con °F elegido, al lado de la más calurosa en °F)
+    const promTxt = capaId === 'temp' ? conComa(aU(prom)) + '°' + UT() : conComa(prom, c.dec || undefined) + c.largo;
     const conLluvia = CIUDADES.filter(x => datos[x.n] && datos[x.n].precipitation > 0);
     const secas = CIUDADES.filter(x => datos[x.n] && esNumero(datos[x.n].precipitation) && datos[x.n].precipitation === 0).length;
     const tarjeta = ([ic, titulo], v, sub, ir, color) =>
       `<${ir ? 'button' : 'div'} class="stat"${ir ? ` data-ir="${escObs(ir)}"` : ''}><small>${icono(ic)}<span>${titulo}</span></small><b${color ? ` style="color:${color}"` : ''}>${v}</b><span>${sub}</span></${ir ? 'button' : 'div'}>`;
     $('stats').innerHTML =
-      tarjeta([c.icono, `Promedio · ${c.nombre.toLowerCase()}`], c.dec ? prom.toFixed(c.dec) + c.largo : Math.round(prom * 10) / 10 + c.largo, `${con.length} ciudades`, '', paraTexto(colorValor(prom))) +
+      tarjeta([c.icono, `Promedio · ${c.nombre.toLowerCase()}`], promTxt, `${con.length} ciudades`, '', paraTexto(colorValor(prom))) +
       tarjeta(c.alto, fmt(valor(alta), true), escObs(alta.n), alta.n, paraTexto(colorValor(valor(alta)))) +
       (capaId === 'lluvia'
         ? tarjeta(['despejado', 'Sin lluvia ahora'], secas, 'ciudades secas', '', '')
@@ -201,7 +203,7 @@
         ${dato('humedad', 'Humedad', v(a && esNumero(a.relative_humidity_2m), a && a.relative_humidity_2m + '%'))}
         ${dato('viento', 'Viento', v(a && esNumero(a.wind_speed_10m), a && Math.round(a.wind_speed_10m) + ' km/h ' + dirViento(a.wind_direction_10m)))}
         ${dato('presion', 'Presión', v(a && esNumero(a.pressure_msl), a && Math.round(a.pressure_msl) + ' hPa'))}
-        ${dato('lluvia', 'Lluvia ahora', v(a && esNumero(a.precipitation), a && a.precipitation + ' mm'))}
+        ${dato('lluvia', 'Lluvia ahora', v(a && esNumero(a.precipitation), a && conComa(a.precipitation) + ' mm'))}
         ${dato('uv', 'Índice UV (máx. hoy)', v(d && esNumero(d.daily.uv_index_max[0]), d && Math.round(d.daily.uv_index_max[0]) + ' · ' + nivelUvCorto(d.daily.uv_index_max[0])))}
         ${dato('paraguas', 'Prob. de lluvia hoy', v(prob !== null, prob + '%'))}
         ${vis !== null ? dato('ojo', 'Visibilidad', vis >= 10000 ? Math.round(vis / 1000) + ' km' : (vis / 1000).toFixed(1).replace('.', ',') + ' km') : ''}
@@ -295,8 +297,8 @@
     else if (esNumero(a.apparent_temperature) && a.apparent_temperature <= 5) r.push({ ic: 'frio', t: 'Sensación de frío intenso: abrígate bien' });
     const px = d.proxh;
     if (px && Date.now() - px.t < 20 * 60000) {                    // solo si el dato es reciente (20 min)
-      if (px.k === 0) r.push({ ic: 'lluvia', t: `Está lloviendo ahora (unos ${px.mm} mm en la próxima hora)` });
-      else if (px.k > 0) r.push({ ic: 'llovizna', t: `Lluvia en unos ${px.k * 15} min (unos ${px.mm} mm en la próxima hora)` });
+      if (px.k === 0) r.push({ ic: 'lluvia', t: `Está lloviendo ahora (unos ${conComa(px.mm)} mm en la próxima hora)` });
+      else if (px.k > 0) r.push({ ic: 'llovizna', t: `Lluvia en unos ${px.k * 15} min (unos ${conComa(px.mm)} mm en la próxima hora)` });
     }
     const uvMax = d.daily.uv_index_max[0];
     if (esNumero(uvMax) && uvMax >= 3) {

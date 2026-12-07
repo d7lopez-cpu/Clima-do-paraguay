@@ -45,11 +45,14 @@
   let capaId = 'temp';
   const capa = () => CAPAS[capaId];
   const esNumero = v => typeof v === 'number' && isFinite(v);
+  // Decimales con coma, como se escriben en Paraguay («0,4 mm», «24,2°C»): con `d`, esa cantidad fija de decimales; sin `d`, uno
+  // solo y sin «,0» al final (antes la lluvia del mapa y los promedios salían con punto: «0.4 mm»)
+  const conComa = (x, d) => (d == null ? String(Math.round(x * 10) / 10) : x.toFixed(d)).replace('.', ',');
   const fmt = (v, largo) => {
     if (!esNumero(v)) return '--';
     const c = capa();
     const x = capaId === 'temp' ? aU(v) : v;
-    return (c.dec ? x.toFixed(c.dec) : Math.round(x)) + (capaId === 'temp' && largo ? '°' + UT() : largo ? c.largo : c.corto);
+    return (c.dec ? conComa(x, c.dec) : Math.round(x)) + (capaId === 'temp' && largo ? '°' + UT() : largo ? c.largo : c.corto);
   };
   let usaF = leer('clima-py-f', '0') === '1';          // °F o °C (los datos siempre se guardan en °C)
   const aU = t => usaF ? t * 9 / 5 + 32 : t;
@@ -157,7 +160,8 @@
     return { icono: n, svg: icono(n, 'ic-clima'), texto: t || 'Sin datos' };
   }
   const dirViento = g => esNumero(g) ? ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(g / 45) % 8] : '';
-  const fmtHora = f => f.toLocaleTimeString('es-PY', { hour: '2-digit', minute: '2-digit', hour12: false });
+  // Siempre con la hora de Asunción, como el resto de la app (antes salía con la del teléfono: en otro país no coincidía con la del encabezado)
+  const fmtHora = f => f.toLocaleTimeString('es-PY', { timeZone: 'America/Asuncion', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
   function aviso(texto) {
     const el = $('aviso');
