@@ -290,11 +290,29 @@
   // y en cada cuadro solo se copia (barato aunque tenga miles de trazos). Se rehace si cambian sus colores o el tamaño; mientras los
   // colores se funden (cambio de hora o de clima, unos segundos) se rehace como mucho 4 veces por segundo.
   const ePre = new Map();
+  // Lienzos perdidos: si Android libera la memoria gráfica (por ejemplo, con la app un rato en segundo plano), los lienzos quedan
+  // en blanco. Los dibujos guardados (cerros, palmeras, el rancho, el lapacho…) desaparecían del paisaje y el cielo podía mostrar
+  // restos de otra imagen (una luna enorme cortada). Cuando el navegador avisa que rehízo un lienzo (`contextrestored`), o al volver
+  // a la app después de un rato, se descarta todo lo guardado y se vuelve a dibujar.
+  let lienzosRehacer = false, ocultaDesde = 0;
+  const vigilarLienzo = c => { c.addEventListener('contextrestored', () => { lienzosRehacer = true; }); return c; };
+  function rehacerLienzos() {
+    lienzosRehacer = false;
+    ePre.clear(); eSprGuir = null; eSprLuci = null; eTexNiebla = null; eFoto = null; eFundido = 0;
+    ePesGeo = ''; eBasGeo = '';
+    eW = 0; eClave = '';                                           // el paisaje vuelve a dimensionar su lienzo (eso lo limpia) y rearma nubes, niebla y Vía Láctea
+    ajustarCielo();                                                // y el cielo también
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ocultaDesde = Date.now();
+    else if (ocultaDesde && Date.now() - ocultaDesde > 30000) lienzosRehacer = true;   // más de 30 s afuera: puede haber perdido la memoria gráfica
+  });
+  vigilarLienzo(ec); vigilarLienzo(cv);
   function pre(nombre, clave, w, h, forzar, dibujar) {
     const e = ePre.get(nombre), ahora = performance.now(), W = Math.ceil(w * eD), H = Math.ceil(h * eD);
     if (e && e.clave === clave && e.W === W && e.H === H) return e.c;
     if (e && !forzar && e.W === W && e.H === H && ahora - e.t < 250) return e.c;
-    const c = e && e.W === W && e.H === H ? e.c : document.createElement('canvas');
+    const c = e && e.W === W && e.H === H ? e.c : vigilarLienzo(document.createElement('canvas'));
     if (c.width !== W) c.width = W; if (c.height !== H) c.height = H;
     const g = c.getContext('2d'); g.setTransform(eD, 0, 0, eD, 0, 0); g.clearRect(0, 0, w, h); dibujar(g);
     ePre.set(nombre, { clave, c, t: ahora, W, H });
@@ -1493,6 +1511,7 @@
   }
 
   function pintarEscena(t, dt, quieto) {
+    if (lienzosRehacer) rehacerLienzos();
     const w = ec.clientWidth, h = ec.clientHeight;
     if (!w || !h) return;
     if (!quieto) latidoRayo(t, dt || 0);
@@ -1962,6 +1981,7 @@
     if (window.climaSonido && climaSonido.estallido) climaSonido.estallido(0.55 + Math.random() * 0.45, f.tipo);   // suena solo si el sonido del clima está encendido
   }
   function pintarCielo(t, dt, quieto) {
+    if (lienzosRehacer) rehacerLienzos();                          // antes de pintar el cielo: rehacerlo lo deja en blanco
     if (!quieto) latidoRayo(t, dt || 0);
     if (!prefsAnim.fondo) { if (!cieloLimpio) { cx.clearRect(0, 0, cvW, cvH); cieloLimpio = true; } return; }   // fondo apagado: el lienzo queda limpio
     // El fondo cambia muy despacio (nubes de menos de 1 px por cuadro) y repintarlo obliga al navegador a recomponer toda la página
