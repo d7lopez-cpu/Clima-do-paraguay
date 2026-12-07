@@ -784,12 +784,8 @@ html:not(.navidad) .guirnalda { display: none; }
 html.navidad .edicion { display: block; }
 html.navidad { --nanduti: #f3e3b0; --nanduti-opacidad: 0.14; --halo: rgba(251, 191, 36, 0.14); }
 :root[data-tema=claro].navidad { --nanduti: #b45309; --nanduti-opacidad: 0.10; }
-html.navidad .stat { border-top: 2px solid var(--nv-rojo); }
-html.navidad .stat:nth-child(3n+2) { border-top-color: var(--nv-oro); }
-html.navidad .stat:nth-child(3n) { border-top-color: var(--nv-verde); }
-html.navidad .dato:nth-child(3n+1) { border-top: 2px solid var(--nv-rojo); }
-html.navidad .dato:nth-child(3n+2) { border-top: 2px solid var(--nv-oro); }
-html.navidad .dato:nth-child(3n) { border-top: 2px solid var(--nv-verde); }
+/* Un filete dorado en todas las tarjetas: antes alternaban rojo, oro y verde, y parecían niveles de alerta («UV extremo» en verde) */
+html.navidad .stat, html.navidad .dato { border-top: 2px solid var(--nv-oro); }
 html.navidad .barra-nav { border-color: rgba(253, 230, 138, 0.22); }
 /* Tarjeta de saludo con cuenta regresiva */
 .saludo-navidad { display: flex; align-items: center; gap: var(--e-3); padding: 12px 8px 12px 14px; border-radius: var(--r-l);
