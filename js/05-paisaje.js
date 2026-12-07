@@ -1298,12 +1298,19 @@
   // El edificio, con su loma, la explanada y los banderines, se pinta en un lienzo aparte (pre) y en cada cuadro solo se copia: con tanto
   // detalle, repintarlo 30 veces por segundo gastaría batería. Se rehace si cambia el tamaño o la luz.
   let eBasGeo = '';
+  // Paisajes propios de cada ciudad: lo que se ve en la loma del centro cuando esa ciudad está elegida (el resto del paisaje es
+  // el mismo para todas). Se van sumando de a poco, empezando por las capitales de departamento; las demás ciudades tienen el
+  // paisaje común. En Navidad, la loma es del pesebre en todas, y el 8 de diciembre, de la Basílica.
+  const HITOS = {
+    'Caacupé': (t, anim, kLuz, kNb, T, yAgua) => basilicaEsc(t, anim, kLuz, kNb, T, yAgua, false),   // la Basílica, todo el año
+  };
+  const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
   const caminoBas = (x, base, h, yAgua, u) => [x - h * 1.75 * (1 - u) + Math.sin(u * 7) * h * 0.07, yAgua - eH * 0.01 - (yAgua - eH * 0.01 - base) * u];
-  function basilicaEsc(t, anim, kLuz, kNb, T, yAgua) {
+  function basilicaEsc(t, anim, kLuz, kNb, T, yAgua, fiesta) {   // fiesta: el 8 de diciembre (reflectores, banderines, luminarias y peregrinos)
     // en la loma más alta cerca del centro, apoyada en su propio terreno (explanada y árboles del monte delante): no flota
     let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
     const noche = 1 - kLuz, h = limitar(eW * 0.05, eH * 0.19, eH * 0.25), w = h * 1.25, base = altColina(x) + eH * 0.03;
-    if (noche > 0.3) {                                              // dos reflectores que barren el cielo despacio
+    if (fiesta && noche > 0.3) {                                    // dos reflectores que barren el cielo despacio
       const k = (noche - 0.3) / 0.7;
       for (const s2 of [-1, 1]) {
         const ang = s2 * (0.3 + (anim ? 0.08 * Math.sin(t / 5200 + s2 * 1.3) : 0)), L = h * 3.2, ox = x + s2 * w * 0.3, oy = base - h * 0.04;
@@ -1314,9 +1321,10 @@
       }
     }
     const x0 = Math.floor(x - h * 2.05), y0 = Math.floor(base - h * 2), an = Math.ceil(h * 4.1), al = Math.ceil(Math.max(yAgua + 4, base + h * 1.1) - y0);
-    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1]].join('|');
-    ex.drawImage(pre('basilica', clave, an, al, geo !== eBasGeo, g => { g.translate(-x0, -y0); armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua); }), x0, y0, an, al);
+    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1], fiesta ? 1 : 0].join('|');
+    ex.drawImage(pre('basilica', clave, an, al, geo !== eBasGeo, g => { g.translate(-x0, -y0); armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua, fiesta); }), x0, y0, an, al);
     eBasGeo = geo;
+    if (!fiesta) return;                                            // el resto del año, la Basílica sola
     if (noche > 0.15) for (let i = 0; i < 18; i++) {                 // luminarias a los costados del camino
       const u = i / 17, [cx, cy] = caminoBas(x, base, h, yAgua, u), lado = (i % 2 ? 1 : -1) * h * 0.09 * (1 - u * 0.5);
       const a = noche * (anim ? 0.7 + 0.3 * Math.sin(t / 200 + i * 2.3) : 1);
@@ -1325,7 +1333,7 @@
     }
     peregrinos(x, base, h, yAgua, t, anim, noche, T);
   }
-  function armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua) {
+  function armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua, fiesta) {
     const pared = mezcla(mezcla(mezcla('#f1eee8', T[1], 0.22 + noche * 0.25), '#f3dfb4', noche * 0.45), '#cfd6da', kNb * 0.4);
     const lado = oscuro(pared, 0.1), luzC = claro(pared, 0.35), raya = oscuro(pared, 0.3);   // costados en sombra, cornisas con luz, sombras finas
     const pizarra = mezcla(mezcla('#3f4652', T[1], 0.2 + noche * 0.3), '#cfd6da', kNb * 0.35);
@@ -1433,8 +1441,8 @@
       if (noche <= 0.3) { g.strokeStyle = oscuro('#5a3d2a', 0.35); g.lineWidth = lw(0.005); g.beginPath(); g.moveTo(cx, base); g.lineTo(cx, base - dh + dw / 2); g.stroke(); }
     }
     for (let k = 0; k < 4; k++) { const ew = w * (0.4 + k * 0.05); rect(x - ew / 2, base + k * h * 0.016, ew, h * 0.016, k % 2 ? oscuro(pared, 0.08) : claro(pared, 0.1)); }
-    // banderines celeste y blanco: de cada torrecita a un mástil de la explanada
-    for (const s2 of [-1, 1]) {
+    // banderines celeste y blanco: de cada torrecita a un mástil de la explanada (solo el 8 de diciembre)
+    if (fiesta) for (const s2 of [-1, 1]) {
       const mx = x + s2 * w * 0.66, mTop = base - h * 0.34, ax = x + s2 * w * 0.21, ay = base - h * 0.7, qx = (ax + mx) / 2, qy = mTop + h * 0.1;
       g.strokeStyle = oscuro(pared, 0.35); g.lineWidth = lw(0.012); g.beginPath(); g.moveTo(mx, base + h * 0.01); g.lineTo(mx, mTop); g.stroke();
       g.strokeStyle = 'rgba(235,240,245,0.55)'; g.lineWidth = lw(0.005); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(qx, qy, mx, mTop); g.stroke();
@@ -1643,8 +1651,13 @@
       }
       ex.globalAlpha = 1;
     }
-    if (esp && document.documentElement.classList.contains('caacupe')) { ex.translate(pX(0.45), 0); basilicaEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }
-    else if (esp && document.documentElement.classList.contains('navidad')) { ex.translate(pX(0.45), 0); pesebreEsc(t, anim, kLuz, kNb, T, yAgua); ex.translate(-pX(0.45), 0); }   // el pesebre, en el mismo lugar (el 8 de diciembre, la Basílica)
+    {                                                             // la loma del centro: el 8 de diciembre la Basílica, en Navidad el pesebre y si no, lo propio de la ciudad
+      const raiz = document.documentElement.classList, hito = HITOS[ciudadPaisaje()];
+      const dibujo = esp && raiz.contains('caacupe') ? () => basilicaEsc(t, anim, kLuz, kNb, T, yAgua, true)
+        : esp && raiz.contains('navidad') ? () => pesebreEsc(t, anim, kLuz, kNb, T, yAgua)
+        : hito ? () => hito(t, anim, kLuz, kNb, T, yAgua) : null;
+      if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
+    }
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
       const y0 = Math.round(eH * 0.47), y1 = Math.round(yAgua), paso = 3;
