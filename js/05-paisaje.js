@@ -1331,6 +1331,7 @@
     'Hernandarias': itaipuEsc,                                       // la represa de Itaipú
     'Presidente Franco': mondayEsc,                                  // los Saltos del Monday
     'Fernando de la Mora': medallaEsc,                               // la parroquia Medalla Milagrosa
+    'Santa Rita': santaRitaEsc,                                      // los campos de soja, trigo, girasol y maíz, con tractores
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
@@ -3781,6 +3782,126 @@
     }
     if (noche > 0.3) halo(ex, cx, cy - h * 0.45, h * 0.6, 0.25 * noche);
     if (anim) { ex.strokeStyle = `rgba(255,255,255,${0.35 - noche * 0.15})`; ex.lineWidth = Math.max(0.5, h * 0.008); ex.beginPath(); for (const s of [-1, 1]) { const o = Math.sin(t / 900) * h * 0.02; ex.moveTo(cx + s * h * 0.52, cy + h * 0.005); ex.lineTo(cx + s * (h * 0.64 + o), cy + h * 0.005); } ex.stroke(); }
+  }
+  // --- Santa Rita, en el corazón agrícola de Alto Paraná: los campos en mosaico hasta el horizonte sobre la tierra colorada (soja en
+  // hileras, trigo dorado, girasoles y maíz), las cortinas de árboles que los separan, el camino de tierra y los tractores que trabajan ---
+  const geoSantaRita = () => { const h = tamHito(), yH = eH * 0.5; return { h, yH, vx: eW * 0.46, vy: yH - h * 0.6 }; };
+  function tractorHito(px, py, k, dir, col, t, anim, noche, kNb, T, fase) {   // tractor genérico de costado: capó, cabina, rueda grande atrás y chica adelante
+    const c = cc => mezcla(mezcla(mezcla(cc, T[1], 0.08), '#cfd6da', kNb * 0.35), NOCHE_HITO, noche * 0.45), cuerpo = c(col), osc = oscuro(cuerpo, 0.3), goma = c('#24262a'), llanta = c('#d9c38a');
+    const giro = anim ? -t / (90 * k) * dir : 0;
+    ex.save(); ex.translate(px, py); ex.scale(dir, 1);
+    // el humo del caño de escape
+    if (anim) for (let j = 0; j < 4; j++) { const v = (t / 1800 + j / 4 + fase) % 1; ex.fillStyle = `rgba(${noche > 0.4 ? '90,96,110' : '150,150,150'},${0.35 * (1 - v)})`; ex.beginPath(); ex.arc(k * 0.24 - v * k * 0.35, -k * 0.72 - v * k * 0.4, k * (0.04 + v * 0.07), 0, 6.283); ex.fill(); }
+    ex.fillStyle = osc; ex.fillRect(k * 0.225, -k * 0.74, k * 0.03, k * 0.3);                       // el caño
+    // el capó con la parrilla adelante
+    ex.fillStyle = cuerpo; ex.beginPath(); ex.moveTo(-k * 0.08, -k * 0.27); ex.lineTo(-k * 0.08, -k * 0.47); ex.lineTo(k * 0.4, -k * 0.45); ex.quadraticCurveTo(k * 0.47, -k * 0.44, k * 0.47, -k * 0.38); ex.lineTo(k * 0.47, -k * 0.24); ex.closePath(); ex.fill();
+    ex.fillStyle = claro(cuerpo, 0.2); ex.fillRect(-k * 0.06, -k * 0.46, k * 0.44, k * 0.03);
+    ex.fillStyle = osc; ex.fillRect(k * 0.43, -k * 0.4, k * 0.035, k * 0.13); for (let j = 0; j < 3; j++) ex.fillRect(k * (0.05 + j * 0.1), -k * 0.38, k * 0.06, k * 0.012);
+    // la cabina: el techo, los parantes y los vidrios (de noche, encendida)
+    ex.fillStyle = cuerpo; ex.fillRect(-k * 0.36, -k * 0.9, k * 0.4, k * 0.05);
+    ex.fillStyle = noche > 0.3 ? `rgba(255,214,140,${0.55 + 0.35 * noche})` : c('#a9cbe0'); ex.fillRect(-k * 0.33, -k * 0.85, k * 0.34, k * 0.38);
+    ex.fillStyle = claro(c('#a9cbe0'), 0.25); if (noche < 0.3) { ex.beginPath(); ex.moveTo(-k * 0.3, -k * 0.85); ex.lineTo(-k * 0.2, -k * 0.85); ex.lineTo(-k * 0.3, -k * 0.6); ex.closePath(); ex.fill(); }
+    ex.fillStyle = osc; ex.fillRect(-k * 0.35, -k * 0.86, k * 0.03, k * 0.4); ex.fillRect(0, -k * 0.86, k * 0.03, k * 0.4); ex.fillRect(-k * 0.17, -k * 0.86, k * 0.02, k * 0.4);
+    ex.fillStyle = cuerpo; ex.fillRect(-k * 0.38, -k * 0.48, k * 0.44, k * 0.06);
+    // el guardabarros y la rueda grande de atrás, con su llanta, los rayos que giran y los tacos de la goma
+    const rueda = (cx, cy, r, rl) => {
+      ex.fillStyle = goma; ex.beginPath(); ex.arc(cx, cy, r, 0, 6.283); ex.fill();
+      ex.fillStyle = oscuro(goma, 0.3); for (let j = 0; j < 12; j++) { const a = giro + j * Math.PI / 6; ex.beginPath(); ex.arc(cx + Math.cos(a) * r * 0.97, cy + Math.sin(a) * r * 0.97, r * 0.09, 0, 6.283); ex.fill(); }
+      ex.fillStyle = llanta; ex.beginPath(); ex.arc(cx, cy, rl, 0, 6.283); ex.fill();
+      ex.strokeStyle = oscuro(llanta, 0.35); ex.lineWidth = Math.max(0.5, r * 0.08); ex.beginPath(); for (let j = 0; j < 5; j++) { const a = giro + j * 1.2566; ex.moveTo(cx, cy); ex.lineTo(cx + Math.cos(a) * rl, cy + Math.sin(a) * rl); } ex.stroke();
+      ex.fillStyle = oscuro(llanta, 0.3); ex.beginPath(); ex.arc(cx, cy, rl * 0.3, 0, 6.283); ex.fill();
+    };
+    rueda(-k * 0.18, -k * 0.24, k * 0.24, k * 0.13); rueda(k * 0.34, -k * 0.115, k * 0.115, k * 0.065);
+    ex.strokeStyle = cuerpo; ex.lineWidth = Math.max(0.8, k * 0.05); ex.beginPath(); ex.arc(-k * 0.18, -k * 0.24, k * 0.28, Math.PI * 1.08, Math.PI * 1.92); ex.stroke();
+    // los faros
+    if (noche > 0.3) { halo(ex, k * 0.5, -k * 0.33, k * 0.45, 0.5 * noche, '255,240,200'); ex.fillStyle = '#fff6d8'; ex.beginPath(); ex.arc(k * 0.46, -k * 0.35, Math.max(0.6, k * 0.025), 0, 6.283); ex.fill(); }
+    ex.restore();
+  }
+  function santaRitaEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const noche = 1 - kLuz, G = geoSantaRita(), { h, yH, vx, vy } = G, y0 = yH - h * 0.35, yB = yAgua + 2;
+    hitoPre('santarita', eW * 0.02, y0, eW * 0.96, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
+    const yS = s => yH + (yB - yH) * s, esc = y => (y - vy) / (yB - vy);
+    // el tractor del camino de tierra, que va y viene levantando polvo, y el que trabaja el campo de trigo
+    { const y = yS(0.69), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = eW * (-0.06 + u * 1.12);
+      if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
+      tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
+    { const y = yS(0.55), k = h * 0.55 * esc(y), u = anim ? (t / 110000) % 1 : 0.5, px = eW * (0.565 - u * 0.1);   // en el borde del trigal, lejos de las ramas del lapacho
+      tractorHito(px, y, k, -1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
+  }
+  function armarSantaRita(g, G, noche, kNb, T, yAgua) {
+    const { h, yH, vx, vy } = G, yB = yAgua + 2;
+    const yS = s => yH + (yB - yH) * s, xAt = (u, y) => vx + u * (y - vy), uAt = (x, y) => (x - vx) / (y - vy), esc = y => (y - vy) / (yB - vy);
+    const col = (c, s) => mezcla(mezcla(mezcla(mezcla(c, T[1], 0.1), T[0], 0.3 * (1 - s)), NOCHE_HITO, noche * 0.55), '#cfd6da', kNb * 0.35);
+    const quad = (u1, u2, y1, y2) => { g.beginPath(); g.moveTo(xAt(u1, y1), y1); g.lineTo(xAt(u2, y1), y1); g.lineTo(xAt(u2, y2), y2); g.lineTo(xAt(u1, y2), y2); g.closePath(); };
+    const hileras = (u1, u2, y1, y2, c, ancho, paso = 0.034) => { const du = h * paso / (y2 - vy); g.strokeStyle = c; g.lineWidth = Math.max(0.4, h * ancho * esc(y2)); g.beginPath(); for (let u = u1 + du / 2; u < u2; u += du) { g.moveTo(xAt(u, y1), y1); g.lineTo(xAt(u, y2), y2); } g.stroke(); };
+    const R = semilla(77);
+    // cada campo: el color de base, las hileras y, en el borde de adelante, las plantas que se ven de cerca
+    const campo = (tipo, u1, u2, y1, y2, s) => {
+      const k = esc(y2), xa = Math.max(eW * 0.02, xAt(u1, y2)), xb = Math.min(eW * 0.98, xAt(u2, y2));
+      if (tipo === 'soja') {
+        g.fillStyle = col('#6a9e3c', s); quad(u1, u2, y1, y2); g.fill();
+        hileras(u1, u2, y1, y2, col('#4d7f2c', s), 0.016);
+        if (k > 0.55) { g.fillStyle = col('#7fb24a', s); g.beginPath(); for (let px = xa; px < xb; px += h * 0.022 * k) { const r = h * 0.012 * k; g.moveTo(px + r, y2 - r); g.arc(px, y2 - r, r, 0, 6.283); } g.fill(); }
+      } else if (tipo === 'trigo') {
+        const gr = g.createLinearGradient(0, y1, 0, y2); gr.addColorStop(0, col('#e2c06a', s)); gr.addColorStop(1, col('#cfa246', s)); g.fillStyle = gr; quad(u1, u2, y1, y2); g.fill();
+        hileras(u1, u2, y1, y2, col('#f0d68c', s), 0.006, 0.02);
+        g.strokeStyle = col('#b88a34', s); g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let j = 1; j < 4; j++) { const y = y1 + (y2 - y1) * j / 4; g.moveTo(xAt(u1, y), y); g.quadraticCurveTo((xAt(u1, y) + xAt(u2, y)) / 2, y - h * 0.008 * k, xAt(u2, y), y); } g.stroke();   // el viento sobre las espigas
+        if (k > 0.4) { g.strokeStyle = col('#d8b257', s); g.lineWidth = Math.max(0.4, h * 0.006 * k); g.beginPath(); for (let px = xa; px < xb; px += h * 0.012 * k) { const a = h * (0.035 + R() * 0.015) * k; g.moveTo(px, y2); g.lineTo(px + a * 0.15, y2 - a); } g.stroke(); }
+      } else if (tipo === 'maiz') {
+        g.fillStyle = col('#4f8634', s); quad(u1, u2, y1, y2); g.fill();
+        hileras(u1, u2, y1, y2, col('#3a6a26', s), 0.02, 0.04);
+        if (k > 0.25) {                                                // las cañas altas con sus hojas y la flor de arriba
+          const alto = h * 0.19 * k;
+          for (let px = xa + h * 0.015 * k; px < xb; px += h * 0.04 * k) {
+            const a = alto * (0.85 + R() * 0.3);
+            g.strokeStyle = col('#3f7a2c', s); g.lineWidth = Math.max(0.5, h * 0.008 * k); g.beginPath(); g.moveTo(px, y2); g.lineTo(px, y2 - a);
+            for (const v of [0.35, 0.6]) { const sd = R() < 0.5 ? 1 : -1; g.moveTo(px, y2 - a * v); g.quadraticCurveTo(px + sd * a * 0.2, y2 - a * (v + 0.12), px + sd * a * 0.3, y2 - a * (v - 0.02)); }
+            g.stroke(); g.strokeStyle = col('#d9c27a', s); g.lineWidth = Math.max(0.4, h * 0.005 * k); g.beginPath(); g.moveTo(px, y2 - a); g.lineTo(px - a * 0.08, y2 - a * 1.12); g.moveTo(px, y2 - a); g.lineTo(px + a * 0.08, y2 - a * 1.1); g.stroke();
+          }
+        }
+      } else if (tipo === 'girasol') {
+        g.fillStyle = col('#557f30', s); quad(u1, u2, y1, y2); g.fill();
+        const du = h * 0.03 / (y2 - vy);                               // las cabezas amarillas en hileras, más grandes de cerca
+        g.fillStyle = col('#f2c21b', s); g.beginPath();
+        for (let u = u1 + du / 2; u < u2; u += du) for (let j = 0; j < 14; j++) { const v = (j + 0.5) / 14, y = y1 + (y2 - y1) * v, r = Math.max(0.5, h * 0.011 * esc(y)); const px = xAt(u, y); g.moveTo(px + r, y); g.arc(px, y, r, 0, 6.283); }
+        g.fill();
+        if (k > 0.4) {                                                 // los de adelante: tallo, hojas, pétalos y el centro marrón
+          for (let px = xa + h * 0.03 * k; px < xb; px += h * 0.062 * k) {
+            const a = h * (0.15 + R() * 0.04) * k, r = h * 0.04 * k, cy = y2 - a;
+            g.strokeStyle = col('#4a7a2a', s); g.lineWidth = Math.max(0.5, h * 0.007 * k); g.beginPath(); g.moveTo(px, y2); g.lineTo(px, cy); g.moveTo(px, y2 - a * 0.45); g.quadraticCurveTo(px - a * 0.25, y2 - a * 0.6, px - a * 0.3, y2 - a * 0.45); g.stroke();
+            g.fillStyle = col('#f5c518', s); g.beginPath(); for (let j = 0; j < 10; j++) { const an = j * 0.628, ex0 = px + Math.cos(an) * r * 0.75, ey0 = cy + Math.sin(an) * r * 0.75; g.moveTo(ex0 + Math.cos(an) * r * 0.45, ey0 + Math.sin(an) * r * 0.45); g.ellipse(px + Math.cos(an) * r * 0.75, cy + Math.sin(an) * r * 0.75, r * 0.45, r * 0.2, an, 0, 6.283); } g.fill();
+            g.fillStyle = col('#6a4220', s); g.beginPath(); g.arc(px, cy, r * 0.5, 0, 6.283); g.fill();
+          }
+        }
+      } else {                                                         // tierra colorada recién arada, con los surcos
+        g.fillStyle = col('#a2482c', s); quad(u1, u2, y1, y2); g.fill();
+        hileras(u1, u2, y1, y2, col('#7e3420', s), 0.012, 0.022);
+      }
+    };
+    // la cortina de monte del horizonte
+    g.fillStyle = col('#a2482c', 0); g.fillRect(eW * 0.02, yH - h * 0.01, eW * 0.96, yB - yH + h * 0.01);
+    copasPerfil(g, eW * 0.02, eW * 0.98, px => yH - h * (0.07 + 0.03 * Math.sin(px * 0.05) ** 2), h * 0.55, T, 13, yH + h * 0.01, 2);
+    // el mosaico de campos, de lo lejano a lo cercano: [hasta qué profundidad, [tipo, hasta qué fracción del ancho], ...]
+    const FAJAS = [[0.14, [['trigo', 0.22], ['soja', 0.45], ['tierra', 0.58], ['maiz', 0.78], ['girasol', 1]]],
+                   [0.33, [['soja', 0.34], ['girasol', 0.62], ['trigo', 1]]],
+                   [0.62, [['maiz', 0.28], ['soja', 0.5], ['trigo', 1]]],
+                   [0.72, null],                                       // el camino de tierra
+                   [1.0, [['girasol', 0.45], ['soja', 1]]]];
+    let s0 = 0;
+    for (const [s1, campos] of FAJAS) {
+      const y1 = yS(s0), y2 = yS(s1), uL = uAt(eW * 0.02, y1), uR = uAt(eW * 0.98, y1);
+      if (!campos) {
+        g.fillStyle = col('#b55a36', s1); g.fillRect(eW * 0.02, y1, eW * 0.96, y2 - y1);
+        g.fillStyle = col('#c9774c', s1); for (const v of [0.3, 0.68]) g.fillRect(eW * 0.02, y1 + (y2 - y1) * v, eW * 0.96, Math.max(0.6, (y2 - y1) * 0.12));   // las huellas
+        g.fillStyle = col('#5e8a36', s1); g.fillRect(eW * 0.02, y1, eW * 0.96, Math.max(0.6, h * 0.008)); g.fillRect(eW * 0.02, y2 - Math.max(0.6, h * 0.01), eW * 0.96, Math.max(0.6, h * 0.01));
+      } else {
+        let a = 0; for (const [tipo, b] of campos) { campo(tipo, uL + (uR - uL) * a, uL + (uR - uL) * b, y1, y2, (s0 + s1) / 2); a = b; }
+        g.strokeStyle = col('#8a3e26', s1); g.lineWidth = Math.max(0.4, h * 0.006 * esc(y2)); g.beginPath();       // los bordes entre campos
+        for (const [, b] of campos.slice(0, -1)) { const u = uL + (uR - uL) * b; g.moveTo(xAt(u, y1), y1); g.lineTo(xAt(u, y2), y2); } g.stroke();
+      }
+      if (s0 === 0.14) copasPerfil(g, eW * 0.02, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
+      s0 = s1;
+    }
   }
   // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
   // guardas bordó, el frontón bajo, el gran ventanal en abanico, el pórtico de tres arcos sobre columnas rayadas, el mural azul de la
