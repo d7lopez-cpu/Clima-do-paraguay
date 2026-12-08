@@ -1330,6 +1330,7 @@
     'Ñemby': nembyEsc,                                               // el cerro con la cantera y su laguna
     'Hernandarias': itaipuEsc,                                       // la represa de Itaipú
     'Presidente Franco': mondayEsc,                                  // los Saltos del Monday
+    'Fernando de la Mora': medallaEsc,                               // la parroquia Medalla Milagrosa
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
@@ -3368,6 +3369,91 @@
     }
     if (noche > 0.3) halo(ex, cx, cy - h * 0.25, h * 0.45, 0.25 * noche);
     if (anim) { ex.strokeStyle = `rgba(255,255,255,${0.35 - noche * 0.15})`; ex.lineWidth = Math.max(0.5, h * 0.008); ex.beginPath(); for (const s of [-1, 1]) { const o = Math.sin(t / 900) * h * 0.02; ex.moveTo(cx + s * h * 0.38, cy + h * 0.005); ex.lineTo(cx + s * (h * 0.5 + o), cy + h * 0.005); } ex.stroke(); }
+  }
+  // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
+  // guardas bordó, el frontón bajo, el gran ventanal en abanico, el pórtico de tres arcos sobre columnas rayadas, el mural azul de la
+  // Virgen Milagrosa en el ala izquierda, la torre con su marco bordó y las almenas, y el cáliz blanco dibujado en el piso de la plaza ---
+  function medallaEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.2, w = h * 1.5, base = altColina(x) + eH * 0.03, y0 = base - h * 1.15;
+    hitoPre('medalla', x - h * 2.6, y0, h * 5.2, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarMedalla(g, x, base, h, w, noche, kNb, T, yAgua));
+  }
+  function armarMedalla(g, x, base, h, w, noche, kNb, T, yAgua) {
+    const { rect, cruz } = herrHito(g, h);
+    const crema = paredHito('#f1e6cc', noche, kNb, T), lado = oscuro(crema, 0.14), bordo = mezcla(mezcla('#8e1f2c', T[1], 0.08), NOCHE_HITO, noche * 0.3);
+    const vano = noche > 0.3 ? luzHito(noche, 0.85) : mezcla('#2b2f38', crema, 0.12), vidrio = noche > 0.3 ? '#ffe2a6' : mezcla('#4f86b8', T[1], 0.1), marco = mezcla('#f7f6f2', NOCHE_HITO, noche * 0.3);
+    if (noche > 0.05) halo(g, x, base - h * 0.4, h * 1.4, 0.28 * noche);
+    lomaHito(g, x, base, w * 0.95, h, yAgua, oscuro(T[1], 0.06));
+    const cx = x - h * 0.08, cw = w * 0.46, x1 = cx - cw / 2, x2 = cx + cw / 2, yE = base - h * 0.5, yA = base - h * 0.64;
+    // las alas laterales, más bajas, con su cornisa bordó
+    rect(x1 - w * 0.3, base - h * 0.36, w * 0.3, h * 0.36, crema); rect(x1 - w * 0.3 - h * 0.01, base - h * 0.375, w * 0.3 + h * 0.01, h * 0.022, bordo);
+    rect(x2, base - h * 0.34, w * 0.36, h * 0.34, crema); rect(x2, base - h * 0.355, w * 0.36 + h * 0.01, h * 0.022, bordo); rect(x2 + w * 0.33, base - h * 0.34, w * 0.03, h * 0.34, lado);
+    // el mural de la Virgen Milagrosa: arco bordó, fondo azul, la Virgen de manto azul con los brazos abiertos
+    {
+      const mx = x1 - w * 0.15, mw = h * 0.17, mb = base - h * 0.06, mt = base - h * 0.3;
+      g.fillStyle = bordo; g.beginPath(); g.moveTo(mx - mw / 2 - h * 0.015, mb); g.lineTo(mx - mw / 2 - h * 0.015, mt + mw / 2); g.arc(mx, mt + mw / 2, mw / 2 + h * 0.015, Math.PI, 0); g.lineTo(mx + mw / 2 + h * 0.015, mb); g.closePath(); g.fill();
+      g.fillStyle = mezcla(mezcla('#58a8d8', T[1], 0.08), NOCHE_HITO, noche * 0.3); g.beginPath(); g.moveTo(mx - mw / 2, mb); g.lineTo(mx - mw / 2, mt + mw / 2); g.arc(mx, mt + mw / 2, mw / 2, Math.PI, 0); g.lineTo(mx + mw / 2, mb); g.closePath(); g.fill();
+      const blanco = mezcla('#fbfbf8', NOCHE_HITO, noche * 0.25), manto = mezcla('#1f5e9c', NOCHE_HITO, noche * 0.25), vy = mt + h * 0.05;
+      g.fillStyle = blanco; g.beginPath(); g.moveTo(mx - h * 0.035, mb - h * 0.005); g.lineTo(mx - h * 0.012, vy + h * 0.04); g.lineTo(mx + h * 0.012, vy + h * 0.04); g.lineTo(mx + h * 0.035, mb - h * 0.005); g.closePath(); g.fill();
+      g.fillStyle = manto; g.beginPath(); g.moveTo(mx - h * 0.05, mb - h * 0.01); g.lineTo(mx - h * 0.018, vy + h * 0.02); g.lineTo(mx - h * 0.006, vy + h * 0.06); g.lineTo(mx - h * 0.03, mb - h * 0.01); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(mx + h * 0.05, mb - h * 0.01); g.lineTo(mx + h * 0.018, vy + h * 0.02); g.lineTo(mx + h * 0.006, vy + h * 0.06); g.lineTo(mx + h * 0.03, mb - h * 0.01); g.closePath(); g.fill();
+      g.fillStyle = blanco; g.beginPath(); g.arc(mx, vy + h * 0.012, h * 0.016, 0, 6.283); g.fill();
+      g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.008); g.beginPath(); g.moveTo(mx - h * 0.012, vy + h * 0.05); g.lineTo(mx - h * 0.045, vy + h * 0.09); g.moveTo(mx + h * 0.012, vy + h * 0.05); g.lineTo(mx + h * 0.045, vy + h * 0.09); g.stroke();   // los brazos abiertos
+    }
+    // el cuerpo central: pared crema, el frontón bajo con la banda bordó y las pilastras bordó que lo enmarcan
+    rect(x1, yE, cw, base - yE, crema);
+    g.fillStyle = crema; g.beginPath(); g.moveTo(x1, yE + h * 0.002); g.lineTo(cx, yA); g.lineTo(x2, yE + h * 0.002); g.closePath(); g.fill();
+    g.strokeStyle = bordo; g.lineWidth = Math.max(1, h * 0.03); g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x1 - h * 0.03, yE + h * 0.03); g.lineTo(cx, yA - h * 0.012); g.lineTo(x2 + h * 0.03, yE + h * 0.03); g.stroke();
+    rect(x1 - h * 0.035, yE - h * 0.06, h * 0.035, base - yE + h * 0.06, bordo); rect(x2, yE - h * 0.02, h * 0.035, base - yE + h * 0.02, bordo);
+    rect(x1 - h * 0.035, yE - h * 0.17, h * 0.035, h * 0.12, bordo);                                // la pilastra izquierda sube y lleva la cruz
+    cruz(x1 - h * 0.018, yE - h * 0.17, yE - h * 0.27, h * 0.03, mezcla('#e8e4dc', NOCHE_HITO, noche * 0.3));
+    // el gran ventanal en abanico: medio círculo con marco blanco, vidrios azules y los rayos
+    {
+      const fy = base - h * 0.3, fr = cw * 0.3;
+      g.fillStyle = marco; g.beginPath(); g.moveTo(cx - fr - h * 0.012, fy); g.arc(cx, fy, fr + h * 0.012, Math.PI, 0); g.closePath(); g.fill();
+      g.fillStyle = vidrio; g.beginPath(); g.moveTo(cx - fr, fy); g.arc(cx, fy, fr, Math.PI, 0); g.closePath(); g.fill();
+      g.strokeStyle = marco; g.lineWidth = Math.max(0.5, h * 0.008); g.beginPath();
+      for (let k = 1; k < 8; k++) { const a = Math.PI + k * Math.PI / 8; g.moveTo(cx + Math.cos(a) * fr * 0.3, fy + Math.sin(a) * fr * 0.3); g.lineTo(cx + Math.cos(a) * fr, fy + Math.sin(a) * fr); }
+      g.moveTo(cx + fr * 0.3, fy); g.arc(cx, fy, fr * 0.3, 0, Math.PI, true); g.moveTo(cx + fr * 0.65, fy); g.arc(cx, fy, fr * 0.65, 0, Math.PI, true); g.stroke();
+    }
+    // el pórtico: tres arcos bordó sobre columnas crema con franjas
+    {
+      const pw = cw * 0.84, p1 = cx - pw / 2, span = pw / 3, yS = base - h * 0.15, r = span / 2;
+      rect(p1 - h * 0.01, base - h * 0.27, pw + h * 0.02, h * 0.27, crema);
+      for (let k = 0; k < 3; k++) {
+        const ax = p1 + span * (k + 0.5), ri = r - h * 0.028;
+        g.fillStyle = bordo; g.beginPath(); g.moveTo(ax - r, yS); g.arc(ax, yS, r, Math.PI, 0); g.lineTo(ax + ri, yS); g.arc(ax, yS, ri, 0, Math.PI, true); g.closePath(); g.fill();
+        g.fillStyle = vano; g.beginPath(); g.moveTo(ax - ri, base); g.lineTo(ax - ri, yS); g.arc(ax, yS, ri, Math.PI, 0); g.lineTo(ax + ri, base); g.closePath(); g.fill();
+      }
+      for (let k = 0; k <= 3; k++) { const px = p1 + span * k; rect(px - h * 0.022, yS, h * 0.044, base - yS, crema); g.fillStyle = mezcla(oscuro(crema, 0.22), '#b9894f', 0.3); for (let j = 1; j < 5; j++) g.fillRect(px - h * 0.022, yS + (base - yS) * j / 5, h * 0.044, Math.max(0.5, h * 0.008)); }
+      rect(p1 - h * 0.012, base - h * 0.275, pw + h * 0.024, h * 0.014, bordo);
+    }
+    // la torre, a la derecha: el marco bordó alto con remate en arco y las ventanitas con persianas, el campanario y las almenas
+    {
+      const tx = x2 + h * 0.12, tw = h * 0.2, tt = base - h * 0.88;
+      rect(tx - tw / 2, tt, tw, base - tt, crema); rect(tx + tw / 2 - tw * 0.15, tt, tw * 0.15, base - tt, lado);
+      const fw = tw * 0.46, fb = base - h * 0.12, ft = tt + h * 0.2;
+      g.fillStyle = bordo; g.beginPath(); g.moveTo(tx - fw / 2, fb); g.lineTo(tx - fw / 2, ft + fw / 2); g.arc(tx, ft + fw / 2, fw / 2, Math.PI, 0); g.lineTo(tx + fw / 2, fb); g.closePath(); g.fill();
+      const iw = fw - h * 0.024; g.fillStyle = crema; g.beginPath(); g.moveTo(tx - iw / 2, fb - h * 0.012); g.lineTo(tx - iw / 2, ft + fw / 2); g.arc(tx, ft + fw / 2, iw / 2, Math.PI, 0); g.lineTo(tx + iw / 2, fb - h * 0.012); g.closePath(); g.fill();
+      for (let k = 0; k < 3; k++) {
+        const vy = ft + h * 0.06 + k * (fb - ft - h * 0.1) / 2.6, vw = iw * 0.5, vh = h * 0.06, col = noche > 0.3 ? luzHito(noche, 0.7) : mezcla('#4d5560', crema, 0.15);
+        g.fillStyle = col; g.beginPath(); g.moveTo(tx - vw / 2, vy + vh); g.lineTo(tx - vw / 2, vy + vw / 2); g.arc(tx, vy + vw / 2, vw / 2, Math.PI, 0); g.lineTo(tx + vw / 2, vy + vh); g.closePath(); g.fill();
+        g.fillStyle = oscuro(col, 0.3); for (let j = 1; j < 4; j++) g.fillRect(tx - vw / 2, vy + vw / 2 + j * (vh - vw / 2) / 4, vw, Math.max(0.4, h * 0.004));
+      }
+      rect(tx - tw / 2 - h * 0.012, tt - h * 0.01, tw + h * 0.024, h * 0.02, bordo);                  // la cornisa
+      const bt = tt - h * 0.11; rect(tx - tw / 2, bt, tw, tt - bt, crema);                            // el campanario
+      g.fillStyle = vano; for (const k of [-1, 1]) { const ox = tx + k * tw * 0.22, ow = tw * 0.26; g.beginPath(); g.moveTo(ox - ow / 2, tt - h * 0.012); g.lineTo(ox - ow / 2, bt + h * 0.02 + ow / 2); g.arc(ox, bt + h * 0.02 + ow / 2, ow / 2, Math.PI, 0); g.lineTo(ox + ow / 2, tt - h * 0.012); g.closePath(); g.fill(); }
+      rect(tx - tw / 2 - h * 0.01, bt - h * 0.012, tw + h * 0.02, h * 0.016, bordo);
+      g.fillStyle = bordo; for (let k = 0; k < 5; k++) g.fillRect(tx - tw / 2 - h * 0.01 + k * (tw + h * 0.02 - h * 0.03) / 4, bt - h * 0.045, h * 0.03, h * 0.035);   // las almenas
+    }
+    // la plaza: el piso con guardas rojizas y el cáliz blanco dibujado delante de la puerta
+    {
+      const py = base + h * 0.012, piso = mezcla(mezcla('#a9a49c', T[1], 0.2), NOCHE_HITO, noche * 0.45), blanco = mezcla('#f4f2ec', NOCHE_HITO, noche * 0.4);
+      g.fillStyle = piso; g.beginPath(); g.moveTo(x1 - w * 0.32, base); g.lineTo(x2 + w * 0.4, base); g.lineTo(x2 + w * 0.46, py + h * 0.045); g.lineTo(x1 - w * 0.38, py + h * 0.045); g.closePath(); g.fill();
+      g.fillStyle = mezcla(mezcla('#a85a4a', T[1], 0.15), NOCHE_HITO, noche * 0.45); g.fillRect(x1 - w * 0.3, py + h * 0.004, w * 1.2, Math.max(0.6, h * 0.008));
+      g.fillStyle = blanco; g.beginPath(); g.ellipse(cx, py + h * 0.014, h * 0.09, h * 0.012, 0, 0, Math.PI); g.fill();   // la copa del cáliz, vista en el piso
+      g.fillRect(cx - h * 0.008, py + h * 0.02, h * 0.016, h * 0.012); g.beginPath(); g.ellipse(cx, py + h * 0.035, h * 0.05, h * 0.006, 0, 0, 6.283); g.fill();
+    }
+    monteHito(g, x, base, h, w, T, 91, 0.72);
   }
   // ¿Hay fuegos artificiales? En Paraguay se tiran en Nochebuena y en Año Nuevo, y en Caacupé el 8 de diciembre: el 7, el 24 y el 31 desde las 23:30
   // hasta la 1:00 del día siguiente (hora de Asunción). Devuelve 0 (no), 1 (sí) o 2 (gran final: de las 0:00 a las 0:03).
