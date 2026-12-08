@@ -3819,18 +3819,18 @@
     ex.restore();
   }
   function santaRitaEsc(t, anim, kLuz, kNb, T, yAgua) {
-    const noche = 1 - kLuz, G = geoSantaRita(), { h, yH, vx, vy } = G, y0 = yH - h * 0.35, yB = yAgua + 2;
+    const noche = 1 - kLuz, G = geoSantaRita(), { h, yH, vx, vy } = G, y0 = yH - h * 0.35, yB = yAgua - eH * 0.058;   // yB: el borde de adelante de los campos (debajo, la orilla de pasto)
     hitoPre('santarita', -eW * 0.03, y0, eW * 1.06, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
     const yS = s => yH + (yB - yH) * s, esc = y => (y - vy) / (yB - vy);
     // el tractor del camino de tierra, que va y viene levantando polvo, y el que trabaja el campo de trigo
-    { const y = yS(0.69), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
+    { const y = yS(0.63), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
       if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
       tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
-    { const y = yS(0.55), k = h * 0.55 * esc(y), u = anim ? (t / 110000) % 1 : 0.5, px = eW * (0.565 - u * 0.1);   // en el borde del trigal, lejos de las ramas del lapacho
+    { const y = yS(0.5), k = h * 0.55 * esc(y), u = anim ? (t / 110000) % 1 : 0.5, px = eW * (0.565 - u * 0.1);   // en el borde del trigal, lejos de las ramas del lapacho
       tractorHito(px, y, k, -1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
   }
   function armarSantaRita(g, G, noche, kNb, T, yAgua) {
-    const { h, yH, vx, vy } = G, yB = yAgua + 2;
+    const { h, yH, vx, vy } = G, yB = yAgua - eH * 0.058;
     const yS = s => yH + (yB - yH) * s, xAt = (u, y) => vx + u * (y - vy), uAt = (x, y) => (x - vx) / (y - vy), esc = y => (y - vy) / (yB - vy);
     const col = (c, s) => mezcla(mezcla(mezcla(mezcla(c, T[1], 0.1), T[0], 0.3 * (1 - s)), NOCHE_HITO, noche * 0.55), '#cfd6da', kNb * 0.35);
     const quad = (u1, u2, y1, y2) => { g.beginPath(); g.moveTo(xAt(u1, y1), y1); g.lineTo(xAt(u2, y1), y1); g.lineTo(xAt(u2, y2), y2); g.lineTo(xAt(u1, y2), y2); g.closePath(); };
@@ -3883,10 +3883,10 @@
     g.fillStyle = col('#a2482c', 0); g.fillRect(-eW * 0.03, yH - h * 0.01, eW * 1.06, yB - yH + h * 0.01);
     copasPerfil(g, -eW * 0.03, eW * 1.03, px => yH - h * (0.07 + 0.03 * Math.sin(px * 0.05) ** 2), h * 0.55, T, 13, yH + h * 0.01, 2);
     // el mosaico de campos, de lo lejano a lo cercano: [hasta qué profundidad, [tipo, hasta qué fracción del ancho], ...]
-    const FAJAS = [[0.14, [['trigo', 0.22], ['soja', 0.45], ['tierra', 0.58], ['maiz', 0.78], ['girasol', 1]]],
-                   [0.33, [['soja', 0.34], ['girasol', 0.62], ['trigo', 1]]],
-                   [0.62, [['maiz', 0.28], ['soja', 0.5], ['trigo', 1]]],
-                   [0.72, null],                                       // el camino de tierra
+    const FAJAS = [[0.12, [['trigo', 0.22], ['soja', 0.45], ['tierra', 0.58], ['maiz', 0.78], ['girasol', 1]]],
+                   [0.3, [['soja', 0.34], ['girasol', 0.62], ['trigo', 1]]],
+                   [0.56, [['maiz', 0.28], ['soja', 0.5], ['trigo', 1]]],
+                   [0.66, null],                                       // el camino de tierra
                    [1.0, [['girasol', 0.45], ['soja', 1]]]];
     let s0 = 0;
     for (const [s1, campos] of FAJAS) {
@@ -3900,9 +3900,17 @@
         g.strokeStyle = col('#8a3e26', s1); g.lineWidth = Math.max(0.4, h * 0.006 * esc(y2)); g.beginPath();       // los bordes entre campos
         for (const [, b] of campos.slice(0, -1)) { const u = uL + (uR - uL) * b; g.moveTo(xAt(u, y1), y1); g.lineTo(xAt(u, y2), y2); } g.stroke();
       }
-      if (s0 === 0.14) copasPerfil(g, -eW * 0.03, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
+      if (s0 === 0.12) copasPerfil(g, -eW * 0.03, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
       s0 = s1;
     }
+    // la orilla de pasto entre los girasoles y el agua, donde se apoyan las palmeras (antes parecían plantadas en medio del campo)
+    { const y1 = yB, y2 = yAgua + 2, x0 = -eW * 0.03, an = eW * 1.06, R2 = semilla(41);
+      g.fillStyle = col('#5f9a3c', 1); g.fillRect(x0, y1, an, y2 - y1);
+      g.fillStyle = col('#477a2c', 1); g.fillRect(x0, y1, an, Math.max(0.6, h * 0.014));                       // la sombra al pie de los girasoles
+      g.fillStyle = col('#3d6a2a', 1); g.fillRect(x0, y2 - (y2 - y1) * 0.25, an, (y2 - y1) * 0.25);           // el borde mojado
+      g.strokeStyle = col('#7cb44c', 1); g.lineWidth = Math.max(0.5, h * 0.006); g.beginPath();               // matas de pasto
+      for (let px = x0 + R2() * h * 0.03; px < x0 + an; px += h * (0.025 + R2() * 0.03)) { const py = y1 + (y2 - y1) * (0.3 + R2() * 0.4), a = h * (0.02 + R2() * 0.015); g.moveTo(px - a * 0.4, py); g.lineTo(px, py - a); g.lineTo(px + a * 0.4, py); }
+      g.stroke(); }
   }
   // --- Juan León Mallorquín (dibujado a partir de fotos): la parroquia del Sagrado Corazón, color salmón con guardas amarillas, el frontón
   // grande casi hasta el piso con el medallón del Sagrado Corazón, el portal en arco y la torre de tres cuerpos con ventanas gemelas y la
