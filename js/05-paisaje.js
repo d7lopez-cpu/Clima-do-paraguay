@@ -1332,6 +1332,7 @@
     'Presidente Franco': mondayEsc,                                  // los Saltos del Monday
     'Fernando de la Mora': medallaEsc,                               // la parroquia Medalla Milagrosa
     'Santa Rita': santaRitaEsc,                                      // los campos de soja, trigo, girasol y maíz, con tractores
+    'Juan León Mallorquín': mallorquinEsc,                            // la parroquia del Sagrado Corazón y el Tajy Ka'arendy
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
@@ -3902,6 +3903,106 @@
       if (s0 === 0.14) copasPerfil(g, eW * 0.02, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
       s0 = s1;
     }
+  }
+  // --- Juan León Mallorquín (dibujado a partir de fotos): la parroquia del Sagrado Corazón, color salmón con guardas amarillas, el frontón
+  // grande casi hasta el piso con el medallón del Sagrado Corazón, el portal en arco y la torre de tres cuerpos con ventanas gemelas y la
+  // aguja rosada; y a la izquierda el Tajy Ka'arendy, el lapacho de 300 años: tronco altísimo, ramas finas y pocas flores rosadas arriba,
+  // sobre su montículo de tierra colorada con el cartel ---
+  function mallorquinEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito(), base = altColina(x) + eH * 0.03, y0 = base - h * 1.75;
+    hitoPre('mallorquin', x - h * 2.5, y0, h * 4.8, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarMallorquin(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarMallorquin(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV, cruz } = herrHito(g, h);
+    const salmon = paredHito('#f4a37c', noche, kNb, T), lado = oscuro(salmon, 0.15), amarillo = paredHito('#ecd060', noche, kNb, T), amaOsc = oscuro(amarillo, 0.18);
+    const marcoP = mezcla(mezcla('#b5775c', T[1], 0.1), NOCHE_HITO, noche * 0.3), aguja = paredHito('#e8a385', noche, kNb, T);
+    const vano = noche > 0.3 ? luzHito(noche) : mezcla('#2c2a31', salmon, 0.1), blanco = paredHito('#f6f3ec', noche, kNb, T);
+    const cx = x + h * 0.2, fw = h * 0.95, x1 = cx - fw / 2, x2 = cx + fw / 2, yE = base - h * 0.13, yA = base - h * 0.6;
+    if (noche > 0.05) { halo(g, cx - h * 0.1, base - h * 0.5, h * 1.3, 0.3 * noche); }
+    lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
+    // el arbolado grande detrás, a la derecha
+    copasPerfil(g, x2 - h * 0.05, x2 + h * 0.75, px => base - h * (0.55 + 0.08 * Math.sin(px * 0.11)), h, T, 91, base, 7);
+    // la nave que se ve de costado, más oscura, con sus pilastras amarillas
+    { const xd = x2 + h * 0.26, yd = yE - h * 0.02;
+      g.fillStyle = lado; g.beginPath(); g.moveTo(x2, base); g.lineTo(x2, yE); g.lineTo(xd, yd); g.lineTo(xd, base); g.closePath(); g.fill();
+      g.fillStyle = mezcla(mezcla('#a65a40', T[1], 0.12), NOCHE_HITO, noche * 0.4); g.beginPath(); g.moveTo(x2, yE); g.lineTo(cx, yA); g.lineTo(cx + h * 0.09, yA + h * 0.025); g.lineTo(xd, yd); g.closePath(); g.fill();   // el techo de tejas que se aleja, apenas asomando
+      g.fillStyle = amaOsc; for (const k of [0.45, 0.95]) g.fillRect(x2 + (xd - x2) * k - h * 0.012, yE + (yd - yE) * k, h * 0.024, base - yE);
+      g.fillStyle = vano; arcoV(x2 + (xd - x2) * 0.7, base - h * 0.02, h * 0.05, h * 0.08); }
+    // el frontón grande: la pared salmón, la guarda amarilla de afuera y la de adentro, y las pilastras de las esquinas
+    g.fillStyle = salmon; g.beginPath(); g.moveTo(x1, base); g.lineTo(x1, yE); g.lineTo(cx, yA); g.lineTo(x2, yE); g.lineTo(x2, base); g.closePath(); g.fill();
+    g.strokeStyle = amarillo; g.lineJoin = 'miter'; g.lineWidth = Math.max(1, h * 0.03); g.beginPath(); g.moveTo(x1 - h * 0.03, yE + h * 0.012); g.lineTo(cx, yA - h * 0.012); g.lineTo(x2 + h * 0.03, yE + h * 0.012); g.stroke();
+    const yP = yA + h * 0.075, xi1 = x1 + fw * 0.13, xi2 = x2 - fw * 0.13, yPi = yE + h * 0.02 + (yA - yE) * 0.13;
+    g.lineWidth = Math.max(0.8, h * 0.02); g.beginPath(); g.moveTo(xi1, yPi + (base - yE) * 0.0 + h * 0.06); g.lineTo(cx, yP); g.lineTo(xi2, yPi + h * 0.06); g.stroke();   // el frontón de adentro
+    rect(x1 - h * 0.01, yE, h * 0.04, base - yE, amarillo); rect(x2 - h * 0.03, yE, h * 0.04, base - yE, amarillo);
+    // el medallón del Sagrado Corazón: aro amarillo, fondo crema y la figura con los brazos abiertos y el corazón
+    { const my = base - h * 0.37, mr = h * 0.068;
+      g.fillStyle = amarillo; g.beginPath(); g.arc(cx, my, mr + h * 0.014, 0, 6.283); g.fill();
+      g.fillStyle = noche > 0.3 ? '#fff0cf' : mezcla('#f3ead6', T[1], 0.1); g.beginPath(); g.arc(cx, my, mr, 0, 6.283); g.fill();
+      const fig = mezcla('#9a7a62', NOCHE_HITO, noche * 0.2);
+      g.fillStyle = fig; g.beginPath(); g.arc(cx, my - mr * 0.45, mr * 0.17, 0, 6.283); g.fill();
+      g.beginPath(); g.moveTo(cx - mr * 0.18, my - mr * 0.25); g.lineTo(cx + mr * 0.18, my - mr * 0.25); g.lineTo(cx + mr * 0.32, my + mr * 0.75); g.lineTo(cx - mr * 0.32, my + mr * 0.75); g.closePath(); g.fill();
+      g.strokeStyle = fig; g.lineWidth = Math.max(0.5, mr * 0.12); g.beginPath(); g.moveTo(cx - mr * 0.15, my - mr * 0.15); g.lineTo(cx - mr * 0.5, my + mr * 0.15); g.moveTo(cx + mr * 0.15, my - mr * 0.15); g.lineTo(cx + mr * 0.5, my + mr * 0.15); g.stroke();
+      g.fillStyle = mezcla('#c8302c', NOCHE_HITO, noche * 0.2); g.beginPath(); g.arc(cx, my - mr * 0.02, mr * 0.11, 0, 6.283); g.fill(); }
+    // el portal grande en arco: el marco más oscuro y el vano
+    { const pw = fw * 0.4, ph = h * 0.26;
+      g.fillStyle = marcoP; arcoV(cx, base, pw + h * 0.05, ph + h * 0.03);
+      g.fillStyle = claro(salmon, 0.06); g.fillRect(cx - pw / 2 - h * 0.025, base - h * 0.012, pw + h * 0.05, h * 0.012);
+      g.fillStyle = vano; arcoV(cx, base, pw, ph);
+      if (noche < 0.3) { g.fillStyle = mezcla('#4a4650', salmon, 0.1); g.fillRect(cx - pw * 0.3, base - ph * 0.62, pw * 0.6, ph * 0.62); } }
+    // la torre de la izquierda, desde el piso: la puertita en arco, tres cuerpos con ventanas gemelas, cornisas amarillas y la aguja rosada
+    { const tx = x1 + fw * 0.2, tw = h * 0.25, tt = base - h * 1.0, cuerpo = (tt - (base - h * 0.5)) / 3;
+      rect(tx - tw / 2, tt, tw, base - tt, salmon); rect(tx + tw / 2 - tw * 0.16, tt, tw * 0.16, base - tt, lado);
+      rect(tx - tw / 2, tt, h * 0.018, base - tt, amarillo); rect(tx + tw / 2 - h * 0.018, tt, h * 0.018, base - tt, amaOsc);
+      g.fillStyle = marcoP; arcoV(tx - tw * 0.05, base, tw * 0.5, h * 0.17); g.fillStyle = vano; arcoV(tx - tw * 0.05, base, tw * 0.38, h * 0.15);
+      rect(tx - tw / 2 - h * 0.012, base - h * 0.5, tw + h * 0.024, h * 0.02, amarillo);
+      for (let k = 0; k < 3; k++) {
+        const yb = base - h * 0.5 + cuerpo * k, yt = yb + cuerpo;
+        for (const s of [-1, 1]) { g.fillStyle = vano; arcoV(tx + s * tw * 0.19 - tw * 0.04, yb - (yb - yt) * 0.18, tw * 0.17, (yb - yt) * 0.6); }
+        rect(tx - tw / 2 - h * 0.014, yt - h * 0.01, tw + h * 0.028, h * 0.022, amarillo);
+      }
+      const ya = tt - h * 0.3;
+      g.fillStyle = aguja; g.beginPath(); g.moveTo(tx - tw * 0.45, tt - h * 0.01); g.lineTo(tx, ya); g.lineTo(tx + tw * 0.45, tt - h * 0.01); g.closePath(); g.fill();
+      g.fillStyle = oscuro(aguja, 0.18); g.beginPath(); g.moveTo(tx + tw * 0.1, tt - h * 0.01); g.lineTo(tx, ya); g.lineTo(tx + tw * 0.45, tt - h * 0.01); g.closePath(); g.fill();
+      rect(tx - tw * 0.5, tt - h * 0.025, tw, h * 0.02, amarillo);
+      cruz(tx, ya, ya - h * 0.13, h * 0.035, mezcla('#e9e6df', NOCHE_HITO, noche * 0.3)); }
+    // la plaza: el murito blanco bajo y los postes blancos de adelante
+    rect(x1 - h * 0.2, base - h * 0.035, h * 0.16, h * 0.035, blanco); rect(x2 + h * 0.08, base - h * 0.035, h * 0.55, h * 0.035, blanco);
+    g.fillStyle = blanco; for (let i = 0; i < 6; i++) { const px = x1 - h * 0.16 + i * h * 0.24 + (i > 2 ? fw * 0.55 : 0); if (Math.abs(px - cx) < fw * 0.28) continue; g.fillRect(px, base - h * 0.085, h * 0.022, h * 0.085); }
+    // el Tajy Ka'arendy
+    tajyKaarendy(g, x - h * 0.76, base + h * 0.01, h, noche, kNb, T);
+  }
+  function tajyKaarendy(g, tx, yb, h, noche, kNb, T) {
+    const tierra = mezcla(mezcla('#b5512f', T[1], 0.15), NOCHE_HITO, noche * 0.5), corteza = mezcla(mezcla('#6b5a4c', T[1], 0.12), NOCHE_HITO, noche * 0.45);
+    const flor = mezcla(mezcla('#e58bb0', T[1], 0.1), NOCHE_HITO, noche * 0.45), R = semilla(300);
+    // el montículo de tierra colorada con los postecitos blancos y el cartel naranja con el sol
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(tx - h * 0.42, yb); g.quadraticCurveTo(tx - h * 0.3, yb - h * 0.09, tx - h * 0.12, yb - h * 0.1); g.lineTo(tx + h * 0.14, yb - h * 0.1); g.quadraticCurveTo(tx + h * 0.32, yb - h * 0.09, tx + h * 0.44, yb); g.closePath(); g.fill();
+    const blanco = mezcla('#f4f1ea', NOCHE_HITO, noche * 0.4);
+    g.fillStyle = blanco; for (const d of [-0.3, 0.3]) g.fillRect(tx + h * d - h * 0.012, yb - h * 0.11, h * 0.024, h * 0.06);
+    { const sx = tx - h * 0.02, sw = h * 0.22, sh = h * 0.09, sy = yb - h * 0.1 - sh * 0.6;
+      g.fillStyle = mezcla('#5a4a3c', NOCHE_HITO, noche * 0.4); g.fillRect(sx - sw * 0.35, sy + sh, h * 0.012, h * 0.04); g.fillRect(sx + sw * 0.32, sy + sh, h * 0.012, h * 0.04);
+      const gr = g.createLinearGradient(sx - sw / 2, 0, sx + sw / 2, 0); gr.addColorStop(0, mezcla('#d8442a', NOCHE_HITO, noche * 0.35)); gr.addColorStop(0.6, mezcla('#f39a2a', NOCHE_HITO, noche * 0.35)); gr.addColorStop(1, mezcla('#f6c94a', NOCHE_HITO, noche * 0.35));
+      g.fillStyle = gr; g.fillRect(sx - sw / 2, sy, sw, sh);
+      g.fillStyle = mezcla('#fff1b0', NOCHE_HITO, noche * 0.3); g.beginPath(); g.arc(sx + sw * 0.18, sy + sh * 0.95, sh * 0.45, Math.PI, 0); g.fill();
+      g.fillStyle = mezcla('#ffffff', NOCHE_HITO, noche * 0.3); g.fillRect(sx - sw * 0.42, sy + sh * 0.2, sw * 0.45, Math.max(0.5, sh * 0.12)); g.fillRect(sx - sw * 0.42, sy + sh * 0.42, sw * 0.32, Math.max(0.5, sh * 0.1)); }
+    // el tronco altísimo y apenas torcido, que se afina hacia arriba
+    const top = yb - h * 1.2, bx = tx + h * 0.02, kx = tx - h * 0.03;
+    g.fillStyle = corteza; g.beginPath(); g.moveTo(bx - h * 0.06, yb - h * 0.09); g.quadraticCurveTo(kx - h * 0.045, yb - h * 0.6, kx - h * 0.022, top); g.lineTo(kx + h * 0.022, top); g.quadraticCurveTo(kx + h * 0.035, yb - h * 0.6, bx + h * 0.05, yb - h * 0.09); g.closePath(); g.fill();
+    g.fillStyle = oscuro(corteza, 0.2); g.beginPath(); g.moveTo(bx + h * 0.012, yb - h * 0.09); g.quadraticCurveTo(kx + h * 0.012, yb - h * 0.6, kx + h * 0.006, top); g.lineTo(kx + h * 0.018, top); g.quadraticCurveTo(kx + h * 0.035, yb - h * 0.6, bx + h * 0.05, yb - h * 0.09); g.closePath(); g.fill();
+    // las ramas: se abren desde arriba en abanico, se dividen y terminan en ramitas finas; en las puntas, pocas flores rosadas
+    const puntas = [];
+    const rama = (x0, y0, ang, L, w, n) => {
+      const x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L;
+      g.strokeStyle = corteza; g.lineCap = 'round'; g.lineWidth = Math.max(0.4, w); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + Math.sin(ang) * L * 0.12, (y0 + y1) / 2, x1, y1); g.stroke();
+      if (n <= 2) puntas.push([x1, y1]); if (n <= 0) return;
+      const sesgo = (R() - 0.5) * 0.3;                               // ramificación despareja, como la del árbol viejo
+      rama(x1, y1, ang - 0.28 - R() * 0.3 + sesgo, L * (0.55 + R() * 0.25), w * 0.62, n - 1);
+      if (R() < 0.85) rama(x1, y1, ang + 0.25 + R() * 0.3 + sesgo, L * (0.55 + R() * 0.25), w * 0.62, n - 1);
+    };
+    for (const [a, l, yy] of [[-2.55, 0.2, 0.12], [-2.2, 0.26, 0.03], [-1.8, 0.24, 0], [-1.4, 0.2, 0], [-1.0, 0.26, 0.04], [-0.62, 0.2, 0.14]]) rama(kx, top + h * yy, a, h * l, h * 0.03, 3);
+    g.fillStyle = flor; g.beginPath();
+    puntas.forEach(([px, py], i) => { if (i % 6 === 5) return; for (let j = 0; j < 4; j++) { const r = h * (0.015 + R() * 0.013), qx = px + (R() - 0.5) * h * 0.06, qy = py + (R() - 0.3) * h * 0.04; g.moveTo(qx + r, qy); g.arc(qx, qy, r, 0, 6.283); } });
+    g.fill();
+    g.fillStyle = claro(flor, 0.15); g.beginPath(); puntas.forEach(([px, py], i) => { if (i % 2) return; const r = h * 0.012; g.moveTo(px + r, py - r); g.arc(px, py - r, r, 0, 6.283); }); g.fill();
   }
   // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
   // guardas bordó, el frontón bajo, el gran ventanal en abanico, el pórtico de tres arcos sobre columnas rayadas, el mural azul de la
