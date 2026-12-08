@@ -1638,11 +1638,14 @@
         g.fillStyle = hueco; arcoV(cx, base, Math.abs(paso) * 0.64, h * 0.13);
         g.fillStyle = vidrio; arcoV(cx, yP - h * 0.02, Math.abs(paso) * 0.42, h * 0.1);
         rect(cx - Math.abs(paso) * 0.32, yP - h * 0.025, Math.abs(paso) * 0.64, h * 0.008, luzC);     // el balconcito
+        const px = xi + paso * k; rect(px - h * 0.005, yW + h * 0.012, h * 0.01, base - yW - h * 0.012, luzC);   // las pilastras entre arco y arco
+        rect(px + h * 0.004 * Math.sign(paso), yW + h * 0.012, h * 0.003, base - yW - h * 0.012, raya);
       }
     }
     rect(x - w / 2, yP - h * 0.006, w, h * 0.014, luzC);
     rect(x - w / 2, yP + h * 0.008, w, h * 0.006, raya);
     rect(x - w / 2, yW, w, h * 0.012, raya);
+    rect(x - w / 2, yW + h * 0.012, w, h * 0.008, oscuro(pared, 0.18));                         // la sombra que tira la cornisa
     balaustrada(x - w / 2, x + w / 2, yW);
     // los pabellones de las puntas, apenas más altos, con frontón
     for (const s of [-1, 1]) {
@@ -1718,7 +1721,7 @@
     g.fillStyle = sombra;
     for (let px = xa + h * 0.2; px < xb; px += h * 0.3) if (Math.abs(px - pA) > h * 0.1 && Math.abs(px - pB) > h * 0.1) g.fillRect(px - h * 0.012, yTab(px), h * 0.024, yAgua - yTab(px) + 2);
     // los tirantes en abanico, de la punta de cada torre al tablero
-    g.strokeStyle = tirante; g.lineWidth = Math.max(0.45, h * 0.006); g.globalAlpha = 0.8; g.beginPath();
+    g.strokeStyle = tirante; g.lineWidth = Math.max(0.55, h * 0.008); g.globalAlpha = 0.92; g.beginPath();
     for (const px of [pA, pB]) for (let k = 1; k <= 7; k++) for (const s of [-1, 1]) {
       const d = s * h * (0.12 + k * 0.105), ya = yTab(px) - alto * (0.97 - k * 0.035);
       g.moveTo(px, ya); g.lineTo(px + d, yTab(px + d));
@@ -1735,8 +1738,10 @@
     // las dos torres: finas, se angostan hacia arriba
     for (const px of [pA, pB]) {
       const yb = yAgua + 2, yt = yTab(px) - alto;
-      g.fillStyle = hormigon; g.beginPath(); g.moveTo(px - h * 0.03, yb); g.lineTo(px - h * 0.016, yt); g.lineTo(px + h * 0.016, yt); g.lineTo(px + h * 0.03, yb); g.closePath(); g.fill();
-      g.fillStyle = sombra; g.fillRect(px + h * 0.004, yt, h * 0.012, yb - yt);
+      g.fillStyle = hormigon; g.beginPath(); g.moveTo(px - h * 0.038, yb); g.lineTo(px - h * 0.02, yt); g.lineTo(px + h * 0.02, yt); g.lineTo(px + h * 0.038, yb); g.closePath(); g.fill();
+      g.fillStyle = sombra; g.beginPath(); g.moveTo(px + h * 0.006, yt); g.lineTo(px + h * 0.02, yt); g.lineTo(px + h * 0.038, yb); g.lineTo(px + h * 0.01, yb); g.closePath(); g.fill();
+      g.fillStyle = claro(hormigon, 0.25); g.beginPath(); g.moveTo(px - h * 0.02, yt); g.lineTo(px - h * 0.012, yt); g.lineTo(px - h * 0.024, yb); g.lineTo(px - h * 0.038, yb); g.closePath(); g.fill();
+      g.fillStyle = oscuro(hormigon, 0.12); g.fillRect(px - h * 0.022, yt - h * 0.012, h * 0.044, h * 0.014);                  // el remate de la torre
       g.fillRect(px - h * 0.03, yTab(px) + grosor, h * 0.06, h * 0.012);                                  // la viga bajo el tablero
     }
     if (noche > 0.3) {                                              // los faroles del puente, en fila
@@ -1858,19 +1863,30 @@
       }
     }
     // el arco: una franja de hormigón en parábola, más gruesa en los apoyos
-    const yArc = (px, k) => { const u = (px - x) / S; return yT + grosor + h * 0.02 + (yS - yT - grosor - h * 0.02) * u * u + k * (0.06 + 0.04 * u * u) * h; };
+    const yArc = (px, k) => { const u = (px - x) / S; return yT + grosor + h * 0.02 + (yS - yT - grosor - h * 0.02) * u * u + k * (0.075 + 0.06 * u * u) * h; };
     g.fillStyle = hormigon; g.beginPath();
     for (let i = 0; i <= 40; i++) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 0)); }
     for (let i = 40; i >= 0; i--) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 1)); }
     g.closePath(); g.fill();
-    g.strokeStyle = sombra; g.lineWidth = Math.max(0.6, h * 0.014); g.beginPath();
+    g.fillStyle = oscuro(hormigon, 0.18); g.beginPath();                // el intradós, en sombra: el arco tiene cuerpo
+    for (let i = 0; i <= 40; i++) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 0.62)); }
+    for (let i = 40; i >= 0; i--) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 1)); }
+    g.closePath(); g.fill();
+    g.strokeStyle = claro(hormigon, 0.25); g.lineWidth = Math.max(0.5, h * 0.008); g.beginPath();   // la arista de arriba, con luz
+    for (let i = 0; i <= 40; i++) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 0.05)); }
+    g.stroke();
+    g.strokeStyle = sombra; g.lineWidth = Math.max(0.6, h * 0.012); g.beginPath();
     for (let i = 0; i <= 40; i++) { const px = xL + 2 * S * i / 40; g.lineTo(px, yArc(px, 1)); }
     g.stroke();
+    for (const s2 of [-1, 1]) {                                     // los estribos donde el arco se apoya en la roca
+      const ex2 = x + s2 * S; g.fillStyle = oscuro(hormigon, 0.08); g.beginPath();
+      g.moveTo(ex2 - s2 * h * 0.06, yArc(ex2 - s2 * h * 0.06, 0) - h * 0.01); g.lineTo(ex2 + s2 * h * 0.08, yArc(ex2, 0) - h * 0.03); g.lineTo(ex2 + s2 * h * 0.1, yS + h * 0.05); g.lineTo(ex2 - s2 * h * 0.04, yS + h * 0.05); g.closePath(); g.fill();
+    }
     // las columnas entre el arco y el tablero, y las pilas sobre las barrancas
     g.fillStyle = hormigon;
-    for (let k = -6; k <= 6; k++) { if (Math.abs(k) < 2) continue; const px = x + k * S / 7; g.fillRect(px - h * 0.012, yT, h * 0.024, yArc(px, 0) - yT + 1); }
+    for (let k = -6; k <= 6; k++) { if (Math.abs(k) < 2) continue; const px = x + k * S / 7; g.fillRect(px - h * 0.015, yT, h * 0.03, yArc(px, 0) - yT + 1); }
     g.fillStyle = sombra;
-    for (let k = -6; k <= 6; k++) { if (Math.abs(k) < 2) continue; const px = x + k * S / 7; g.fillRect(px + h * 0.004, yT + grosor, h * 0.008, yArc(px, 0) - yT - grosor); }
+    for (let k = -6; k <= 6; k++) { if (Math.abs(k) < 2) continue; const px = x + k * S / 7; g.fillRect(px + h * 0.004, yT + grosor, h * 0.011, yArc(px, 0) - yT - grosor); g.fillRect(px - h * 0.022, yArc(px, 0) - h * 0.008, h * 0.044, h * 0.01); }   // y la zapata sobre el arco
     g.fillStyle = sombra;                                           // las pilas cortas del tablero sobre las mesetas
     for (let px = eW * 0.01; px < eW; px += h * 0.26) if (Math.abs(px - x) > S + h * 0.3) g.fillRect(px - h * 0.014, yT, h * 0.028, yM - yT + h * 0.02);
     // el tablero, de punta a punta, con la baranda
@@ -3397,23 +3413,46 @@
     const nB = 10;
     for (let k = 0; k < nB; k++) {
       const p1 = xm + (xb - xm) * k / nB, p2 = xm + (xb - xm) * (k + 1) / nB, bw = p2 - p1;
-      g.fillStyle = hormigon; g.beginPath(); g.moveTo(p1, cresta(p1)); g.lineTo(p2, cresta(p2)); g.lineTo(p2, yP); g.lineTo(p1, yP); g.closePath(); g.fill();
+      const gr = g.createLinearGradient(0, cresta(p1), 0, yP); gr.addColorStop(0, claro(hormigon, 0.08)); gr.addColorStop(1, oscuro(hormigon, 0.1));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(p1, cresta(p1)); g.lineTo(p2, cresta(p2)); g.lineTo(p2, yP); g.lineTo(p1, yP); g.closePath(); g.fill();
       g.fillStyle = somb; g.beginPath(); g.moveTo(p1, cresta(p1)); g.lineTo(p1 + bw * 0.2, cresta(p1 + bw * 0.2)); g.lineTo(p1 + bw * 0.3, yP); g.lineTo(p1, yP); g.closePath(); g.fill();
+      g.fillStyle = oscuro(somb, 0.12); g.fillRect(p1, cresta(p1), Math.max(0.6, bw * 0.04), yP - cresta(p1));                     // la junta entre bloques
+      g.fillStyle = claro(hormigon, 0.16); g.beginPath(); g.moveTo(p1 + bw * 0.2, cresta(p1 + bw * 0.2)); g.lineTo(p1 + bw * 0.25, cresta(p1 + bw * 0.25)); g.lineTo(p1 + bw * 0.35, yP); g.lineTo(p1 + bw * 0.3, yP); g.closePath(); g.fill();   // la arista con luz
       const tx = p1 + bw * 0.64, top = cresta(tx) + alto(tx) * 0.1, bot = yP - alto(tx) * 0.2, tw = bw * 0.34;
-      g.fillStyle = tubo; g.beginPath(); g.moveTo(tx - tw / 2, top); g.lineTo(tx + tw / 2, top); g.lineTo(tx + tw / 2 + bw * 0.08, bot); g.lineTo(tx - tw / 2 + bw * 0.08, bot); g.closePath(); g.fill();
-      g.fillStyle = claro(tubo, 0.3); g.beginPath(); g.moveTo(tx - tw / 2, top); g.lineTo(tx - tw * 0.25, top); g.lineTo(tx - tw * 0.25 + bw * 0.08, bot); g.lineTo(tx - tw / 2 + bw * 0.08, bot); g.closePath(); g.fill();
+      // el tubo de presión: redondo (luz a la izquierda, sombra a la derecha) con sus anillos de refuerzo
+      const gt = g.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0); gt.addColorStop(0, claro(tubo, 0.35)); gt.addColorStop(0.35, claro(tubo, 0.12)); gt.addColorStop(1, oscuro(tubo, 0.3));
+      g.fillStyle = gt; g.beginPath(); g.moveTo(tx - tw / 2, top); g.lineTo(tx + tw / 2, top); g.lineTo(tx + tw / 2 + bw * 0.08, bot); g.lineTo(tx - tw / 2 + bw * 0.08, bot); g.closePath(); g.fill();
+      g.strokeStyle = oscuro(tubo, 0.25); g.lineWidth = Math.max(0.4, h * 0.005); g.beginPath();
+      for (let v = 0.12; v < 1; v += 0.14) { const yy = top + (bot - top) * v, dx = bw * 0.08 * v; g.moveTo(tx - tw / 2 + dx, yy); g.quadraticCurveTo(tx + dx, yy + tw * 0.12, tx + tw / 2 + dx, yy); }
+      g.stroke();
       rect(tx - tw * 0.7, top - alto(tx) * 0.04, tw * 1.4, alto(tx) * 0.05, oscuro(hormigon, 0.1));
+      rect(tx - tw * 0.7, top - alto(tx) * 0.04, tw * 1.4, Math.max(0.5, alto(tx) * 0.012), claro(hormigon, 0.12));
     }
     g.fillStyle = claro(hormigon, 0.1); g.beginPath(); g.moveTo(xm - h * 0.02, cresta(xm) - h * 0.04); g.lineTo(xb + h * 0.02, cresta(xb) - h * 0.025); g.lineTo(xb + h * 0.02, cresta(xb)); g.lineTo(xm - h * 0.02, cresta(xm)); g.closePath(); g.fill();   // el coronamiento
     // la casa de máquinas al pie, con sus ventanales
     g.fillStyle = oscuro(hormigon, 0.06); g.beginPath(); g.moveTo(xm, yP - h * 0.14); g.lineTo(xb, yP - h * 0.09); g.lineTo(xb, yP); g.lineTo(xm, yP); g.closePath(); g.fill();
+    g.fillStyle = claro(hormigon, 0.14); g.beginPath(); g.moveTo(xm, yP - h * 0.155); g.lineTo(xb, yP - h * 0.1); g.lineTo(xb, yP - h * 0.09); g.lineTo(xm, yP - h * 0.14); g.closePath(); g.fill();   // la cornisa del techo
+    g.fillStyle = oscuro(hormigon, 0.2); g.beginPath(); g.moveTo(xm, yP - h * 0.03); g.lineTo(xb, yP - h * 0.025); g.lineTo(xb, yP); g.lineTo(xm, yP); g.closePath(); g.fill();   // el zócalo, mojado
     g.fillStyle = noche > 0.3 ? luzHito(noche, 0.9) : mezcla('#3c4a60', hormigon, 0.3);
     for (let px = xm + h * 0.03; px < xb - h * 0.04; px += h * 0.07) { const u = (px - xm) / (xb - xm); g.fillRect(px, yP - h * (0.105 - 0.035 * u), h * 0.04 * (1 - u * 0.3), h * 0.05 * (1 - u * 0.4)); }
     // el vertedero a la izquierda: la rampa con sus canales, que se curva al final en el salto de esquí
     g.fillStyle = oscuro(hormigon, 0.04); g.beginPath(); g.moveTo(xa, cresta(xm) + h * 0.04); g.lineTo(xm, cresta(xm)); g.lineTo(xm, yP - h * 0.02); g.quadraticCurveTo(xa + (xm - xa) * 0.4, yP + h * 0.01, xa + (xm - xa) * 0.12, yP - h * 0.1); g.lineTo(xa, yP - h * 0.06); g.closePath(); g.fill();
-    g.strokeStyle = somb; g.lineWidth = Math.max(0.6, h * 0.016); g.beginPath();
-    for (let k = 0; k <= 3; k++) { const u = k / 3, px = xa + (xm - xa) * (0.08 + u * 0.9); g.moveTo(px, cresta(xm) + h * 0.03); g.quadraticCurveTo(px, yP - h * 0.06, px - (xm - xa) * 0.18 * (1 - u), yP - h * 0.05); }
-    g.stroke();
+    {                                                               // los tres canales: el piso claro que baja y se curva, entre los muros
+      const muroV = (u, v) => { const px = xa + (xm - xa) * (0.08 + u * 0.9), p0 = [px, cresta(xm) + h * 0.03], p1 = [px, yP - h * 0.06], p2 = [px - (xm - xa) * 0.18 * (1 - u), yP - h * 0.05]; return [0, 1].map(i => (1 - v) * (1 - v) * p0[i] + 2 * (1 - v) * v * p1[i] + v * v * p2[i]); };
+      for (let k = 0; k < 3; k++) {
+        const gr = g.createLinearGradient(0, cresta(xm), 0, yP); gr.addColorStop(0, claro(hormigon, 0.18)); gr.addColorStop(0.7, hormigon); gr.addColorStop(1, oscuro(hormigon, 0.15));
+        g.fillStyle = gr; g.beginPath();
+        for (let i = 0; i <= 12; i++) { const [px, py] = muroV(k / 3, i / 12); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+        for (let i = 12; i >= 0; i--) { const [px, py] = muroV((k + 1) / 3, i / 12); g.lineTo(px, py); }
+        g.closePath(); g.fill();
+        g.strokeStyle = oscuro(hormigon, 0.12); g.lineWidth = Math.max(0.4, h * 0.005); g.beginPath();   // las juntas del piso
+        for (let i = 1; i < 6; i++) { const v = i / 6, [a1, b1] = muroV(k / 3, v), [a2, b2] = muroV((k + 1) / 3, v); g.moveTo(a1, b1); g.lineTo(a2, b2); }
+        g.stroke();
+      }
+      g.strokeStyle = somb; g.lineWidth = Math.max(0.7, h * 0.02); g.beginPath();
+      for (let k = 0; k <= 3; k++) { for (let i = 0; i <= 12; i++) { const [px, py] = muroV(k / 3, i / 12); i ? g.lineTo(px, py) : g.moveTo(px, py); } }
+      g.stroke();
+    }
     rect(xa, cresta(xm) - h * 0.02, xm - xa, h * 0.05, claro(hormigon, 0.05));
     g.fillStyle = somb; for (let k = 0; k < 14; k++) g.fillRect(xa + h * 0.01 + k * (xm - xa) / 14, cresta(xm) - h * 0.005, (xm - xa) / 14 * 0.6, h * 0.025);   // las compuertas
     // las luces: faroles del coronamiento; viernes y sábado, la Iluminación Monumental
@@ -3456,6 +3495,11 @@
     g.strokeStyle = oscuro(roca, 0.16); g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); for (let px = xa + h * 0.04; px < xb; px += h * 0.07) { g.moveTo(px, borde(px) + h * 0.02); g.lineTo(px + h * 0.01, yAgua); } g.stroke();   // las columnas de basalto
     g.fillStyle = oscuro(roca, 0.28); for (let k = 0; k < 26; k++) { const px = xa - h * 0.1 + R() * (xb - xa + h * 0.2), py = borde(px) + h * 0.03 + R() * (yAgua - borde(px) - h * 0.05); g.fillRect(px, py, h * (0.05 + R() * 0.1), Math.max(0.6, h * 0.012)); }   // los estratos
     g.fillStyle = claro(roca, 0.14); for (let k = 0; k < 14; k++) { const px = xa + R() * (xb - xa), py = borde(px) + R() * (yAgua - borde(px)); g.fillRect(px, py - h * 0.01, h * (0.03 + R() * 0.05), Math.max(0.5, h * 0.008)); }
+    { const tc = mezcla(mezcla('#a4472c', T[1], 0.15), NOCHE_HITO, noche * 0.5);       // la tierra colorada bajo la selva, en el borde del cañón
+      g.fillStyle = tc; g.beginPath(); izq.slice(0, 2).forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py));
+      for (let px = xa; px <= xb; px += h * 0.04) g.lineTo(px, borde(px) + h * (0.035 + 0.012 * Math.sin(px * 0.7)));
+      der.slice(0, 2).reverse().forEach(([px, py]) => g.lineTo(px, py)); for (let px = xb; px >= xa; px -= h * 0.04) g.lineTo(px, borde(px) - h * 0.005); g.closePath(); g.fill();
+      g.fillStyle = oscuro(tc, 0.25); for (let px = xa; px < xb; px += h * 0.09) g.fillRect(px, borde(px) + h * 0.03, h * 0.012, h * (0.02 + 0.02 * Math.abs(Math.sin(px)))); }   // chorreaduras de tierra
     // las tres caídas: cortinas que se abren al caer, con bordes irregulares y franjas de espuma
     for (const [c, a] of caidas) {
       const x1 = eW * (c - a / 2), x2 = eW * (c + a / 2), y1 = borde((x1 + x2) / 2), alto = yAgua + 2 - y1;
@@ -3465,6 +3509,10 @@
       for (let k = 8; k >= 0; k--) { const v = k / 8; g.lineTo(x2 + v * h * 0.1 + Math.sin(k * 1.7 + c * 5) * h * 0.025, y1 + alto * v); }
       g.closePath(); g.fill();
       g.fillStyle = mezcla('#ffffff', agua, 0.35); for (let px = x1 + h * 0.012; px < x2; px += h * 0.028) g.fillRect(px, y1 + h * 0.01, Math.max(0.5, h * 0.008), alto * (0.55 + 0.4 * Math.abs(Math.sin(px))));
+      g.fillStyle = mezcla(azul, '#5f7f8c', 0.35); g.globalAlpha = 0.45; for (let px = x1 + h * 0.026; px < x2 - h * 0.01; px += h * 0.05) g.fillRect(px, y1 + alto * 0.08, Math.max(0.5, h * 0.01), alto * (0.25 + 0.3 * Math.abs(Math.cos(px * 1.3)))); g.globalAlpha = 1;
+      { const gc = g.createLinearGradient(x1, 0, x2, 0); gc.addColorStop(0, 'rgba(255,255,255,0)'); gc.addColorStop(0.5, `rgba(255,255,255,${0.45 - noche * 0.2})`); gc.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gc; g.fillRect(x1, y1 + alto * 0.2, x2 - x1, alto * 0.8); }
+      { const R2 = semilla(Math.round(c * 100)), esp = mezcla('#ffffff', agua, 0.15);                // la espuma que hierve al pie
+        g.fillStyle = esp; g.beginPath(); for (let k = 0; k < 9; k++) { const px = x1 - h * 0.08 + R2() * (x2 - x1 + h * 0.16), py = yAgua - h * (0.01 + R2() * 0.04), r = h * (0.025 + R2() * 0.03); g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); } g.fill(); }
       g.fillStyle = azul; g.beginPath(); g.ellipse((x1 + x2) / 2, y1, (x2 - x1) * 0.62, h * 0.018, 0, 0, 6.283); g.fill();   // el labio del río arriba
     }
     { const gr = g.createLinearGradient(0, yAgua - h * 0.2, 0, yAgua); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(255,255,255,${0.5 - noche * 0.25})`); g.fillStyle = gr; g.fillRect(xa - h * 0.3, yAgua - h * 0.2, xb - xa + h * 0.6, h * 0.2 + 2); }   // la bruma al pie
