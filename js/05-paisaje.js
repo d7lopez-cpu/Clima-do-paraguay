@@ -3826,8 +3826,9 @@
     { const y = yS(0.63), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
       if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
       tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
-    { const y = yS(0.5), k = h * 0.55 * esc(y), u = anim ? (t / 110000) % 1 : 0.5, px = eW * (0.565 - u * 0.1);   // en el borde del trigal, lejos de las ramas del lapacho
-      tractorHito(px, y, k, -1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
+    { // el que ara la chacra de tierra colorada, más al fondo: va y vuelve, y queda siempre por encima del techo del tractor del camino
+      const y = yS(0.21), k = h * 0.55 * esc(y), f = anim ? (t / 70000) % 2 : 0.5, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.56 - pos * 0.15);
+      tractorHito(px, y, k, ida ? -1 : 1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
   }
   function armarSantaRita(g, G, noche, kNb, T, yAgua) {
     const { h, yH, vx, vy } = G, yB = yAgua - eH * 0.058;
@@ -3884,7 +3885,7 @@
     copasPerfil(g, -eW * 0.03, eW * 1.03, px => yH - h * (0.07 + 0.03 * Math.sin(px * 0.05) ** 2), h * 0.55, T, 13, yH + h * 0.01, 2);
     // el mosaico de campos, de lo lejano a lo cercano: [hasta qué profundidad, [tipo, hasta qué fracción del ancho], ...]
     const FAJAS = [[0.12, [['trigo', 0.22], ['soja', 0.45], ['tierra', 0.58], ['maiz', 0.78], ['girasol', 1]]],
-                   [0.3, [['soja', 0.34], ['girasol', 0.62], ['trigo', 1]]],
+                   [0.3, [['soja', 0.34], ['tierra', 0.62], ['trigo', 1]]],   // en la tierra arada trabaja el tractor naranja
                    [0.56, [['maiz', 0.28], ['soja', 0.5], ['trigo', 1]]],
                    [0.66, null],                                       // el camino de tierra
                    [1.0, [['girasol', 0.45], ['soja', 1]]]];
