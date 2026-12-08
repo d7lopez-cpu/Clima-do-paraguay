@@ -4352,6 +4352,19 @@
       }
     }
     const vp = efectoActivo('viento') && !simple ? vientoVis() : 0;
+    const navidad = esp && document.documentElement.classList.contains('navidad');
+    const caacupe = esp && document.documentElement.classList.contains('caacupe');
+    { const pal = caacupe ? COL_MARIA : COL_NAV; if (COL_GUIR !== pal) { COL_GUIR = pal; eSprGuir = null; } }   // luces celeste y blanco el día de Caacupé
+    const cab = mezcla(T[3], '#000000', 0.3), fija = !anim || document.documentElement.classList.contains('navidad-quieta'), noche = 1 - kLuz;
+    if (navidad && !eSprGuir) eSprGuir = spritesGuirnalda();
+    const kPino = Math.min(eH / 215, eW / 385), xPino = Math.min(eW - 46 * kPino - 4, eW * 0.9), yEstrella = eH * 0.95 - 120 * kPino;
+    // las dos palmeras de la derecha van DETRÁS del lapacho (antes sus troncos atravesaban la copa), con sus luces y su guirnalda de Navidad
+    const pc = palmaEsc(eW * 0.92, yAgua - eH * 0.035, eH * 0.62, t + 400, T[3], vp, !anim, T[1]), pd = palmaEsc(eW * 0.84, yAgua - eH * 0.005, eH * 0.4, t + 1600, T[3], vp, !anim, T[1]);
+    if (navidad) {
+      lucesEspiral(pc, t + 500, fija, noche, eH * 0.018, yEstrella);                                // las dos palmeras de la derecha, arriba del pino
+      lucesEspiral(pd, t + 900, fija, noche, eH * 0.016, yEstrella);
+      guirnalda(pd, pc, 0.82, 0.66, t + 1300, noche, cab, 7, fija, kLuz, false);                   // y una guirnalda entre ellas
+    }
     {                                                               // el lapacho rosado de la orilla derecha, con sus flores caídas
       const os = 1 - kLuz, sL = Math.min(eH * 0.5, eW * 0.34), xL = eW * 0.79, yL = eH * 0.965;
       const flor = mezcla(mezcla(mezcla('#e8559f', '#5a1838', os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5);   // de noche: rosa oscuro, apenas azulado por la luna
@@ -4370,22 +4383,10 @@
       }
     }
     const pa = palmaEsc(eW * 0.08, yAgua - eH * 0.04, eH * 0.7, t, T[3], vp, !anim, T[1]), pb = palmaEsc(eW * 0.17, yAgua - eH * 0.01, eH * 0.44, t + 900, T[3], vp, !anim, T[1]);
-    const pc = palmaEsc(eW * 0.92, yAgua - eH * 0.035, eH * 0.62, t + 400, T[3], vp, !anim, T[1]), pd = palmaEsc(eW * 0.84, yAgua - eH * 0.005, eH * 0.4, t + 1600, T[3], vp, !anim, T[1]);
-    const navidad = esp && document.documentElement.classList.contains('navidad');
-    const caacupe = esp && document.documentElement.classList.contains('caacupe');
-    { const pal = caacupe ? COL_MARIA : COL_NAV; if (COL_GUIR !== pal) { COL_GUIR = pal; eSprGuir = null; } }   // luces celeste y blanco el día de Caacupé
     if (navidad) {                                                // Navidad: pino decorado, luces en espiral, guirnaldas (todo bajo «especiales»)
-      const cab = mezcla(T[3], '#000000', 0.3), fija = !anim || document.documentElement.classList.contains('navidad-quieta');
-      const noche = 1 - kLuz;
-      if (!eSprGuir) eSprGuir = spritesGuirnalda();
       guirnalda(pa, pb, 0.55, 0.8, t + 700, noche, cab, 2, fija, kLuz, true);                        // entre las palmeras de la izquierda: guirnalda con ñandutí
       lucesEspiral(pa, t, fija, noche, eH * 0.02);                                                   // palmera alta de la izquierda: luces en espiral
-      // el pino, en la orilla derecha sobre el pasto (delante de las palmeras, lejos del camino y del tronco del lapacho)
-      const kPino = Math.min(eH / 215, eW / 385), xPino = Math.min(eW - 46 * kPino - 4, eW * 0.9), yEstrella = eH * 0.95 - 120 * kPino;
-      lucesEspiral(pc, t + 500, fija, noche, eH * 0.018, yEstrella);                                // las dos palmeras de la derecha, arriba del pino
-      lucesEspiral(pd, t + 900, fija, noche, eH * 0.016, yEstrella);
-      guirnalda(pd, pc, 0.82, 0.66, t + 1300, noche, cab, 7, fija, kLuz, false);                   // y una guirnalda entre ellas
-      pinoNavidad(xPino, eH * 0.95, kPino, t, fija, kLuz, noche);
+      pinoNavidad(xPino, eH * 0.95, kPino, t, fija, kLuz, noche);   // el pino, en la orilla derecha sobre el pasto (delante de las palmeras y del lapacho)
     }
     ex.translate(-dxO, 0);
     // luciérnagas
