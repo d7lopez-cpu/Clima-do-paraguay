@@ -3820,10 +3820,10 @@
   }
   function santaRitaEsc(t, anim, kLuz, kNb, T, yAgua) {
     const noche = 1 - kLuz, G = geoSantaRita(), { h, yH, vx, vy } = G, y0 = yH - h * 0.35, yB = yAgua + 2;
-    hitoPre('santarita', eW * 0.02, y0, eW * 0.96, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
+    hitoPre('santarita', -eW * 0.03, y0, eW * 1.06, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
     const yS = s => yH + (yB - yH) * s, esc = y => (y - vy) / (yB - vy);
     // el tractor del camino de tierra, que va y viene levantando polvo, y el que trabaja el campo de trigo
-    { const y = yS(0.69), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = eW * (-0.06 + u * 1.12);
+    { const y = yS(0.69), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
       if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
       tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
     { const y = yS(0.55), k = h * 0.55 * esc(y), u = anim ? (t / 110000) % 1 : 0.5, px = eW * (0.565 - u * 0.1);   // en el borde del trigal, lejos de las ramas del lapacho
@@ -3838,7 +3838,7 @@
     const R = semilla(77);
     // cada campo: el color de base, las hileras y, en el borde de adelante, las plantas que se ven de cerca
     const campo = (tipo, u1, u2, y1, y2, s) => {
-      const k = esc(y2), xa = Math.max(eW * 0.02, xAt(u1, y2)), xb = Math.min(eW * 0.98, xAt(u2, y2));
+      const k = esc(y2), xa = Math.max(-eW * 0.03, xAt(u1, y2)), xb = Math.min(eW * 1.03, xAt(u2, y2));
       if (tipo === 'soja') {
         g.fillStyle = col('#6a9e3c', s); quad(u1, u2, y1, y2); g.fill();
         hileras(u1, u2, y1, y2, col('#4d7f2c', s), 0.016);
@@ -3880,8 +3880,8 @@
       }
     };
     // la cortina de monte del horizonte
-    g.fillStyle = col('#a2482c', 0); g.fillRect(eW * 0.02, yH - h * 0.01, eW * 0.96, yB - yH + h * 0.01);
-    copasPerfil(g, eW * 0.02, eW * 0.98, px => yH - h * (0.07 + 0.03 * Math.sin(px * 0.05) ** 2), h * 0.55, T, 13, yH + h * 0.01, 2);
+    g.fillStyle = col('#a2482c', 0); g.fillRect(-eW * 0.03, yH - h * 0.01, eW * 1.06, yB - yH + h * 0.01);
+    copasPerfil(g, -eW * 0.03, eW * 1.03, px => yH - h * (0.07 + 0.03 * Math.sin(px * 0.05) ** 2), h * 0.55, T, 13, yH + h * 0.01, 2);
     // el mosaico de campos, de lo lejano a lo cercano: [hasta qué profundidad, [tipo, hasta qué fracción del ancho], ...]
     const FAJAS = [[0.14, [['trigo', 0.22], ['soja', 0.45], ['tierra', 0.58], ['maiz', 0.78], ['girasol', 1]]],
                    [0.33, [['soja', 0.34], ['girasol', 0.62], ['trigo', 1]]],
@@ -3890,38 +3890,38 @@
                    [1.0, [['girasol', 0.45], ['soja', 1]]]];
     let s0 = 0;
     for (const [s1, campos] of FAJAS) {
-      const y1 = yS(s0), y2 = yS(s1), uL = uAt(eW * 0.02, y1), uR = uAt(eW * 0.98, y1);
+      const y1 = yS(s0), y2 = yS(s1), uL = uAt(-eW * 0.03, y1), uR = uAt(eW * 1.03, y1);
       if (!campos) {
-        g.fillStyle = col('#b55a36', s1); g.fillRect(eW * 0.02, y1, eW * 0.96, y2 - y1);
-        g.fillStyle = col('#c9774c', s1); for (const v of [0.3, 0.68]) g.fillRect(eW * 0.02, y1 + (y2 - y1) * v, eW * 0.96, Math.max(0.6, (y2 - y1) * 0.12));   // las huellas
-        g.fillStyle = col('#5e8a36', s1); g.fillRect(eW * 0.02, y1, eW * 0.96, Math.max(0.6, h * 0.008)); g.fillRect(eW * 0.02, y2 - Math.max(0.6, h * 0.01), eW * 0.96, Math.max(0.6, h * 0.01));
+        g.fillStyle = col('#b55a36', s1); g.fillRect(-eW * 0.03, y1, eW * 1.06, y2 - y1);
+        g.fillStyle = col('#c9774c', s1); for (const v of [0.3, 0.68]) g.fillRect(-eW * 0.03, y1 + (y2 - y1) * v, eW * 1.06, Math.max(0.6, (y2 - y1) * 0.12));   // las huellas
+        g.fillStyle = col('#5e8a36', s1); g.fillRect(-eW * 0.03, y1, eW * 1.06, Math.max(0.6, h * 0.008)); g.fillRect(-eW * 0.03, y2 - Math.max(0.6, h * 0.01), eW * 1.06, Math.max(0.6, h * 0.01));
       } else {
         let a = 0; for (const [tipo, b] of campos) { campo(tipo, uL + (uR - uL) * a, uL + (uR - uL) * b, y1, y2, (s0 + s1) / 2); a = b; }
         g.strokeStyle = col('#8a3e26', s1); g.lineWidth = Math.max(0.4, h * 0.006 * esc(y2)); g.beginPath();       // los bordes entre campos
         for (const [, b] of campos.slice(0, -1)) { const u = uL + (uR - uL) * b; g.moveTo(xAt(u, y1), y1); g.lineTo(xAt(u, y2), y2); } g.stroke();
       }
-      if (s0 === 0.14) copasPerfil(g, eW * 0.02, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
+      if (s0 === 0.14) copasPerfil(g, -eW * 0.03, eW * 0.42, px => y1 - h * (0.05 + 0.02 * Math.sin(px * 0.1) ** 2), h * 0.6, T, 17, y1 + h * 0.005, 2);   // una cortina de árboles entre campos
       s0 = s1;
     }
   }
   // --- Juan León Mallorquín (dibujado a partir de fotos): la parroquia del Sagrado Corazón, color salmón con guardas amarillas, el frontón
   // grande casi hasta el piso con el medallón del Sagrado Corazón, el portal en arco y la torre de tres cuerpos con ventanas gemelas y la
-  // aguja rosada; y a la izquierda el Tajy Ka'arendy, el lapacho de 300 años: tronco altísimo, ramas finas y pocas flores rosadas arriba,
+  // aguja rosada; y a la derecha el Tajy Ka'arendy, el lapacho de 300 años: tronco altísimo, ramas finas y pocas flores rosadas arriba,
   // sobre su montículo de tierra colorada con el cartel ---
   function mallorquinEsc(t, anim, kLuz, kNb, T, yAgua) {
     const x = lomaAlta(), noche = 1 - kLuz, h = tamHito(), base = altColina(x) + eH * 0.03, y0 = base - h * 1.75;
-    hitoPre('mallorquin', x - h * 2.5, y0, h * 4.8, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarMallorquin(g, x, base, h, noche, kNb, T, yAgua));
+    hitoPre('mallorquin', x - h * 1.6, y0, h * 3.4, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarMallorquin(g, x, base, h, noche, kNb, T, yAgua));
   }
   function armarMallorquin(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect, arcoV, cruz } = herrHito(g, h);
     const salmon = paredHito('#f4a37c', noche, kNb, T), lado = oscuro(salmon, 0.15), amarillo = paredHito('#ecd060', noche, kNb, T), amaOsc = oscuro(amarillo, 0.18);
     const marcoP = mezcla(mezcla('#b5775c', T[1], 0.1), NOCHE_HITO, noche * 0.3), aguja = paredHito('#e8a385', noche, kNb, T);
     const vano = noche > 0.3 ? luzHito(noche) : mezcla('#2c2a31', salmon, 0.1), blanco = paredHito('#f6f3ec', noche, kNb, T);
-    const cx = x + h * 0.2, fw = h * 0.95, x1 = cx - fw / 2, x2 = cx + fw / 2, yE = base - h * 0.13, yA = base - h * 0.6;
+    const cx = x - h * 0.05, fw = h * 0.95, x1 = cx - fw / 2, x2 = cx + fw / 2, yE = base - h * 0.13, yA = base - h * 0.6;
     if (noche > 0.05) { halo(g, cx - h * 0.1, base - h * 0.5, h * 1.3, 0.3 * noche); }
     lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
     // el arbolado grande detrás, a la derecha
-    copasPerfil(g, x2 - h * 0.05, x2 + h * 0.75, px => base - h * (0.55 + 0.08 * Math.sin(px * 0.11)), h, T, 91, base, 7);
+    copasPerfil(g, x2 - h * 0.05, x2 + h * 0.3, px => base - h * (0.5 + 0.08 * Math.sin(px * 0.11)), h, T, 91, base, 7);
     // la nave que se ve de costado, más oscura, con sus pilastras amarillas
     { const xd = x2 + h * 0.26, yd = yE - h * 0.02;
       g.fillStyle = lado; g.beginPath(); g.moveTo(x2, base); g.lineTo(x2, yE); g.lineTo(xd, yd); g.lineTo(xd, base); g.closePath(); g.fill();
@@ -3966,43 +3966,57 @@
       rect(tx - tw * 0.5, tt - h * 0.025, tw, h * 0.02, amarillo);
       cruz(tx, ya, ya - h * 0.13, h * 0.035, mezcla('#e9e6df', NOCHE_HITO, noche * 0.3)); }
     // la plaza: el murito blanco bajo y los postes blancos de adelante
-    rect(x1 - h * 0.2, base - h * 0.035, h * 0.16, h * 0.035, blanco); rect(x2 + h * 0.08, base - h * 0.035, h * 0.55, h * 0.035, blanco);
-    g.fillStyle = blanco; for (let i = 0; i < 6; i++) { const px = x1 - h * 0.16 + i * h * 0.24 + (i > 2 ? fw * 0.55 : 0); if (Math.abs(px - cx) < fw * 0.28) continue; g.fillRect(px, base - h * 0.085, h * 0.022, h * 0.085); }
+    rect(x1 - h * 0.2, base - h * 0.035, h * 0.16, h * 0.035, blanco); rect(x2 + h * 0.08, base - h * 0.035, h * 0.25, h * 0.035, blanco);
+    g.fillStyle = blanco; for (let i = 0; i < 6; i++) { const px = x1 - h * 0.16 + i * h * 0.24 + (i > 2 ? fw * 0.4 : 0); if (Math.abs(px - cx) < fw * 0.28 || px > x2 + h * 0.32) continue; g.fillRect(px, base - h * 0.085, h * 0.022, h * 0.085); }
     // el Tajy Ka'arendy
-    tajyKaarendy(g, x - h * 0.76, base + h * 0.01, h, noche, kNb, T);
+    tajyKaarendy(g, x + h * 1.0, base + h * 0.01, h, noche, kNb, T);   // a la derecha, a cielo abierto, lejos de las palmeras
   }
   function tajyKaarendy(g, tx, yb, h, noche, kNb, T) {
-    const tierra = mezcla(mezcla('#b5512f', T[1], 0.15), NOCHE_HITO, noche * 0.5), corteza = mezcla(mezcla('#6b5a4c', T[1], 0.12), NOCHE_HITO, noche * 0.45);
-    const flor = mezcla(mezcla('#e58bb0', T[1], 0.1), NOCHE_HITO, noche * 0.45), R = semilla(300);
-    // el montículo de tierra colorada con los postecitos blancos y el cartel naranja con el sol
-    g.fillStyle = tierra; g.beginPath(); g.moveTo(tx - h * 0.42, yb); g.quadraticCurveTo(tx - h * 0.3, yb - h * 0.09, tx - h * 0.12, yb - h * 0.1); g.lineTo(tx + h * 0.14, yb - h * 0.1); g.quadraticCurveTo(tx + h * 0.32, yb - h * 0.09, tx + h * 0.44, yb); g.closePath(); g.fill();
-    const blanco = mezcla('#f4f1ea', NOCHE_HITO, noche * 0.4);
-    g.fillStyle = blanco; for (const d of [-0.3, 0.3]) g.fillRect(tx + h * d - h * 0.012, yb - h * 0.11, h * 0.024, h * 0.06);
-    { const sx = tx - h * 0.02, sw = h * 0.22, sh = h * 0.09, sy = yb - h * 0.1 - sh * 0.6;
-      g.fillStyle = mezcla('#5a4a3c', NOCHE_HITO, noche * 0.4); g.fillRect(sx - sw * 0.35, sy + sh, h * 0.012, h * 0.04); g.fillRect(sx + sw * 0.32, sy + sh, h * 0.012, h * 0.04);
-      const gr = g.createLinearGradient(sx - sw / 2, 0, sx + sw / 2, 0); gr.addColorStop(0, mezcla('#d8442a', NOCHE_HITO, noche * 0.35)); gr.addColorStop(0.6, mezcla('#f39a2a', NOCHE_HITO, noche * 0.35)); gr.addColorStop(1, mezcla('#f6c94a', NOCHE_HITO, noche * 0.35));
+    const tono = c => mezcla(mezcla(mezcla(c, T[1], 0.1), NOCHE_HITO, noche * 0.5), '#cfd6da', kNb * 0.35);
+    const tierra = tono('#b5512f'), corteza = tono('#6e5b4b'), cortezaOsc = oscuro(corteza, 0.25), cortezaClara = claro(corteza, 0.18);
+    const rosa = tono('#e98bb5'), rosaClaro = tono('#f6bfd6'), rosaOsc = tono('#c4628f'), R = semilla(300);
+    // el montículo de tierra colorada, con pasto alrededor, los postecitos blancos y el cartel naranja con el sol
+    g.fillStyle = tono('#5f8f3a'); g.beginPath(); g.ellipse(tx, yb - h * 0.005, h * 0.5, h * 0.035, 0, 0, 6.283); g.fill();
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(tx - h * 0.4, yb); g.quadraticCurveTo(tx - h * 0.28, yb - h * 0.08, tx - h * 0.1, yb - h * 0.09); g.lineTo(tx + h * 0.12, yb - h * 0.09); g.quadraticCurveTo(tx + h * 0.3, yb - h * 0.08, tx + h * 0.42, yb); g.closePath(); g.fill();
+    g.fillStyle = oscuro(tierra, 0.15); g.beginPath(); g.moveTo(tx + h * 0.12, yb - h * 0.09); g.quadraticCurveTo(tx + h * 0.3, yb - h * 0.08, tx + h * 0.42, yb); g.lineTo(tx + h * 0.2, yb); g.closePath(); g.fill();
+    const blanco = tono('#f4f1ea');
+    g.fillStyle = blanco; for (const d of [-0.3, 0.32]) g.fillRect(tx + h * d - h * 0.012, yb - h * 0.1, h * 0.024, h * 0.065);
+    { const sx = tx - h * 0.17, sw = h * 0.2, sh = h * 0.085, sy = yb - h * 0.085 - sh * 0.75;
+      g.fillStyle = tono('#4e4036'); g.fillRect(sx - sw * 0.36, sy + sh, h * 0.012, h * 0.04); g.fillRect(sx + sw * 0.3, sy + sh, h * 0.012, h * 0.04);
+      const gr = g.createLinearGradient(sx - sw / 2, 0, sx + sw / 2, 0); gr.addColorStop(0, tono('#d8442a')); gr.addColorStop(0.6, tono('#f39a2a')); gr.addColorStop(1, tono('#f6c94a'));
       g.fillStyle = gr; g.fillRect(sx - sw / 2, sy, sw, sh);
-      g.fillStyle = mezcla('#fff1b0', NOCHE_HITO, noche * 0.3); g.beginPath(); g.arc(sx + sw * 0.18, sy + sh * 0.95, sh * 0.45, Math.PI, 0); g.fill();
-      g.fillStyle = mezcla('#ffffff', NOCHE_HITO, noche * 0.3); g.fillRect(sx - sw * 0.42, sy + sh * 0.2, sw * 0.45, Math.max(0.5, sh * 0.12)); g.fillRect(sx - sw * 0.42, sy + sh * 0.42, sw * 0.32, Math.max(0.5, sh * 0.1)); }
-    // el tronco altísimo y apenas torcido, que se afina hacia arriba
-    const top = yb - h * 1.2, bx = tx + h * 0.02, kx = tx - h * 0.03;
-    g.fillStyle = corteza; g.beginPath(); g.moveTo(bx - h * 0.06, yb - h * 0.09); g.quadraticCurveTo(kx - h * 0.045, yb - h * 0.6, kx - h * 0.022, top); g.lineTo(kx + h * 0.022, top); g.quadraticCurveTo(kx + h * 0.035, yb - h * 0.6, bx + h * 0.05, yb - h * 0.09); g.closePath(); g.fill();
-    g.fillStyle = oscuro(corteza, 0.2); g.beginPath(); g.moveTo(bx + h * 0.012, yb - h * 0.09); g.quadraticCurveTo(kx + h * 0.012, yb - h * 0.6, kx + h * 0.006, top); g.lineTo(kx + h * 0.018, top); g.quadraticCurveTo(kx + h * 0.035, yb - h * 0.6, bx + h * 0.05, yb - h * 0.09); g.closePath(); g.fill();
-    // las ramas: se abren desde arriba en abanico, se dividen y terminan en ramitas finas; en las puntas, pocas flores rosadas
-    const puntas = [];
+      g.fillStyle = tono('#fff1b0'); g.beginPath(); g.arc(sx + sw * 0.2, sy + sh, sh * 0.42, Math.PI, 0); g.fill();
+      g.fillStyle = blanco; g.fillRect(sx - sw * 0.42, sy + sh * 0.2, sw * 0.45, Math.max(0.5, sh * 0.12)); g.fillRect(sx - sw * 0.42, sy + sh * 0.42, sw * 0.3, Math.max(0.5, sh * 0.1)); }
+    // el tronco: altísimo, apenas en S, ensanchado al pie, con la corteza en vetas
+    const yF = yb - h * 0.95, fx = tx + h * 0.03;                       // la horqueta, donde nacen las ramas grandes
+    const borde = (s, a) => { g.moveTo(tx + s * h * 0.075, yb - h * 0.085); g.quadraticCurveTo(tx + s * h * 0.035, yb - h * 0.2, tx + s * h * 0.04 - h * 0.02, yb - h * 0.45); g.quadraticCurveTo(tx + s * h * 0.03 + h * 0.03, yb - h * 0.75, fx + s * h * a, yF); };
+    g.fillStyle = corteza; g.beginPath(); borde(-1, 0.03); g.lineTo(fx + h * 0.03, yF); 
+    g.quadraticCurveTo(tx + h * 0.06, yb - h * 0.75, tx + h * 0.02, yb - h * 0.45); g.quadraticCurveTo(tx + h * 0.035, yb - h * 0.2, tx + h * 0.075, yb - h * 0.085); g.closePath(); g.fill();
+    g.strokeStyle = cortezaOsc; g.lineWidth = Math.max(0.6, h * 0.016); g.beginPath(); g.moveTo(tx + h * 0.045, yb - h * 0.09); g.quadraticCurveTo(tx + h * 0.012, yb - h * 0.25, tx + h * 0.008, yb - h * 0.45); g.quadraticCurveTo(tx + h * 0.045, yb - h * 0.75, fx + h * 0.018, yF); g.stroke();
+    g.strokeStyle = cortezaClara; g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); g.moveTo(tx - h * 0.03, yb - h * 0.12); g.quadraticCurveTo(tx - h * 0.03, yb - h * 0.3, tx - h * 0.025, yb - h * 0.45); g.quadraticCurveTo(tx + h * 0.0, yb - h * 0.7, fx - h * 0.012, yF + h * 0.02); g.stroke();
+    // la copa: ramas que suben en abanico, se abren y terminan en ramitas finas (copa ancha y chata, como la del árbol viejo)
+    const puntas = [], nudos = [];
     const rama = (x0, y0, ang, L, w, n) => {
-      const x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L;
-      g.strokeStyle = corteza; g.lineCap = 'round'; g.lineWidth = Math.max(0.4, w); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + Math.sin(ang) * L * 0.12, (y0 + y1) / 2, x1, y1); g.stroke();
-      if (n <= 2) puntas.push([x1, y1]); if (n <= 0) return;
-      const sesgo = (R() - 0.5) * 0.3;                               // ramificación despareja, como la del árbol viejo
-      rama(x1, y1, ang - 0.28 - R() * 0.3 + sesgo, L * (0.55 + R() * 0.25), w * 0.62, n - 1);
-      if (R() < 0.85) rama(x1, y1, ang + 0.25 + R() * 0.3 + sesgo, L * (0.55 + R() * 0.25), w * 0.62, n - 1);
+      const x1 = x0 + Math.cos(ang) * L, y1 = y0 + Math.sin(ang) * L, cxq = (x0 + x1) / 2 - Math.sin(ang) * L * 0.08 * (R() - 0.5) * 2, cyq = (y0 + y1) / 2 + Math.cos(ang) * L * 0.06;
+      g.strokeStyle = n >= 2 ? corteza : oscuro(corteza, 0.08); g.lineCap = 'round'; g.lineWidth = Math.max(0.35, w); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cxq, cyq, x1, y1); g.stroke();
+      if (n <= 0) { puntas.push([x1, y1]); return; }
+      if (n <= 2) nudos.push([x1, y1]);
+      const hijos = n >= 3 ? 2 : 2 + (R() < 0.45 ? 1 : 0), abre = 0.28 + n * 0.06;
+      for (let i = 0; i < hijos; i++) {
+        let a = ang + (hijos === 2 ? (i ? 1 : -1) * abre : (i - 1) * abre * 1.1) + (R() - 0.5) * 0.25;
+        a = Math.max(-2.75, Math.min(-0.4, a * 0.85 + (-1.57) * 0.15 + (a - ang) * 0.15));   // siempre hacia arriba y hacia afuera
+        rama(x1, y1, a, L * (0.62 + R() * 0.16), w * 0.64, n - 1);
+      }
     };
-    for (const [a, l, yy] of [[-2.55, 0.2, 0.12], [-2.2, 0.26, 0.03], [-1.8, 0.24, 0], [-1.4, 0.2, 0], [-1.0, 0.26, 0.04], [-0.62, 0.2, 0.14]]) rama(kx, top + h * yy, a, h * l, h * 0.03, 3);
-    g.fillStyle = flor; g.beginPath();
-    puntas.forEach(([px, py], i) => { if (i % 6 === 5) return; for (let j = 0; j < 4; j++) { const r = h * (0.015 + R() * 0.013), qx = px + (R() - 0.5) * h * 0.06, qy = py + (R() - 0.3) * h * 0.04; g.moveTo(qx + r, qy); g.arc(qx, qy, r, 0, 6.283); } });
-    g.fill();
-    g.fillStyle = claro(flor, 0.15); g.beginPath(); puntas.forEach(([px, py], i) => { if (i % 2) return; const r = h * 0.012; g.moveTo(px + r, py - r); g.arc(px, py - r, r, 0, 6.283); }); g.fill();
+    for (const [a, l, w] of [[-2.2, 0.27, 0.042], [-1.75, 0.24, 0.036], [-1.3, 0.25, 0.04], [-0.95, 0.24, 0.032]]) rama(fx, yF + h * 0.01, a, h * l, h * w, 4);
+    // las flores: un velo rosado suave que arma la copa y, encima, los racimos en las puntas, con luces y sombras
+    g.globalAlpha = 0.22 + 0.1 * (1 - noche); g.fillStyle = rosa; g.beginPath();
+    puntas.forEach(([px, py], i) => { if (i % 2) return; const r = h * 0.05; g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); }); g.fill(); g.globalAlpha = 1;
+    const racimos = (lista, cada, n, r0, r1, col) => { g.fillStyle = col; g.beginPath(); lista.forEach(([px, py], i) => { if (i % cada) return; for (let j = 0; j < n; j++) { const r = h * (r0 + R() * r1), qx = px + (R() - 0.5) * h * 0.055, qy = py + (R() - 0.6) * h * 0.04; g.moveTo(qx + r, qy); g.arc(qx, qy, r, 0, 6.283); } }); g.fill(); };
+    racimos(puntas, 1, 3, 0.009, 0.008, rosaOsc);
+    racimos(puntas, 1, 4, 0.01, 0.009, rosa);
+    racimos(nudos, 2, 3, 0.009, 0.007, rosa);
+    racimos(puntas, 2, 2, 0.007, 0.006, rosaClaro);
   }
   // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
   // guardas bordó, el frontón bajo, el gran ventanal en abanico, el pórtico de tres arcos sobre columnas rayadas, el mural azul de la
