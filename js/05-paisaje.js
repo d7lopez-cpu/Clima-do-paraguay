@@ -1345,6 +1345,7 @@
     'Horqueta': horquetaEsc,                                         // la iglesia amarilla y el campanario de ladrillo
     'Curuguaty': curuguatyEsc,                                       // la iglesia blanca y el camino con las alfombras de Corpus
     'Minga Guazú': mingaEsc,                                         // el monumento a la Virgen en acero inoxidable
+    'Puerto Casado': puertoCasadoEsc,                                // la iglesia rosada de arcos blancos y la torre de ladrillo
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
@@ -4659,6 +4660,63 @@
     g.strokeStyle = acero(0.4); g.lineWidth = Math.max(0.5, h * 0.006); g.beginPath(); g.arc(hx, hy, r, 0, 6.283); g.moveTo(hx, hy + r); g.lineTo(X(-0.01), Y(0.925)); g.stroke();
     g.fillStyle = noche > 0.3 ? '#fff2cc' : acero(0.7);
     for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, sx = hx + Math.cos(a) * r, sy = hy + Math.sin(a) * r, sr = Math.max(0.8, H * 0.014); g.beginPath(); for (let j = 0; j < 10; j++) { const b = -Math.PI / 2 + j * Math.PI / 5, rr = j % 2 ? sr * 0.45 : sr; g.lineTo(sx + Math.cos(b) * rr, sy + Math.sin(b) * rr); } g.closePath(); g.fill(); }
+  }
+
+  // --- Puerto Casado: la iglesia rosada del pueblo: el frente con el gran arco de borde blanco y la puerta de madera, el remate curvo con
+  // la ventana en cuadrifolio, la cruz y los jarrones blancos de las pilastras; las alas bajas con sus puertas en arco y, atrás a la
+  // derecha, la torre de ladrillo con la cúpula blanca ---
+  function puertoCasadoEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.1, base = altColina(x) + eH * 0.03, y0 = base - h * 1.1;
+    hitoPre('puertocasado', x - h * 1.8, y0, h * 3.6, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarPuertoCasado(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarPuertoCasado(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV, cruz } = herrHito(g, h);
+    const rosa = paredHito('#df7f6c', noche, kNb, T), rosaOsc = oscuro(rosa, 0.15), blanco = paredHito('#f6f3ee', noche, kNb, T), ladrillo = paredHito('#a8573a', noche, kNb, T);
+    const madera = colHito('#3e2c24', noche, kNb, T, 0.06, 0.25), vano = noche > 0.3 ? luzHito(noche, 0.85) : mezcla('#2e2a2c', rosa, 0.1), piedra = paredHito('#b9b2a6', noche, kNb, T);
+    const cx = x, fw = h * 0.62, ww = h * 0.36, yF = base - h * 0.44, yWa = base - h * 0.3;
+    if (noche > 0.05) halo(g, cx, base - h * 0.35, h * 0.9, 0.28 * noche);
+    lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
+    copasPerfil(g, x - h * 1.2, x - h * 0.55, px => base - h * (0.6 + 0.08 * Math.sin(px * 0.13)), h, T, 151, base, 8);   // los árboles de los costados
+    copasPerfil(g, x + h * 0.75, x + h * 1.25, px => base - h * (0.5 + 0.08 * Math.sin(px * 0.15)), h, T, 152, base, 7);
+    // la torre de ladrillo de atrás con su cúpula blanca
+    { const tx = cx + fw * 0.45, tw = h * 0.2, yt = base - h * 0.72;
+      rect(tx - tw / 2, yt, tw, base - yt, ladrillo); rect(tx + tw / 2 - tw * 0.2, yt, tw * 0.2, base - yt, oscuro(ladrillo, 0.2));
+      g.fillStyle = oscuro(ladrillo, 0.12); for (let yy = yt + h * 0.025; yy < base; yy += h * 0.025) g.fillRect(tx - tw / 2, yy, tw, Math.max(0.3, h * 0.003));
+      g.fillStyle = noche > 0.3 ? luzHito(noche, 0.7) : oscuro(ladrillo, 0.5); arcoV(tx, yt + h * 0.15, tw * 0.4, h * 0.1);
+      rect(tx - tw / 2 - h * 0.01, yt - h * 0.012, tw + h * 0.02, h * 0.016, blanco);
+      g.fillStyle = blanco; g.beginPath(); g.arc(tx, yt - h * 0.012, tw * 0.42, Math.PI, 0); g.closePath(); g.fill();
+      for (const s of [-1, 1]) { g.beginPath(); g.ellipse(tx + s * tw * 0.5, yt - h * 0.03, h * 0.014, h * 0.022, 0, 0, 6.283); g.fill(); } }
+    // las alas bajas con sus puertas en arco de borde blanco
+    for (const s of [-1, 1]) {
+      const a = s < 0 ? cx - fw / 2 - ww : cx + fw / 2;
+      rect(a, yWa, ww, base - yWa, rosa); if (s > 0) rect(a + ww - ww * 0.06, yWa, ww * 0.06, base - yWa, rosaOsc);
+      rect(a - h * 0.005, yWa - h * 0.014, ww + h * 0.01, h * 0.018, blanco);
+      const dx = a + ww * 0.5; g.fillStyle = blanco; arcoV(dx, base, h * 0.14, h * 0.22); g.fillStyle = rosa; arcoV(dx, base, h * 0.12, h * 0.21); g.fillStyle = vano; arcoV(dx, base, h * 0.095, h * 0.18);
+      g.fillStyle = blanco; g.beginPath(); g.ellipse(a + (s < 0 ? h * 0.02 : ww - h * 0.02), yWa - h * 0.04, h * 0.018, h * 0.03, 0, 0, 6.283); g.fill();   // el jarrón de la punta
+    }
+    // el cuerpo del medio, sus pilastras blancas con los jarrones, el remate curvo y la ventana en cuadrifolio
+    rect(cx - fw / 2, yF, fw, base - yF, rosa);
+    const yTop = yF - h * 0.2;
+    g.fillStyle = rosa; g.beginPath(); g.moveTo(cx - fw * 0.42, yF); g.quadraticCurveTo(cx - fw * 0.3, yF - h * 0.1, cx - fw * 0.12, yF - h * 0.14); g.lineTo(cx - fw * 0.1, yTop); g.lineTo(cx + fw * 0.1, yTop); g.lineTo(cx + fw * 0.12, yF - h * 0.14); g.quadraticCurveTo(cx + fw * 0.3, yF - h * 0.1, cx + fw * 0.42, yF); g.closePath(); g.fill();
+    g.strokeStyle = blanco; g.lineWidth = Math.max(0.6, h * 0.014); g.beginPath(); g.moveTo(cx - fw * 0.44, yF + h * 0.005); g.quadraticCurveTo(cx - fw * 0.3, yF - h * 0.1, cx - fw * 0.12, yF - h * 0.14); g.lineTo(cx - fw * 0.1, yTop); g.lineTo(cx + fw * 0.1, yTop); g.lineTo(cx + fw * 0.12, yF - h * 0.14); g.quadraticCurveTo(cx + fw * 0.3, yF - h * 0.1, cx + fw * 0.44, yF + h * 0.005); g.stroke();
+    rect(cx - fw * 0.13, yTop - h * 0.035, fw * 0.26, h * 0.035, blanco); rect(cx - fw * 0.1, yTop - h * 0.06, fw * 0.2, h * 0.026, rosa); rect(cx - fw * 0.11, yTop - h * 0.065, fw * 0.22, h * 0.01, blanco);
+    cruz(cx, yTop - h * 0.06, yTop - h * 0.16, h * 0.025, madera);
+    { const qy = yF - h * 0.06, qr = h * 0.022;                       // el cuadrifolio
+      g.fillStyle = blanco; for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { g.beginPath(); g.arc(cx + dx * qr, qy + dy * qr, qr * 1.25, 0, 6.283); g.fill(); }
+      g.fillStyle = noche > 0.3 ? luzHito(noche, 0.8) : mezcla(oscuro(rosa, 0.5), '#5a6a80', 0.3); for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { g.beginPath(); g.arc(cx + dx * qr, qy + dy * qr, qr * 0.85, 0, 6.283); g.fill(); } }
+    for (const s of [-1, 1]) {
+      const px = cx + s * (fw / 2 - h * 0.03);
+      rect(px - h * 0.03, yF - h * 0.02, h * 0.06, base - yF + h * 0.02, blanco); rect(px - h * 0.04, yF - h * 0.03, h * 0.08, h * 0.02, blanco);
+      g.fillStyle = blanco; g.beginPath(); g.ellipse(px, yF - h * 0.06, h * 0.02, h * 0.032, 0, 0, 6.283); g.fill(); rect(px - h * 0.006, yF - h * 0.11, h * 0.012, h * 0.025, blanco);
+    }
+    rect(cx - fw / 2, yF - h * 0.008, fw, h * 0.016, blanco);
+    // el gran arco del frente, el arco de adentro y la puerta de madera
+    g.fillStyle = blanco; arcoV(cx, base, fw * 0.62, h * 0.4); g.fillStyle = rosa; arcoV(cx, base, fw * 0.52, h * 0.37);
+    g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.008); g.beginPath(); g.moveTo(cx - fw * 0.18, base - h * 0.2); g.lineTo(cx - fw * 0.18, base - h * 0.26); g.arc(cx, base - h * 0.26, fw * 0.18, Math.PI, 0); g.lineTo(cx + fw * 0.18, base - h * 0.2); g.stroke();
+    rect(cx - fw * 0.15, base - h * 0.2, fw * 0.3, h * 0.2, noche > 0.3 ? luzHito(noche) : madera);
+    if (noche < 0.3) rect(cx - h * 0.003, base - h * 0.2, h * 0.006, h * 0.2, oscuro(madera, 0.3));
+    // el atrio de piedra
+    for (let k = 0; k < 2; k++) { const ew = (fw + ww * 2) * (1.02 + k * 0.05); rect(cx - ew / 2, base + k * h * 0.016, ew, h * 0.016, k % 2 ? oscuro(piedra, 0.1) : piedra); }
   }
 
   // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
