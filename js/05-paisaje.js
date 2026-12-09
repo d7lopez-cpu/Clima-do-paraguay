@@ -1346,6 +1346,13 @@
     'Curuguaty': curuguatyEsc,                                       // la iglesia blanca y el camino con las alfombras de Corpus
     'Minga Guazú': mingaEsc,                                         // el monumento a la Virgen en acero inoxidable
     'Puerto Casado': puertoCasadoEsc,                                // la iglesia rosada de arcos blancos y la torre de ladrillo
+    'Puerto Pinasco': pinascoEsc,                                    // el cartel rojo de la entrada al puerto y las vías
+    'Trinidad': trinidadEsc,                                         // las ruinas jesuíticas de la Santísima Trinidad
+    'Jesús': jesusEsc,                                               // la nave de las ruinas de Jesús de Tavarangüé
+    'Yaguarón': yaguaronEsc,                                         // el templo franciscano y el campanario de madera
+    'Humaitá': humaitaEsc,                                           // las ruinas de la iglesia de San Carlos
+    'San Cosme y Damián': sanCosmeEsc,                               // el portal de piedra de la reducción
+    'San Bernardino': sanBernardinoEsc,                              // la costa del lago con el edificio de ladrillo y el quincho
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
@@ -4717,6 +4724,289 @@
     if (noche < 0.3) rect(cx - h * 0.003, base - h * 0.2, h * 0.006, h * 0.2, oscuro(madera, 0.3));
     // el atrio de piedra
     for (let k = 0; k < 2; k++) { const ew = (fw + ww * 2) * (1.02 + k * 0.05); rect(cx - ew / 2, base + k * h * 0.016, ew, h * 0.016, k % 2 ? oscuro(piedra, 0.1) : piedra); }
+  }
+
+  // --- Ruinas de ladrillo (Trinidad, Jesús, Humaitá): un muro con el borde de arriba roto, las hiladas marcadas y las manchas del tiempo ---
+  function muroRoto(g, x1, x2, yBase, alto, col, h, n, roto = 0.06) {   // alto(px): la altura del muro en cada punto; roto: cuánto se desmorona
+    const R = semilla(n), paso = h * 0.025, pts = [];
+    for (let px = x1; px <= x2 + 0.01; px += paso) pts.push([Math.min(px, x2), yBase - alto(Math.min(px, x2)) + (R() - 0.3) * h * roto]);
+    g.fillStyle = col; g.beginPath(); g.moveTo(x1, yBase); for (const [px, py] of pts) g.lineTo(px, py); g.lineTo(x2, yBase); g.closePath(); g.fill();
+    g.save(); g.clip();
+    g.fillStyle = oscuro(col, 0.12); for (let yy = yBase - h * 0.02; yy > yBase - h * 1.2; yy -= h * 0.022) g.fillRect(x1, yy, x2 - x1, Math.max(0.3, h * 0.003));
+    g.fillStyle = 'rgba(30,24,20,0.16)'; for (let k = 0; k < 7; k++) { const px = x1 + (x2 - x1) * R(); g.fillRect(px, yBase - h * (0.3 + R() * 0.6), h * (0.03 + R() * 0.05), h * (0.1 + R() * 0.3)); }
+    g.restore();
+  }
+  const ladrilloRuina = (noche, kNb, T, luz) => luz ? mezcla('#d9853f', '#ffcf7a', 0.25) : colHito('#a85a40', noche, kNb, T, 0.08, 0.55);
+
+  // --- Puerto Pinasco: la entrada al viejo puerto: el cartel rojo de punta redonda con PUERTO PINASCO en letras blancas sobre dos postes
+  // pintados de rojo y blanco, las vías del tren que bajan hacia el río entre barandas grises, los faroles de globo y los árboles de la costanera ---
+  function pinascoEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.1, base = altColina(x) + eH * 0.03, y0 = base - h * 1.1;
+    hitoPre('pinasco', x - h * 1.8, y0, h * 3.6, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarPinasco(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarPinasco(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h);
+    const rojo = colHito('#c0262c', noche, kNb, T, 0.06, 0.3), blanco = colHito('#f6f4ef', noche, kNb, T, 0.06, 0.3), gris = colHito('#8a9096', noche, kNb, T, 0.1, 0.4);
+    const hormigon = paredHito('#bdb9b0', noche, kNb, T), riel = colHito('#5a5450', noche, kNb, T, 0.08, 0.35), muro = paredHito('#b8473a', noche, kNb, T);
+    const cx = x, yF = Math.min(yAgua - h * 0.02, base + h * 0.4), yv = v => base + (yF - base) * v, anch = v => h * (0.16 + v * 0.14);
+    if (noche > 0.05) halo(g, cx, base - h * 0.5, h * 0.9, 0.25 * noche);
+    lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
+    copasPerfil(g, x - h * 1.3, x - h * 0.15, px => base - h * (0.62 + 0.1 * Math.sin(px * 0.11)), h, T, 161, base, 9);   // los árboles de la costanera
+    copasPerfil(g, x + h * 0.25, x + h * 1.3, px => base - h * (0.58 + 0.1 * Math.sin(px * 0.13)), h, T, 162, base, 9);
+    // el murito colorado con rejas de la izquierda
+    rect(x - h * 1.1, base - h * 0.12, h * 0.75, h * 0.12, muro); g.fillStyle = colHito('#3f6b3a', noche, kNb, T, 0.1, 0.45); for (let k = 0; k < 5; k++) g.fillRect(x - h * 1.06 + k * h * 0.15, base - h * 0.1, h * 0.11, h * 0.07);
+    // las vías que bajan al río, sobre el hormigón, con las barandas grises
+    g.fillStyle = hormigon; g.beginPath(); g.moveTo(cx - anch(0), base); g.lineTo(cx + anch(0), base); g.lineTo(cx + anch(1), yF); g.lineTo(cx - anch(1), yF); g.closePath(); g.fill();
+    g.strokeStyle = oscuro(hormigon, 0.2); g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); for (let k = 1; k < 8; k++) { const v = k / 8; g.moveTo(cx - anch(v), yv(v)); g.lineTo(cx + anch(v), yv(v)); } g.stroke();
+    g.strokeStyle = riel; g.lineWidth = Math.max(0.6, h * 0.01); g.beginPath(); for (const k of [-0.35, 0.35]) { g.moveTo(cx + anch(0) * k, base); g.lineTo(cx + anch(1) * k, yF); } g.stroke();
+    g.strokeStyle = gris; g.lineWidth = Math.max(0.5, h * 0.007); g.beginPath();
+    for (const s of [-1, 1]) { g.moveTo(cx + s * anch(0.05) * 1.15, yv(0.05) - h * 0.07); g.lineTo(cx + s * anch(1) * 1.15, yF - h * 0.09); for (let k = 0; k <= 4; k++) { const v = 0.05 + 0.95 * k / 4, px = cx + s * anch(v) * 1.15; g.moveTo(px, yv(v)); g.lineTo(px, yv(v) - h * (0.07 + 0.02 * v)); } }
+    g.stroke();
+    // los faroles de globo
+    for (const [px, py] of [[cx - h * 0.62, base], [cx + h * 0.62, base], [cx + h * 0.95, base + h * 0.05]]) {
+      rect(px - h * 0.004, py - h * 0.32, h * 0.008, h * 0.32, gris);
+      g.fillStyle = noche > 0.3 ? '#fff1c8' : blanco; g.beginPath(); g.arc(px, py - h * 0.33, h * 0.018, 0, 6.283); g.fill();
+      if (noche > 0.3) halo(g, px, py - h * 0.33, h * 0.12, 0.4 * noche);
+    }
+    // los postes rojos y blancos y el cartel de punta redonda
+    const pw = h * 0.035, xs = [cx - h * 0.36, cx + h * 0.36], yS = base - h * 0.62;
+    for (const px of xs) { rect(px - pw / 2, yS, pw, base - yS, blanco); for (let yy = yS + h * 0.08; yy < base; yy += h * 0.16) rect(px - pw / 2, yy, pw, h * 0.08, rojo); }
+    const sw = h * 0.95, sh = h * 0.15;
+    g.fillStyle = rojo; g.beginPath(); g.moveTo(cx - sw / 2, yS + sh * 0.3); g.lineTo(cx - sw / 2, yS - sh * 0.7); g.lineTo(cx - h * 0.12, yS - sh * 0.7);
+    g.arc(cx, yS - sh * 0.7, h * 0.12, Math.PI, 0); g.lineTo(cx + sw / 2, yS - sh * 0.7); g.lineTo(cx + sw / 2, yS + sh * 0.3); g.closePath(); g.fill();
+    g.strokeStyle = blanco; g.lineWidth = Math.max(0.4, h * 0.005); g.stroke();
+    textoHito(g, 'PUERTO PINASCO', cx, yS - sh * 0.18, sw * 0.88, sh * 0.62, blanco, 700);
+    if (noche > 0.3) halo(g, cx, yS - sh * 0.2, h * 0.5, 0.25 * noche, '255,120,110');
+  }
+
+  // --- Trinidad: las ruinas jesuíticas de la Santísima Trinidad: el gran macizo de ladrillo rojo de la izquierda con su vano alto y la
+  // escalera que sube por el costado, los muros más bajos con los arcos y la ventana, el borde roto de arriba y la plataforma de piedra ---
+  function trinidadEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.15, base = altColina(x) + eH * 0.03, y0 = base - h * 1.0;
+    hitoPre('trinidad', x - h * 1.9, y0, h * 3.8, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarTrinidad(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarTrinidad(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV } = herrHito(g, h);
+    const lad = ladrilloRuina(noche, kNb, T), osc = oscuro(lad, 0.25), piedra = paredHito('#9d9488', noche, kNb, T), hueco = noche > 0.3 ? mezcla(NOCHE_HITO, '#2a2230', 0.3) : oscuro(lad, 0.5);
+    const xa = x - h * 0.85, xb = x + h * 1.0, yP = base - h * 0.06;
+    if (noche > 0.05) halo(g, x, base - h * 0.4, h * 1.2, 0.2 * noche);
+    lomaHito(g, x, base, h * 1.6, h, yAgua, oscuro(T[1], 0.06));
+    copasPerfil(g, xa - h * 0.7, xa - h * 0.1, px => base - h * (0.32 + 0.06 * Math.sin(px * 0.2)), h, T, 171, base, 5);
+    // los muros bajos de la derecha, con el borde roto
+    muroRoto(g, x - h * 0.15, xb, yP, px => { const u = (px - x) / h; return u < 0.55 ? h * (0.5 + 0.12 * Math.sin(u * 4)) : u < 0.8 ? h * 0.62 : h * Math.max(0.25, 0.62 - (u - 0.8) * 1.5); }, lad, h, 11, 0.07);
+    // el arco grande del medio con su borde y la ventana alta
+    g.strokeStyle = osc; g.lineWidth = Math.max(0.6, h * 0.025); g.beginPath(); g.arc(x + h * 0.32, yP - h * 0.42, h * 0.2, Math.PI, 0); g.stroke();
+    rect(x + h * 0.48, yP - h * 0.55, h * 0.04, h * 0.08, hueco);
+    g.fillStyle = oscuro(lad, 0.35); for (const ax of [x + h * 0.05, x + h * 0.66]) arcoV(ax, yP, h * 0.12, h * 0.25);
+    g.fillStyle = hueco; for (const ax of [x + h * 0.05, x + h * 0.66]) arcoV(ax, yP, h * 0.09, h * 0.22);
+    g.strokeStyle = oscuro(lad, 0.18); g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); g.ellipse(x + h * 0.32, yP - h * 0.17, h * 0.06, h * 0.1, 0, 0, 6.283); g.stroke();   // el medallón del muro
+    // el macizo alto de la izquierda, con el vano y el costado que se desmorona
+    muroRoto(g, xa, x - h * 0.1, yP, px => { const u = (px - xa) / h; return u < 0.55 ? h * 0.85 : h * Math.max(0.45, 0.85 - (u - 0.55) * 1.4); }, lad, h, 12, 0.05);
+    rect(xa, yP - h * 0.86, h * 0.56, h * 0.02, oscuro(lad, 0.2));
+    rect(xa + h * 0.1, yP - h * 0.75, h * 0.06, h * 0.17, hueco);
+    g.fillStyle = oscuro(lad, 0.35); arcoV(xa + h * 0.5, yP, h * 0.16, h * 0.32); g.fillStyle = hueco; arcoV(xa + h * 0.5, yP, h * 0.12, h * 0.29);
+    // la escalera de piedra que sube por el costado
+    g.fillStyle = piedra; g.beginPath(); g.moveTo(xa - h * 0.22, yP); for (let k = 0; k < 10; k++) { g.lineTo(xa - h * 0.22 + k * h * 0.022, yP - k * h * 0.045); g.lineTo(xa - h * 0.22 + (k + 1) * h * 0.022, yP - k * h * 0.045); } g.lineTo(xa, yP - h * 0.45); g.lineTo(xa, yP); g.closePath(); g.fill();
+    // la plataforma de piedra
+    rect(xa - h * 0.3, yP, xb - xa + h * 0.35, base - yP, piedra); rect(xa - h * 0.3, yP, xb - xa + h * 0.35, h * 0.01, claro(piedra, 0.15));
+    g.fillStyle = oscuro(piedra, 0.2); for (let px = xa - h * 0.25; px < xb; px += h * 0.12) g.fillRect(px, yP, Math.max(0.4, h * 0.004), base - yP);
+  }
+
+  // --- Jesús de Tavarangüé: la gran nave sin techo de la iglesia jesuítica: el muro largo de ladrillo con la fila de arcos arriba, las
+  // pilastras claras y las puertas en arco, el muro del fondo más alto con su arco, y la hilera de pilares de piedra sobre el césped ---
+  function jesusEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.1, base = altColina(x) + eH * 0.03, y0 = base - h * 0.95;
+    hitoPre('jesus', x - h * 1.9, y0, h * 3.8, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarJesus(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarJesus(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV } = herrHito(g, h);
+    const lad = ladrilloRuina(noche, kNb, T), claroL = claro(lad, 0.22), piedra = paredHito('#8a6a58', noche, kNb, T), hueco = noche > 0.3 ? mezcla(NOCHE_HITO, '#2a2230', 0.3) : mezcla(T[1], '#9cc0e8', 0.4);
+    const x1 = x - h * 1.2, x2 = x + h * 0.75, yW = base - h * 0.48;
+    if (noche > 0.05) halo(g, x, base - h * 0.4, h * 1.1, 0.2 * noche);
+    lomaHito(g, x, base, h * 1.6, h, yAgua, oscuro(T[1], 0.06));
+    // el muro del fondo, más alto, con su arco y el escalonado roto
+    muroRoto(g, x2 - h * 0.05, x2 + h * 0.55, base, px => h * (0.68 - 0.1 * Math.abs((px - x2 - h * 0.25) / h)), lad, h, 21, 0.04);
+    g.strokeStyle = oscuro(lad, 0.25); g.lineWidth = Math.max(0.6, h * 0.018); g.beginPath(); g.arc(x2 + h * 0.25, base - h * 0.48, h * 0.2, Math.PI, 0); g.stroke();
+    // el muro largo con las puertas en arco y las pilastras claras
+    rect(x1, yW, x2 - x1, base - yW, lad); g.fillStyle = oscuro(lad, 0.1); for (let yy = yW + h * 0.022; yy < base; yy += h * 0.022) g.fillRect(x1, yy, x2 - x1, Math.max(0.3, h * 0.003));
+    for (let k = 0; k < 8; k++) { const px = x1 + h * 0.12 + k * (x2 - x1 - h * 0.2) / 7; rect(px - h * 0.012, yW + h * 0.06, h * 0.024, h * 0.2, claroL); }
+    for (const u of [0.08, 0.32, 0.56]) { const px = x1 + (x2 - x1) * u; g.fillStyle = oscuro(lad, 0.3); arcoV(px, base, h * 0.13, h * 0.22); g.fillStyle = hueco; arcoV(px, base, h * 0.1, h * 0.2); }
+    // la fila de arcos de arriba: arcos huecos sobre el muro, con su borde roto
+    const n = 9, aw = (x2 - x1) / n;
+    for (let k = 0; k < n; k++) {
+      const px = x1 + aw * (k + 0.5);
+      g.fillStyle = lad; g.beginPath(); g.moveTo(px - aw / 2, yW + h * 0.005); g.lineTo(px - aw / 2, yW - h * 0.05); g.arc(px, yW - h * 0.05, aw / 2, Math.PI, 0); g.lineTo(px + aw / 2, yW + h * 0.005); g.closePath(); g.fill();
+      g.fillStyle = hueco; g.fillRect(px - aw * 0.14, yW - h * 0.07, aw * 0.28, h * 0.06);
+      g.strokeStyle = oscuro(lad, 0.35); g.lineWidth = Math.max(0.4, h * 0.007); g.beginPath(); g.arc(px, yW - h * 0.05, aw / 2 - h * 0.006, Math.PI, 0); g.stroke();
+    }
+    rect(x1, yW - h * 0.005, x2 - x1, h * 0.012, oscuro(lad, 0.2));
+    // los pilares de piedra sobre el césped, en fila delante del muro
+    for (let k = 0; k < 6; k++) {
+      const px = x1 + h * 0.2 + k * h * 0.3, ph = h * (0.24 + (k % 3) * 0.015), pw = h * 0.085, py = base + h * 0.07;
+      rect(px - pw * 0.65, py - h * 0.03, pw * 1.3, h * 0.03, oscuro(piedra, 0.1)); rect(px - pw / 2, py - ph, pw, ph - h * 0.03, piedra); rect(px + pw * 0.2, py - ph, pw * 0.3, ph - h * 0.03, oscuro(piedra, 0.18));
+      g.fillStyle = oscuro(piedra, 0.25); for (let yy = py - ph + h * 0.035; yy < py - h * 0.03; yy += h * 0.035) g.fillRect(px - pw / 2, yy, pw, Math.max(0.3, h * 0.004));
+    }
+  }
+
+  // --- Yaguarón: el templo franciscano: la nave blanca bajo el gran techo de tejas a dos aguas con el alero hondo y el tímpano de madera
+  // oscura, la puerta tallada y la ventana de rejas, las columnas blancas de las galerías; a la izquierda, el campanario de madera de dos
+  // pisos con sus balcones y el techito de tejas; delante, el camino de lajas entre los cercos y las palmeras ---
+  function yaguaronEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.1, base = altColina(x) + eH * 0.03, y0 = base - h * 1.1;
+    hitoPre('yaguaron', x - h * 1.9, y0, h * 3.8, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarYaguaron(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarYaguaron(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, cruz } = herrHito(g, h);
+    const blanco = paredHito('#f4f2ec', noche, kNb, T), lado = oscuro(blanco, 0.12), teja = colHito('#9c4a32', noche, kNb, T), madera = colHito('#3a2a22', noche, kNb, T, 0.06, 0.25);
+    const puerta = colHito('#7a6a5a', noche, kNb, T, 0.08, 0.35), seto = colHito('#5f8f2a', noche, kNb, T, 0.1, 0.5), laja = colHito('#b08a78', noche, kNb, T, 0.1, 0.45), palma = colHito('#3e6f30', noche, kNb, T, 0.12, 0.5);
+    const cx = x + h * 0.15, bw = h * 0.95, x1 = cx - bw / 2, x2 = cx + bw / 2, yW = base - h * 0.42, yA = base - h * 0.72;
+    if (noche > 0.05) halo(g, cx, base - h * 0.35, h * 0.9, 0.25 * noche);
+    lomaHito(g, x, base, h * 1.6, h, yAgua, oscuro(T[1], 0.06));
+    copasPerfil(g, x2 + h * 0.15, x2 + h * 0.85, px => base - h * (0.62 + 0.1 * Math.sin(px * 0.13)), h, T, 181, base, 9);
+    // la nave: las galerías con columnas a los costados y el frente blanco
+    rect(x1 - h * 0.18, base - h * 0.3, bw + h * 0.36, h * 0.3, oscuro(blanco, 0.45));
+    g.fillStyle = teja; g.beginPath(); g.moveTo(x1 - h * 0.24, base - h * 0.3); g.lineTo(x1, yW - h * 0.02); g.lineTo(x2, yW - h * 0.02); g.lineTo(x2 + h * 0.24, base - h * 0.3); g.closePath(); g.fill();
+    for (const px of [x1 - h * 0.15, x1 - h * 0.06, x2 + h * 0.06, x2 + h * 0.15]) rect(px - h * 0.015, base - h * 0.3, h * 0.03, h * 0.3, blanco);
+    rect(x1 + bw * 0.12, yW, bw * 0.76, base - yW, blanco); rect(x2 - bw * 0.16, yW, bw * 0.04, base - yW, lado);
+    // el techo a dos aguas con el alero hondo y el tímpano de madera con sus tirantes
+    g.fillStyle = madera; g.beginPath(); g.moveTo(x1 + bw * 0.05, yW); g.lineTo(cx, yA + h * 0.03); g.lineTo(x2 - bw * 0.05, yW); g.closePath(); g.fill();
+    g.strokeStyle = oscuro(madera, 0.4); g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); for (const u of [-0.25, 0, 0.25]) { g.moveTo(cx + bw * u, yW); g.lineTo(cx + bw * u * 0.6, yW - h * 0.12 * (1 - Math.abs(u) * 2)); } g.moveTo(x1 + bw * 0.12, yW - h * 0.04); g.lineTo(x2 - bw * 0.12, yW - h * 0.04); g.stroke();
+    rect(x1 + bw * 0.08, yW - h * 0.01, bw * 0.84, h * 0.02, madera);
+    g.strokeStyle = teja; g.lineWidth = Math.max(1, h * 0.035); g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x1 - h * 0.02, yW + h * 0.03); g.lineTo(cx, yA); g.lineTo(x2 + h * 0.02, yW + h * 0.03); g.stroke();
+    cruz(cx, yA - h * 0.01, yA - h * 0.1, h * 0.022, madera);
+    // la ventana de rejas, la placa y la puerta tallada de dos hojas
+    rect(cx - h * 0.05, yW + h * 0.05, h * 0.1, h * 0.11, noche > 0.3 ? luzHito(noche, 0.7) : puerta);
+    g.fillStyle = oscuro(puerta, 0.3); for (let k = 1; k < 4; k++) g.fillRect(cx - h * 0.05 + k * h * 0.025, yW + h * 0.05, Math.max(0.4, h * 0.004), h * 0.11);
+    rect(cx - h * 0.08, base - h * 0.27, h * 0.16, h * 0.025, oscuro(blanco, 0.15));
+    rect(cx - h * 0.065, base - h * 0.22, h * 0.13, h * 0.22, noche > 0.3 ? luzHito(noche) : puerta); rect(cx - h * 0.003, base - h * 0.22, h * 0.006, h * 0.22, oscuro(puerta, 0.35));
+    // el campanario de madera, separado, de dos pisos con balcones y techito de tejas
+    { const tx = x1 - h * 0.62, tw = h * 0.24, yt = base - h * 0.78;
+      g.strokeStyle = madera; g.lineWidth = Math.max(0.8, h * 0.016); g.beginPath();
+      for (const s of [-1, 1]) { g.moveTo(tx + s * tw / 2, base); g.lineTo(tx + s * tw / 2, yt); g.moveTo(tx + s * tw * 0.25, base); g.lineTo(tx + s * tw * 0.25, yt); }
+      g.moveTo(tx - tw / 2, base - h * 0.2); g.lineTo(tx + tw / 2, base - h * 0.45); g.moveTo(tx + tw / 2, base - h * 0.2); g.lineTo(tx - tw / 2, base - h * 0.45); g.stroke();
+      for (const yb of [base - h * 0.47, base - h * 0.72]) { rect(tx - tw / 2 - h * 0.02, yb, tw + h * 0.04, h * 0.016, madera); g.strokeStyle = madera; g.lineWidth = Math.max(0.4, h * 0.005); g.beginPath(); g.moveTo(tx - tw / 2 - h * 0.02, yb - h * 0.05); g.lineTo(tx + tw / 2 + h * 0.02, yb - h * 0.05); for (let k = 0; k <= 8; k++) { const px = tx - tw / 2 - h * 0.02 + k * (tw + h * 0.04) / 8; g.moveTo(px, yb); g.lineTo(px, yb - h * 0.05); } g.stroke(); }
+      g.fillStyle = colHito('#8a6a3a', noche, kNb, T, 0.08, 0.35); g.beginPath(); g.arc(tx, yt + h * 0.06, h * 0.025, Math.PI, 0); g.fill();
+      g.fillStyle = teja; g.beginPath(); g.moveTo(tx - tw / 2 - h * 0.05, yt); g.lineTo(tx, yt - h * 0.1); g.lineTo(tx + tw / 2 + h * 0.05, yt); g.closePath(); g.fill(); rect(tx - tw / 2 - h * 0.05, yt - h * 0.004, tw + h * 0.1, h * 0.012, madera); }
+    // el camino de lajas, los cercos y las palmeras de los costados
+    g.fillStyle = laja; g.beginPath(); g.moveTo(cx - h * 0.08, base); g.lineTo(cx + h * 0.08, base); g.lineTo(cx + h * 0.2, base + h * 0.1); g.lineTo(cx - h * 0.2, base + h * 0.1); g.closePath(); g.fill();
+    for (const s of [-1, 1]) { g.fillStyle = seto; g.beginPath(); g.moveTo(cx + s * h * 0.1, base); g.lineTo(cx + s * h * 0.22, base + h * 0.1); g.lineTo(cx + s * h * 0.28, base + h * 0.1); g.lineTo(cx + s * h * 0.14, base - h * 0.03); g.closePath(); g.fill(); }
+    for (const [dx, k] of [[-0.66, 1], [0.7, 0.9]]) palmeraHito(g, cx + h * dx, base + h * 0.08, h * 0.5 * k, palma);
+  }
+
+  // --- Humaitá: las ruinas de la iglesia de San Carlos Borromeo: el frente de ladrillo con sus cuatro arcos, el piso de arriba con el borde
+  // roto, el resto del campanario alto con su ventana a la derecha y la esquina alta de la izquierda. De noche, las luces de adentro
+  // encienden los arcos de naranja ---
+  function humaitaEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.15, base = altColina(x) + eH * 0.03, y0 = base - h * 1.1;
+    hitoPre(noche > 0.3 ? 'humaita-luz' : 'humaita', x - h * 1.7, y0, h * 3.4, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarHumaita(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarHumaita(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV } = herrHito(g, h);
+    const luz = noche > 0.3, lad = ladrilloRuina(noche, kNb, T, luz), osc = oscuro(lad, 0.3), cielo = luz ? '#ffcf7a' : mezcla(T[1], '#9cc0e8', 0.35);
+    const cx = x, fw = h * 1.05, x1 = cx - fw / 2, x2 = cx + fw / 2, yM = base - h * 0.42;
+    if (luz) halo(g, cx, base - h * 0.4, h * 1.1, 0.35 * noche, '255,170,80');
+    lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
+    copasPerfil(g, x - h * 1.25, x - h * 0.65, px => base - h * (0.35 + 0.06 * Math.sin(px * 0.2)), h, T, 191, base, 5);
+    copasPerfil(g, x + h * 0.7, x + h * 1.25, px => base - h * (0.32 + 0.06 * Math.sin(px * 0.2)), h, T, 192, base, 5);
+    // el frente: el piso de abajo con los arcos, el de arriba roto, la esquina alta y el campanario
+    muroRoto(g, x1, x2, base, px => { const u = (px - x1) / fw; return u < 0.12 ? h * 0.85 : u < 0.2 ? h * (0.85 - (u - 0.12) * 2.5) : u < 0.78 ? h * (0.62 + 0.03 * Math.sin(u * 20)) : h * 0.62; }, lad, h, 31, 0.05);
+    { const tx = x2 - fw * 0.14, tw = fw * 0.22, yt = base - h * 1.0;                    // el resto del campanario
+      muroRoto(g, tx - tw / 2, tx + tw / 2, yM - h * 0.18, px => h * (0.42 + 0.05 * Math.sin(px)), lad, h, 32, 0.08);
+      g.fillStyle = cielo; arcoV(tx, base - h * 0.78, tw * 0.3, h * 0.14);
+      rect(tx - tw / 2 - h * 0.01, base - h * 0.62, tw + h * 0.02, h * 0.025, osc); }
+    rect(x1, yM, fw, h * 0.03, osc); rect(x1 + fw * 0.2, base - h * 0.58, fw * 0.55, h * 0.02, osc);
+    g.fillStyle = luz ? '#ffd27a' : oscuro(lad, 0.4); g.fillRect(x1 + fw * 0.52, base - h * 0.56, fw * 0.08, h * 0.1);   // el hueco de arriba
+    for (let k = 0; k < 4; k++) {
+      const ax = x1 + fw * (0.14 + k * 0.24);
+      g.fillStyle = osc; arcoV(ax, base, fw * 0.18, h * 0.34);
+      if (luz) { const ga = g.createLinearGradient(0, base - h * 0.32, 0, base); ga.addColorStop(0, '#ffb24a'); ga.addColorStop(1, '#ffe2a0'); g.fillStyle = ga; } else g.fillStyle = mezcla(oscuro(lad, 0.55), '#2a2420', 0.3);
+      arcoV(ax, base, fw * 0.15, h * 0.31);
+    }
+    for (let k = 0; k <= 4; k++) rect(x1 + fw * (0.02 + k * 0.24) - h * 0.025, base - h * 0.38, h * 0.05, h * 0.38, oscuro(lad, 0.08));
+  }
+
+  // --- San Cosme y Damián: el portal de piedra de la reducción jesuítica: el muro de sillares claros con el frontón en punta, el marco de
+  // piedra roja tallada de la puerta, las volutas, el escudo y la venera de arriba; las dos columnas sueltas a los costados, y a través de la
+  // puerta, la galería de columnas con el techo de tejas ---
+  function sanCosmeEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.15, base = altColina(x) + eH * 0.03, y0 = base - h * 0.95;
+    hitoPre('sancosme', x - h * 1.7, y0, h * 3.4, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarSanCosme(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarSanCosme(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h);
+    const sillar = paredHito('#ece4d6', noche, kNb, T), junta = oscuro(sillar, 0.18), roja = paredHito('#b8603e', noche, kNb, T), columna = paredHito('#8e5a44', noche, kNb, T);
+    const teja = colHito('#a44a30', noche, kNb, T), galeria = paredHito('#9a5a40', noche, kNb, T), laja = colHito('#a8604a', noche, kNb, T, 0.12, 0.45);
+    const cx = x, fw = h * 1.05, yL = base - h * 0.32, yG = base - h * 0.5, yP = base - h * 0.78, dw = h * 0.24, dh = h * 0.36;
+    if (noche > 0.05) halo(g, cx, base - h * 0.4, h * 0.9, 0.22 * noche);
+    lomaHito(g, x, base, h * 1.5, h, yAgua, oscuro(T[1], 0.06));
+    // la galería de atrás, con su techo de tejas y las columnas (se ve por la puerta y a los costados)
+    rect(cx - h * 1.0, base - h * 0.2, h * 2.0, h * 0.2, galeria);
+    g.fillStyle = teja; g.beginPath(); g.moveTo(cx - h * 1.05, base - h * 0.2); g.lineTo(cx - h * 0.95, base - h * 0.3); g.lineTo(cx + h * 0.95, base - h * 0.3); g.lineTo(cx + h * 1.05, base - h * 0.2); g.closePath(); g.fill();
+    rect(cx - h * 1.0, base - h * 0.2, h * 2.0, h * 0.025, oscuro(galeria, 0.3));
+    for (let px = cx - h * 0.95; px < cx + h; px += h * 0.12) rect(px, base - h * 0.18, h * 0.016, h * 0.18, oscuro(galeria, 0.15));
+    // el muro de sillares con el frontón en punta (la puerta queda hueca)
+    g.fillStyle = sillar; g.beginPath(); g.moveTo(cx - fw / 2, base); g.lineTo(cx - fw / 2, yL); g.lineTo(cx - fw * 0.3, yL); g.lineTo(cx - fw * 0.3, yG); g.lineTo(cx - fw * 0.22, yG); g.lineTo(cx, yP); g.lineTo(cx + fw * 0.22, yG); g.lineTo(cx + fw * 0.3, yG); g.lineTo(cx + fw * 0.3, yL); g.lineTo(cx + fw / 2, yL); g.lineTo(cx + fw / 2, base);
+    g.lineTo(cx + dw / 2, base); g.lineTo(cx + dw / 2, base - dh); g.lineTo(cx - dw / 2, base - dh); g.lineTo(cx - dw / 2, base); g.closePath(); g.fill();
+    g.save(); g.clip();
+    g.fillStyle = junta; for (let yy = base - h * 0.04, f = 0; yy > yP; yy -= h * 0.04, f++) { g.fillRect(cx - fw / 2, yy, fw, Math.max(0.3, h * 0.004)); for (let px = cx - fw / 2 + (f % 2) * h * 0.04; px < cx + fw / 2; px += h * 0.08) g.fillRect(px, yy - h * 0.04, Math.max(0.3, h * 0.004), h * 0.04); }
+    g.fillStyle = 'rgba(40,40,40,0.13)'; const R = semilla(41); for (let k = 0; k < 9; k++) g.fillRect(cx - fw / 2 + fw * R(), yG + (base - yG) * R() * 0.8, h * 0.03, h * (0.05 + R() * 0.15));
+    g.restore();
+    // el marco de piedra roja tallada, el dintel, las volutas, el escudo y la venera
+    rect(cx - dw / 2 - h * 0.05, base - dh - h * 0.05, h * 0.05, dh + h * 0.05, roja); rect(cx + dw / 2, base - dh - h * 0.05, h * 0.05, dh + h * 0.05, roja);
+    rect(cx - dw / 2 - h * 0.05, base - dh - h * 0.06, dw + h * 0.1, h * 0.06, roja);
+    g.fillStyle = oscuro(roja, 0.25); for (let yy = base - dh; yy < base; yy += h * 0.045) for (const s of [-1, 1]) { const px = cx + s * (dw / 2 + h * 0.025); g.beginPath(); g.moveTo(px, yy); g.lineTo(px + h * 0.012, yy + h * 0.02); g.lineTo(px, yy + h * 0.04); g.lineTo(px - h * 0.012, yy + h * 0.02); g.closePath(); g.fill(); }
+    rect(cx - dw / 2 - h * 0.12, base - dh - h * 0.075, dw + h * 0.24, h * 0.016, oscuro(sillar, 0.3));
+    g.strokeStyle = claro(sillar, 0.1); g.lineWidth = Math.max(0.6, h * 0.012); g.beginPath(); for (const s of [-1, 1]) { const vx = cx + s * h * 0.17, vy = base - dh - h * 0.12; g.arc(vx, vy, h * 0.035, s < 0 ? 0 : Math.PI, s < 0 ? Math.PI * 1.6 : Math.PI * 2.4, s > 0); g.moveTo(vx + s * h * 0.05, vy + h * 0.03); } g.stroke();
+    rect(cx - h * 0.065, base - dh - h * 0.22, h * 0.13, h * 0.14, roja); g.fillStyle = oscuro(roja, 0.25); g.beginPath(); g.ellipse(cx, base - dh - h * 0.15, h * 0.035, h * 0.05, 0, 0, 6.283); g.fill();
+    g.fillStyle = claro(sillar, 0.08); g.beginPath(); g.arc(cx, base - dh - h * 0.25, h * 0.04, Math.PI, 0); g.closePath(); g.fill();
+    g.strokeStyle = junta; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; g.moveTo(cx, base - dh - h * 0.25); g.lineTo(cx + Math.cos(a) * h * 0.04, base - dh - h * 0.25 + Math.sin(a) * h * 0.04); } g.stroke();
+    // las dos columnas sueltas a los costados
+    for (const s of [-1, 1]) { const px = cx + s * fw * 0.6, yc = base - h * 0.7; rect(px - h * 0.04, yc, h * 0.08, base - yc, columna); rect(px + h * 0.015, yc, h * 0.025, base - yc, oscuro(columna, 0.2)); rect(px - h * 0.06, yc - h * 0.03, h * 0.12, h * 0.035, columna); rect(px - h * 0.055, base - h * 0.04, h * 0.11, h * 0.04, oscuro(columna, 0.1)); }
+    // el piso de lajas rojas
+    rect(cx - fw * 0.75, base, fw * 1.5, h * 0.025, laja); g.fillStyle = oscuro(laja, 0.15); for (let px = cx - fw * 0.7; px < cx + fw * 0.75; px += h * 0.09) g.fillRect(px, base, Math.max(0.3, h * 0.004), h * 0.025);
+  }
+
+  // --- San Bernardino: la costa del lago Ypacaraí: la loma cubierta de árboles con el edificio alto de ladrillo arriba (el torreón, los
+  // techos en punta y la ventana de medio punto), las casas de tejas entre los árboles, el muro de piedra, el gran quincho de techo oscuro
+  // y el muelle de baranda blanca sobre el agua ---
+  function sanBernardinoEsc(t, anim, kLuz, kNb, T, yAgua) {
+    const x = lomaAlta(), noche = 1 - kLuz, h = tamHito() * 1.15, base = altColina(x) + eH * 0.03, y0 = base - h * 1.15;
+    hitoPre('sanber', x - h * 2.0, y0, h * 4.0, Math.max(yAgua + 4, base + h * 1.1) - y0, noche, kNb, T, g => armarSanBernardino(g, x, base, h, noche, kNb, T, yAgua));
+  }
+  function armarSanBernardino(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV } = herrHito(g, h);
+    const lad = paredHito('#b8603e', noche, kNb, T), ladOsc = oscuro(lad, 0.2), teja = colHito('#c0532f', noche, kNb, T), blanco = paredHito('#f2efe8', noche, kNb, T);
+    const piedra = paredHito('#c8b48e', noche, kNb, T), quincho = colHito('#4a4640', noche, kNb, T, 0.08, 0.3), baranda = colHito('#f4f4f2', noche, kNb, T, 0.06, 0.4), vid = noche > 0.3 ? luzHito(noche) : mezcla('#3a4a5c', lad, 0.15);
+    const cx = x + h * 0.15, yT = base - h * 0.98;
+    if (noche > 0.05) halo(g, cx, base - h * 0.55, h * 0.9, 0.25 * noche);
+    lomaHito(g, x, base, h * 1.7, h, yAgua, oscuro(T[1], 0.06));
+    // el edificio de ladrillo: el torreón, el cuerpo con los techos en punta, la ventana de medio punto y los balcones
+    rect(cx - h * 0.02, yT, h * 0.22, h * 0.5, lad); rect(cx + h * 0.2, yT + h * 0.02, h * 0.08, h * 0.48, ladOsc);
+    rect(cx - h * 0.3, base - h * 0.62, h * 0.55, h * 0.62, lad);
+    g.fillStyle = lad; g.beginPath(); g.moveTo(cx - h * 0.33, base - h * 0.6); g.lineTo(cx - h * 0.14, base - h * 0.82); g.lineTo(cx + h * 0.05, base - h * 0.6); g.closePath(); g.fill();
+    g.fillStyle = colHito('#d9a33a', noche, kNb, T); for (const px of [cx + h * 0.1, cx + h * 0.24]) { g.beginPath(); g.moveTo(px - h * 0.08, base - h * 0.6); g.lineTo(px, base - h * 0.7); g.lineTo(px + h * 0.08, base - h * 0.6); g.closePath(); g.fill(); }
+    rect(cx - h * 0.19, base - h * 0.84, h * 0.03, h * 0.08, lad);
+    g.fillStyle = blanco; arcoV(cx - h * 0.14, base - h * 0.5, h * 0.13, h * 0.08); g.fillStyle = vid; arcoV(cx - h * 0.14, base - h * 0.505, h * 0.11, h * 0.065);
+    for (const yy of [0.68, 0.74]) for (const px of [-0.2, -0.1]) rect(cx + h * px - h * 0.02, base - h * yy, h * 0.035, h * 0.04, vid);
+    for (let k = 0; k < 3; k++) { const yy = base - h * (0.42 - k * 0.07); rect(cx - h * 0.27, yy, h * 0.5, h * 0.012, blanco); for (const px of [-0.22, -0.08, 0.06, 0.16]) rect(cx + h * px, yy - h * 0.04, h * 0.05, h * 0.035, vid); }
+    for (const px of [0.0, 0.08]) for (const yy of [0.88, 0.8]) rect(cx + h * px, base - h * yy, h * 0.025, h * 0.04, vid);
+    // el monte de la loma que tapa la parte de abajo del edificio (con lapachos amarillos)
+    copasPerfil(g, x - h * 1.5, x + h * 1.5, px => base - h * (0.32 + 0.12 * Math.sin((px - x) / h * 2.3) ** 2), h, T, 201, base + h * 0.25, 7);
+    { const R = semilla(203); g.fillStyle = colHito('#e2c43a', noche, kNb, T, 0.15, 0.6); g.beginPath(); for (let k = 0; k < 40; k++) { const px = x + h * (0.3 + R() * 1.0), py = base - h * (0.05 + R() * 0.25), r = h * (0.015 + R() * 0.02); g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); } g.fill(); }
+    // las casas de tejas entre los árboles
+    for (const [px, w] of [[x - h * 0.9, 0.35], [x - h * 0.45, 0.3], [x + h * 0.05, 0.22]]) { const yy = base - h * 0.06; rect(px, yy - h * 0.1, h * w, h * 0.12, blanco); g.fillStyle = teja; g.beginPath(); g.moveTo(px - h * 0.03, yy - h * 0.1); g.lineTo(px + h * 0.04, yy - h * 0.16); g.lineTo(px + h * (w - 0.04), yy - h * 0.16); g.lineTo(px + h * (w + 0.03), yy - h * 0.1); g.closePath(); g.fill(); for (let k = 0; k < 3; k++) rect(px + h * (0.04 + k * w * 0.3), yy - h * 0.07, h * 0.04, h * 0.05, vid); }
+    // el muro de piedra de la orilla, el quincho y el muelle de baranda blanca
+    const yO = yAgua + 2;
+    rect(x - h * 1.1, yO - h * 0.07, h * 1.0, h * 0.07, piedra);
+    g.fillStyle = oscuro(piedra, 0.15); for (let px = x - h * 1.08; px < x - h * 0.1; px += h * 0.07) g.fillRect(px, yO - h * 0.07, Math.max(0.3, h * 0.004), h * 0.07);
+    { const qx = x + h * 0.85, qw = h * 0.6, yq = yO - h * 0.07;
+      rect(qx - qw / 2, yq, qw, yO - yq, mezcla(oscuro(quincho, 0.3), '#2a2420', 0.3)); for (let k = 0; k <= 5; k++) rect(qx - qw / 2 + k * qw / 5 - h * 0.006, yq, h * 0.012, yO - yq, baranda);
+      g.fillStyle = quincho; g.beginPath(); g.moveTo(qx - qw / 2 - h * 0.05, yq); g.lineTo(qx - h * 0.06, yq - h * 0.15); g.lineTo(qx + h * 0.06, yq - h * 0.15); g.lineTo(qx + qw / 2 + h * 0.05, yq); g.closePath(); g.fill();
+      if (noche > 0.3) { for (let k = 0; k < 4; k++) rect(qx - qw * 0.35 + k * qw * 0.22, yq + h * 0.01, h * 0.04, h * 0.03, luzHito(noche)); } }
+    g.strokeStyle = baranda; g.lineWidth = Math.max(0.5, h * 0.007); g.beginPath();
+    const xm1 = x - h * 0.15, xm2 = x + h * 0.5, ym = yAgua - h * 0.012;
+    g.moveTo(xm1, ym - h * 0.04); g.lineTo(xm2, ym - h * 0.04); g.moveTo(xm1, ym - h * 0.02); g.lineTo(xm2, ym - h * 0.02); for (let px = xm1; px <= xm2; px += h * 0.04) { g.moveTo(px, ym); g.lineTo(px, ym - h * 0.045); } g.stroke();
+    rect(xm1, ym, xm2 - xm1, h * 0.012, colHito('#6a5a48', noche, kNb, T, 0.08, 0.35));
   }
 
   // --- Fernando de la Mora: la parroquia Medalla Milagrosa, en el centro de la ciudad (dibujada a partir de fotos): paredes crema con
