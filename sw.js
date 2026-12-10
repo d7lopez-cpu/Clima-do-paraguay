@@ -7,7 +7,7 @@
  *   y así nunca se muestra un pronóstico viejo como si fuera nuevo.
  * Para publicar una versión nueva de la app, cambia el número de VERSION.
  */
-const VERSION = 'v85';
+const VERSION = 'v86';
 const CACHE = 'clima-py-' + VERSION;
 const APP = ['./', 'index.html', 'css/estilos.css', 'js/geo.js', 'js/01-base.js', 'js/02-datos.js', 'js/03-mapa.js', 
   'js/04-ambiente.js', 'js/05-paisaje.js', 'js/06-sonido.js', 'js/07-ajustes.js', 'js/08-navidad.js', 'js/09-detalle.js', 
@@ -20,12 +20,15 @@ const APP = ['./', 'index.html', 'css/estilos.css', 'js/geo.js', 'js/01-base.js'
 const CODIGO = /\.(css|js)$/;
 // Datos geográficos: pesados y casi inmutables -> caché primero, revalidando en segundo plano
 const GEOGRAFIA = /\/geo\.js$/;
+// Cloudflare redirige /index.html a «/». Una respuesta que llegó por redirección no se puede usar para abrir una página
+// (Chrome da ERR_FAILED), y la app de Google Play abre justo /index.html: sin internet no abría. Por eso se guarda «limpia».
+const limpia = async r => (r && r.redirected) ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Uno por uno: si falta un archivo (por ejemplo un icono) no se cae toda la instalación
-    await Promise.allSettled(APP.map(u => cache.add(new Request(u, { cache: 'reload' }))));
+    await Promise.allSettled(APP.map(async u => { const r = await fetch(new Request(u, { cache: 'reload' })); if (r.ok) await cache.put(u, await limpia(r)); }));
     await self.skipWaiting();
   })());
 });
@@ -59,11 +62,11 @@ self.addEventListener('fetch', e => {
         // presentación (conoce/, que también termina en «/») la guardaba en su lugar y, sin internet, la app abría esa página
         const raiz = new URL('./', self.registration.scope).pathname;
         const esApp = url.pathname === raiz || url.pathname === raiz + 'index.html';
-        if (r && r.ok) { const c = await caches.open(CACHE); c.put(esApp ? 'index.html' : req, r.clone()); }
+        if (r && r.ok) { const c = await caches.open(CACHE), copia = r.clone(); e.waitUntil(limpia(copia).then(l => c.put(esApp ? 'index.html' : req, l))); }
         return r;
       } catch (_) {
         const c = await caches.open(CACHE);
-        return (await c.match(req, { ignoreSearch: true })) || (await c.match('index.html')) || (await c.match('./')) ||
+        return (await limpia(await c.match(req, { ignoreSearch: true }))) || (await limpia(await c.match('index.html'))) || (await limpia(await c.match('./'))) ||
           new Response('Sin conexión', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
     })());
