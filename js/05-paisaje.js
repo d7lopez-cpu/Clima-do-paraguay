@@ -152,7 +152,7 @@
     return trazos;
   }
   // Altura de las colinas cercanas en x (la misma curva que dibuja colinaEsc), para apoyar los lapachos
-  const altColina = x => eH * 0.65 - eH * 0.07 * (Math.sin(x / eW * 6.283 * 3 + 2.1) * 0.6 + Math.sin(x / eW * 6.283 * 7 + 2.1 * 2.3) * 0.4);
+  const altColina = x => eH * 0.65 - eH * 0.07 * eAmp * (Math.sin(x / eW * 6.283 * 3 + 2.1) * 0.6 + Math.sin(x / eW * 6.283 * 7 + 2.1 * 2.3) * 0.4);
   const LAPACHOS = [[0.36, '#e0569d'], [0.555, '#f2c230'], [0.64, '#d9649f']];       // lapacho rosado, amarillo y rosado
   function texturaNiebla() {                                     // una tira de niebla que empalma consigo misma (se dibuja una vez)
     const c = document.createElement('canvas'), W = 512, H = 128, g = c.getContext('2d'); c.width = W; c.height = H;
@@ -327,7 +327,7 @@
   function colinaEsc(y0, amp, f1, f2, ph, color, cerca, forzar) {
     const W = eW + 32, top = Math.max(0, Math.floor(y0 - amp - eH * 0.05)), H = eH - top;
     const cresta = xc => y0 - amp * (Math.sin((xc - 16) / eW * 6.283 * f1 + ph) * 0.6 + Math.sin((xc - 16) / eW * 6.283 * f2 + ph * 2.3) * 0.4) - top;
-    const c = pre('colina' + f1, [color, eW, eH].join(), W, H, forzar, g => {
+    const c = pre('colina' + f1, [color, eW, eH, Math.round(amp)].join(), W, H, forzar, g => {
       const R = semilla(f1 * 977 + 13), gr = g.createLinearGradient(0, y0 - amp - top, 0, H);
       gr.addColorStop(0, claro(color, cerca ? 0.1 : 0.05)); gr.addColorStop(0.4, color); gr.addColorStop(1, oscuro(color, cerca ? 0.22 : 0.1));
       g.fillStyle = gr; g.beginPath(); g.moveTo(0, H);
@@ -718,9 +718,10 @@
   // aureola, los bracitos del Niño) solo se dibujan cuando el pesebre se pinta en grande (`fino`); en chico ensuciarían las figuras.
   let ePesGeo = '', eNinio = { t: -1e9, si: false };
   const cablePes = v => { const s = Math.min(3.999, v * 4), k = s - Math.floor(s); return [-106 + 212 * v, -68.6 + 2.6 * Math.sin(k * Math.PI)]; };   // cable de las luces del alero
-  function pesebreEsc(t, anim, kLuz, kNb, T, yAgua) {
+  function pesebreEsc(t, anim, kLuz, kNb, T, yAgua, xFijo, escala = 1) {   // xFijo y escala: en las ciudades con zona va a un costado, más chico
     let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q;
-    const noche = 1 - kLuz, h = limitar(eW * 0.065, eH * 0.24, eH * 0.29), u = h / 100, base = altColina(x) + eH * 0.03;
+    if (xFijo) x = xFijo;
+    const noche = 1 - kLuz, h = limitar(eW * 0.065, eH * 0.24, eH * 0.29) * escala, u = h / 100, base = altColina(x) + eH * 0.03;
     const U = (ux, uy) => [x + ux * u, base + uy * u], fija = !anim || document.documentElement.classList.contains('navidad-quieta');
     if (Date.now() - eNinio.t > 30000) { const f = fechaPY(); eNinio = { t: Date.now(), si: f.m === 1 || (f.m === 12 && f.d >= 25) }; }   // se mira cada 30 s
     const ninio = eNinio.si, sx = x + h * 0.55, sy = Math.max(base - h * 1.78, eH * 0.27), tw = anim ? 0.88 + 0.12 * Math.sin(t / 900) : 1;
@@ -1410,6 +1411,150 @@
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
   const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
+  // ============ Zonas: cómo es la tierra alrededor de cada ciudad decorada ============
+  // Con zona, el paisaje deja las orillas de adelante con sus palmeras y el lapacho (las «islitas»), y muestra lo que hay en esa parte
+  // del país: fondo 'ciudad' (mucha urbanización, con manchones de monte), 'campo' (lomas con monte, potreros, casas y algún pindó),
+  // 'chaco' (llano seco, monte bajo, samu'u y quebrachos, sin pindó) o 'esteros' (llano húmedo, karanday y espejos de agua).
+  // rio: la ciudad está sobre un río o un lago y adelante va el agua; si no, adelante va el suelo de la zona (pasto, camino, alambrado).
+  // En Navidad el hito sigue en la loma; el pesebre va a la izquierda y el pino a la derecha, más chicos, sin taparlo.
+  // PRUEBA: por ahora solo en las ciudades de muestra; las demás siguen con el paisaje clásico hasta que se apruebe.
+  const ZONAS = {
+    'Ciudad del Este': { fondo: 'ciudad', rio: true, torres: 0.68 },
+    'Filadelfia': { fondo: 'chaco', rio: false },
+    'Pilar': { fondo: 'esteros', rio: true },
+    'Caacupé': { fondo: 'campo', rio: false },
+  };
+  const AMP_ZONA = { ciudad: 0.8, campo: 1.15, chaco: 0.22, esteros: 0.3 };
+  let eAmp = 1, eTonoZ = { k: '', T: null };
+  const zonaEscena = () => { const z = ZONAS[ciudadPaisaje()]; return z && HITOS[ciudadPaisaje()] ? z : null; };
+  function tonoZona(T, z) {                                         // el Chaco es más seco y amarillento; los esteros, de un verde más fresco
+    const k = T.join() + z.fondo; if (eTonoZ.k === k) return eTonoZ.T;
+    const [col, a] = z.fondo === 'chaco' ? ['#a39a58', 0.3] : z.fondo === 'esteros' ? ['#4f9a6a', 0.12] : ['#000000', 0];
+    eTonoZ = { k, T: a ? T.map((c, i) => i < 4 ? mezcla(c, col, a * (i ? 1 : 0.6)) : c) : T }; return eTonoZ.T;
+  }
+  // Lo que la zona pone sobre la colina cercana (detrás del hito): se pinta una vez por tamaño, luz y tono
+  function capaZona(z, T, P, kLuz, kNb, forzar) {
+    const top = Math.floor(eH * 0.4), H = Math.ceil(eH * 0.36), W = eW + 32, noche = 1 - kLuz;
+    const c = pre('zona', [z.fondo, eW, eH, T[1], Math.round(noche * 10), Math.round(kNb * 10)].join(), W, H, forzar, g => {
+      g.translate(16, -top); const R = semilla(z.fondo.length * 131 + 7), xh = lomaAlta(), libre = px => Math.abs(px - xh) > eW * 0.13;
+      const cr = x => altColina(x), lejos = (c2, k = 0.35) => mezcla(mezcla(mezcla(c2, T[0], k), NOCHE_HITO, noche * 0.55), '#cfd6da', kNb * 0.45);
+      const luz = `rgba(255,214,140,${0.35 + 0.6 * noche})`;
+      const casa = (px, py, w, hh, pared, techo, plano) => {
+        g.fillStyle = pared; g.fillRect(px, py - hh, w, hh);
+        g.fillStyle = techo; if (plano) g.fillRect(px - 0.5, py - hh - 1, w + 1, 1.4); else { g.beginPath(); g.moveTo(px - w * 0.08, py - hh); g.lineTo(px + w * 0.5, py - hh - w * 0.35); g.lineTo(px + w * 1.08, py - hh); g.closePath(); g.fill(); }
+        if (noche > 0.3 && R() < 0.7) { g.fillStyle = luz; g.fillRect(px + w * 0.3, py - hh * 0.6, Math.max(1, w * 0.18), Math.max(1, hh * 0.25)); }
+      };
+      const arbol = (px, py, r, col) => { g.fillStyle = oscuro(col, 0.12); g.beginPath(); g.arc(px + r * 0.15, py - r * 0.85, r, 0, 6.283); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(px, py - r, r * 0.85, 0, 6.283); g.fill(); };
+      const verde = oscuro(T[1], 0.12);
+      if (z.fondo === 'ciudad') {
+        // la ciudad lejana: siluetas de edificios sobre la colina del fondo, borrosas por la bruma
+        for (let px = -16; px < eW + 16; px += eH * 0.012 * (0.6 + R())) {
+          const yb = eH * 0.6 + Math.sin(px / eW * 6.283 * 2 + 0.6) * eH * 0.02, al = eH * (0.012 + R() * 0.03) * (Math.abs(px - eW * (z.torres || 0.5)) < eW * 0.12 ? 2.4 : 1);
+          g.fillStyle = lejos(R() < 0.5 ? '#c8ccd0' : '#e0dcd2', 0.5); g.fillRect(px, yb - al, eH * (0.008 + R() * 0.012), al + eH * 0.02);
+        }
+        // las torres del centro y los barrios de casas y edificios bajos sobre la loma cercana, con árboles entre medio
+        const paredes = ['#eeeae2', '#d8d2c4', '#e8dccb', '#c8ccd2', '#f2e6d8', '#d6dde0'], techos = ['#b25a3c', '#9a4a34', '#8a8e92', '#c0703e'];
+        const objs = [];
+        for (let px = 0; px < eW; px += eH * 0.014 * (0.6 + R() * 0.8)) {
+          if (!libre(px)) continue;
+          const yb = cr(px) + eH * (0.004 + R() * 0.02), cerca = Math.abs(px - eW * (z.torres || 0.5)) < eW * 0.09;
+          if (R() < 0.3) objs.push(['a', px, yb + eH * 0.004, eH * (0.01 + R() * 0.008)]);
+          else if (cerca && R() < 0.6) objs.push(['t', px, yb, eH * (0.018 + R() * 0.012), eH * (0.06 + R() * 0.09)]);
+          else objs.push(['c', px, yb, eH * (0.014 + R() * 0.012), eH * (0.01 + R() * 0.018 * (R() < 0.2 ? 2.5 : 1))]);
+        }
+        objs.sort((a, b) => (a[0] === 't' ? -1 : 0) - (b[0] === 't' ? -1 : 0) || a[2] - b[2]);
+        for (const o of objs) {
+          if (o[0] === 'a') { arbol(o[1], o[2], o[3], verde); continue; }
+          const [k, px, yb, w, hh] = o, pared = mezcla(paredHito(paredes[Math.floor(R() * paredes.length)], noche, kNb, T), T[0], 0.08);
+          if (k === 't') { g.fillStyle = pared; g.fillRect(px, yb - hh, w, hh + eH * 0.02); g.fillStyle = oscuro(pared, 0.12); g.fillRect(px + w * 0.7, yb - hh, w * 0.3, hh + eH * 0.02);
+            g.fillStyle = noche > 0.3 ? luz : mezcla('#4a5a6a', T[0], 0.3); for (let wy = yb - hh + eH * 0.006; wy < yb - eH * 0.004; wy += eH * 0.008) for (let wx = px + w * 0.15; wx < px + w * 0.65; wx += w * 0.22) if (noche < 0.3 || R() < 0.55) g.fillRect(wx, wy, Math.max(0.8, w * 0.1), Math.max(0.8, eH * 0.003)); }
+          else casa(px, yb + eH * 0.02, w, hh + eH * 0.02, pared, techos[Math.floor(R() * techos.length)], hh > eH * 0.024);
+        }
+      } else if (z.fondo === 'campo') {
+        // casas con techo de tejas, árboles sueltos y algún pindó
+        for (let k = 0; k < 14; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.02 + R() * 0.05);
+          if (R() < 0.45) casa(px, py, eH * 0.022, eH * 0.014, paredHito(R() < 0.5 ? '#f2ede2' : '#e8d4b8', noche, kNb, T), mezcla('#b04a30', T[1], 0.15)); else arbol(px, py, eH * (0.012 + R() * 0.01), verde); }
+        for (let k = 0; k < 4; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.03 + R() * 0.04), al = eH * 0.07;
+          g.strokeStyle = oscuro(T[3] || T[1], 0.1); g.lineWidth = Math.max(0.7, eH * 0.003); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + al * 0.04, py - al * 0.5, px + al * 0.06, py - al); g.stroke();
+          g.strokeStyle = verde; g.lineWidth = Math.max(0.6, eH * 0.0025); g.beginPath(); for (let j = 0; j < 8; j++) { const a = Math.PI * (0.1 + j / 7 * 0.8); g.moveTo(px + al * 0.06, py - al); g.quadraticCurveTo(px + al * 0.06 - Math.cos(a) * al * 0.18, py - al - Math.sin(a) * al * 0.12, px + al * 0.06 - Math.cos(a) * al * 0.3, py - al + al * 0.08); } g.stroke(); }
+      } else if (z.fondo === 'chaco') {
+        // el llano: pastizal amarillento, monte bajo y espinoso en isletas, quebrachos altos y samu'u (palo borracho) de tronco panzón
+        const seco = mezcla(T[1], '#c8b878', 0.35), monte = oscuro(mezcla(T[1], '#5a6a3a', 0.3), 0.15);
+        for (let k = 0; k < 9; k++) { const px = eW * (k / 8) + (R() - 0.5) * eW * 0.06; if (!libre(px)) continue; const py = cr(px) + eH * (0.03 + R() * 0.03), rw = eW * (0.03 + R() * 0.04);
+          g.fillStyle = seco; g.beginPath(); g.ellipse(px, py, rw, eH * 0.012, 0, 0, 6.283); g.fill(); }
+        for (let k = 0; k < 40; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.01 + R() * 0.02), r = eH * (0.006 + R() * 0.006);
+          g.fillStyle = monte; g.beginPath(); g.ellipse(px, py - r, r * 1.6, r, 0, 0, 6.283); g.fill(); }
+        const tronco = mezcla(oscuro(T[1], 0.35), '#6a5a48', 0.3);
+        for (let k = 0; k < 6; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.02 + R() * 0.03), al = eH * (0.05 + R() * 0.02);
+          if (R() < 0.5) {                                                // samu'u: el tronco como una botella verde grisácea y la copa rala
+            g.fillStyle = mezcla(tronco, '#8a9a7a', 0.4); g.beginPath(); g.moveTo(px - al * 0.05, py); g.quadraticCurveTo(px - al * 0.2, py - al * 0.35, px - al * 0.04, py - al * 0.7); g.lineTo(px + al * 0.04, py - al * 0.7); g.quadraticCurveTo(px + al * 0.2, py - al * 0.35, px + al * 0.05, py); g.closePath(); g.fill();
+            g.fillStyle = monte; for (const dx of [-0.18, 0, 0.18]) { g.beginPath(); g.ellipse(px + al * dx, py - al * 0.82, al * 0.14, al * 0.08, 0, 0, 6.283); g.fill(); }
+          } else {                                                        // quebracho: tronco recto y copa chata y despareja
+            g.strokeStyle = tronco; g.lineWidth = Math.max(0.7, al * 0.05); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - al * 0.7); g.lineTo(px - al * 0.15, py - al * 0.9); g.moveTo(px, py - al * 0.7); g.lineTo(px + al * 0.18, py - al * 0.88); g.stroke();
+            g.fillStyle = monte; g.beginPath(); g.ellipse(px, py - al * 0.95, al * 0.32, al * 0.1, 0, 0, 6.283); g.fill();
+          } }
+        // el alambrado de la estancia
+        g.strokeStyle = oscuro(seco, 0.4); g.lineWidth = 0.6; g.beginPath(); for (let px = 0; px < eW; px += eH * 0.03) { const py = cr(px) + eH * 0.06; if (!libre(px)) continue; g.moveTo(px, py); g.lineTo(px, py - eH * 0.012); } g.stroke();
+      } else if (z.fondo === 'esteros') {
+        // espejos de agua entre el pajonal y los palmares de karanday
+        const agua = mezcla(P[2], T[1], 0.25);
+        for (let k = 0; k < 6; k++) { const px = eW * (0.05 + k * 0.18 + R() * 0.04); if (!libre(px)) continue; const py = cr(px) + eH * (0.03 + R() * 0.03), rw = eW * (0.035 + R() * 0.03);
+          g.fillStyle = agua; g.beginPath(); g.ellipse(px, py, rw, eH * 0.008, 0, 0, 6.283); g.fill(); g.fillStyle = `rgba(255,255,255,${0.1 + 0.15 * kLuz})`; g.fillRect(px - rw * 0.5, py - 0.5, rw * 0.6, 0.8); }
+        const tr = mezcla(oscuro(T[1], 0.3), '#7a7468', 0.4), copa = oscuro(T[1], 0.2);
+        for (let k = 0; k < 30; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.01 + R() * 0.05), al = eH * (0.035 + R() * 0.03) * (0.7 + (py - cr(px)) / (eH * 0.05) * 0.4);
+          g.strokeStyle = tr; g.lineWidth = Math.max(0.6, al * 0.035); g.beginPath(); g.moveTo(px, py); g.lineTo(px + al * 0.03, py - al); g.stroke();
+          g.fillStyle = copa; g.beginPath(); for (let j = 0; j < 9; j++) { const a = Math.PI * (1 + j / 8); g.moveTo(px + al * 0.03, py - al); g.lineTo(px + al * 0.03 + Math.cos(a) * al * 0.16, py - al + Math.sin(a) * al * 0.12); g.lineTo(px + al * 0.03 + Math.cos(a + 0.12) * al * 0.16, py - al + Math.sin(a + 0.12) * al * 0.12); } g.fill(); }
+      }
+    });
+    ex.drawImage(c, -16, top, W, H);
+  }
+  // El suelo de adelante cuando la ciudad no está sobre el agua: pasto de la zona, un camino que viene hacia uno y el alambrado
+  function sueloZona(z, T, kLuz, kNb, yAgua, forzar) {
+    const top = Math.floor(yAgua - eH * 0.02), W = eW + 24, H = eH - top, os = 1 - kLuz;
+    const c = pre('suelo', [z.fondo, eW, eH, T[2], Math.round(kLuz * 20), Math.round(kNb * 20)].join(), W, H, forzar, g => {
+      const R = semilla(9137); g.translate(12, -top);
+      const col = z.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45) : z.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15) : T[2];
+      const gr = g.createLinearGradient(0, yAgua - eH * 0.02, 0, eH); gr.addColorStop(0, oscuro(col, 0.05)); gr.addColorStop(0.4, col); gr.addColorStop(1, oscuro(col, 0.22));
+      g.fillStyle = gr; g.fillRect(-12, yAgua - eH * 0.02, eW + 24, eH);
+      // el camino: tierra colorada en el campo, arena blanca en el Chaco, asfalto en la ciudad
+      const cam = z.fondo === 'chaco' ? '#d8cca8' : z.fondo === 'ciudad' ? '#6a6c70' : '#a9482a', tierra = mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
+      const p = new Path2D(); p.moveTo(eW * 0.12, eH); p.quadraticCurveTo(eW * 0.22, eH * 0.84, eW * 0.3, yAgua - eH * 0.015); p.lineTo(eW * 0.315, yAgua - eH * 0.015); p.quadraticCurveTo(eW * 0.3, eH * 0.86, eW * 0.27, eH); p.closePath();
+      g.fillStyle = tierra; g.fill(p);
+      if (z.fondo === 'ciudad') { g.strokeStyle = `rgba(240,240,230,${0.5 * kLuz + 0.2})`; g.setLineDash([eH * 0.02, eH * 0.02]); g.lineWidth = 1; g.beginPath(); g.moveTo(eW * 0.195, eH); g.quadraticCurveTo(eW * 0.26, eH * 0.85, eW * 0.307, yAgua - eH * 0.015); g.stroke(); g.setLineDash([]); }
+      // el alambrado a lo largo, con sus postes
+      const yP = x => yAgua + eH * 0.035 + (x / eW) * eH * 0.01, poste = oscuro(mezcla(col, '#6a5040', 0.5), 0.2 + os * 0.3);
+      g.strokeStyle = poste; g.lineWidth = Math.max(0.7, eH * 0.004);
+      g.beginPath(); for (let x = eW * 0.33; x < eW + 10; x += eW * 0.045) { g.moveTo(x, yP(x)); g.lineTo(x, yP(x) - eH * 0.045); } g.stroke();
+      g.lineWidth = 0.6; g.beginPath(); for (const k of [0.015, 0.03]) { g.moveTo(eW * 0.33, yP(eW * 0.33) - eH * k); g.lineTo(eW + 10, yP(eW + 10) - eH * k); } g.stroke();
+      // matas de pasto, más grandes cuanto más cerca
+      const tonos = [oscuro(col, 0.3), claro(col, 0.1), mezcla(col, z.fondo === 'chaco' ? '#d8c890' : '#a9b85a', 0.25 * kLuz)], lineas = [new Path2D(), new Path2D(), new Path2D()];
+      for (let i = 0; i < eW * 1.2; i++) {
+        const x = R() * eW, y = yAgua + R() * (eH - yAgua); if (g.isPointInPath(p, (x + 12) * eD, (y - top) * eD)) continue;
+        const h = eH * (0.006 + 0.02 * (y - yAgua) / (eH - yAgua)) * (0.6 + R() * 0.6), n = 3 + Math.floor(R() * 3), L = lineas[Math.floor(R() * 3)];
+        for (let k = 0; k < n; k++) { const a = (k / (n - 1) - 0.5) * 1.1 + (R() - 0.5) * 0.3; L.moveTo(x, y); L.quadraticCurveTo(x + Math.sin(a) * h * 0.4, y - h * 0.6, x + Math.sin(a) * h * 0.8, y - h * Math.cos(a)); }
+      }
+      g.lineWidth = Math.max(0.6, eH * 0.0024); g.lineCap = 'round'; lineas.forEach((L, i) => { g.strokeStyle = tonos[i]; g.stroke(L); });
+      // al fondo del campo, la isleta de monte a lo largo del alambrado; y adelante, árboles sueltos y algunas vacas pastando
+      const verde = oscuro(T[1], z.fondo === 'chaco' ? 0.22 : 0.15), monte = z.fondo === 'chaco' ? mezcla(verde, '#6a6a3a', 0.3) : verde;
+      g.fillStyle = monte; g.beginPath(); for (let x = -12; x < eW + 12; x += eH * 0.012) { if (Math.sin(x * 0.013) + Math.sin(x * 0.031) < -0.6) continue; const r = eH * (0.008 + R() * 0.01); g.moveTo(x + r, yAgua); g.arc(x, yAgua - r * 0.3, r, 0, 6.283); } g.fill();
+      const tronco = mezcla(oscuro(col, 0.45), '#5a4a3a', 0.4), arbol = (px, py, al) => {
+        if (z.fondo === 'chaco' && R() < 0.5) {                          // samu'u
+          g.fillStyle = mezcla(tronco, '#8a9a7a', 0.4); g.beginPath(); g.moveTo(px - al * 0.05, py); g.quadraticCurveTo(px - al * 0.2, py - al * 0.35, px - al * 0.04, py - al * 0.7); g.lineTo(px + al * 0.04, py - al * 0.7); g.quadraticCurveTo(px + al * 0.2, py - al * 0.35, px + al * 0.05, py); g.closePath(); g.fill();
+          g.fillStyle = monte; for (const dx of [-0.2, 0, 0.2]) { g.beginPath(); g.ellipse(px + al * dx, py - al * 0.82, al * 0.16, al * 0.09, 0, 0, 6.283); g.fill(); } return; }
+        if (z.fondo === 'esteros') {                                      // karanday
+          g.strokeStyle = tronco; g.lineWidth = Math.max(0.7, al * 0.035); g.beginPath(); g.moveTo(px, py); g.lineTo(px + al * 0.03, py - al); g.stroke();
+          g.fillStyle = monte; g.beginPath(); for (let j = 0; j < 11; j++) { const a = Math.PI * (0.95 + j / 10 * 1.1); g.moveTo(px + al * 0.03, py - al); g.lineTo(px + al * 0.03 + Math.cos(a) * al * 0.18, py - al + Math.sin(a) * al * 0.14); g.lineTo(px + al * 0.03 + Math.cos(a + 0.1) * al * 0.18, py - al + Math.sin(a + 0.1) * al * 0.14); } g.fill(); return; }
+        g.strokeStyle = tronco; g.lineCap = 'round'; g.lineWidth = Math.max(0.8, al * 0.05); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - al * 0.5); g.lineTo(px - al * 0.15, py - al * 0.7); g.moveTo(px, py - al * 0.5); g.lineTo(px + al * 0.16, py - al * 0.72); g.stroke();
+        for (const [cc, dx, dy, k] of [[oscuro(monte, 0.15), 0.04, 0.03, 1], [monte, 0, 0, 0.9], [claro(monte, 0.08), -0.05, -0.05, 0.5]]) { g.fillStyle = cc; g.beginPath(); for (const [ux, uy, ur] of [[-0.18, -0.75, 0.2], [0.18, -0.78, 0.2], [0, -0.92, 0.22], [-0.05, -0.68, 0.18]]) { const r = al * ur * k; g.moveTo(px + al * (ux + dx) + r, py + al * (uy + dy)); g.arc(px + al * (ux + dx), py + al * (uy + dy), r, 0, 6.283); } g.fill(); } };
+      const vaca = (px, py, s, col2) => { g.fillStyle = col2; g.beginPath(); g.ellipse(px, py - s * 0.55, s * 0.5, s * 0.22, 0, 0, 6.283); g.fill(); g.fillRect(px - s * 0.42, py - s * 0.5, s * 0.07, s * 0.5); g.fillRect(px - s * 0.25, py - s * 0.5, s * 0.07, s * 0.5); g.fillRect(px + s * 0.18, py - s * 0.5, s * 0.07, s * 0.5); g.fillRect(px + s * 0.33, py - s * 0.5, s * 0.07, s * 0.5);
+        g.beginPath(); g.ellipse(px + s * 0.58, py - s * 0.42, s * 0.13, s * 0.1, 0.6, 0, 6.283); g.fill(); };
+      for (const [u, v, k] of [[0.04, 0.82, 1.1], [0.55, 0.79, 0.7], [0.68, 0.84, 0.9], [0.93, 0.9, 1.3]]) { const py = eH * v; arbol(eW * u, py, eH * 0.16 * k * (py - yAgua + eH * 0.06) / (eH * 0.2)); }
+      if (z.fondo !== 'ciudad') { const cv = [mezcla('#f0ece4', col, 0.25 + os * 0.4), mezcla('#6a4a36', col, 0.2 + os * 0.4), mezcla('#2a2622', col, 0.2 + os * 0.3)];
+        for (const [u, v, k] of [[0.42, 0.8, 0.9], [0.46, 0.81, 1], [0.78, 0.86, 1.2], [0.62, 0.78, 0.8]]) vaca(eW * u, eH * v, eH * 0.05 * k, cv[Math.floor(R() * 3)]); }
+    });
+    ex.drawImage(c, -12, top, W, H);
+  }
+
   const caminoBas = (x, base, h, yAgua, u) => [x - h * 1.75 * (1 - u) + Math.sin(u * 7) * h * 0.07, yAgua - eH * 0.01 - (yAgua - eH * 0.01 - base) * u];
   function basilicaEsc(t, anim, kLuz, kNb, T, yAgua, fiesta) {   // fiesta: el 8 de diciembre (reflectores, banderines, luminarias y peregrinos)
     // en la loma más alta cerca del centro, apoyada en su propio terreno (explanada y árboles del monte delante): no flota
@@ -7093,8 +7238,9 @@
     }
     if (quieto || simple) dt = 0;
     const anim = !quieto && !simple;
-    const A = amb, P = vEsc.Ph, T = vEsc.Th, yAgua = eH * 0.74, vis = A.tipo === 'despejado' || A.tipo === 'parcial';
+    const A = amb, P = vEsc.Ph, zona = zonaEscena(), T = zona ? tonoZona(vEsc.Th, zona) : vEsc.Th, yAgua = eH * 0.74, vis = A.tipo === 'despejado' || A.tipo === 'parcial';
     const [kCca, kEstr, kAves, kLuci, kLuna, kNb, kLuz, kArco = 0, kCalor = 0] = vEsc.esc, ast = arcoAstros(), esp = efectoActivo('especiales');
+    eAmp = zona ? AMP_ZONA[zona.fondo] : 1;
     if (anim) { const k = 1 - Math.exp(-dt / 380); par.x += (par.tx - par.x) * k; par.y += (par.ty - par.y) * k; } else par.x = par.y = 0;
     const pA = Math.min(10, eW * 0.008), pX = z => par.x * pA * z, pY = z => par.y * pA * 0.4 * z;   // desplazamiento de una capa a la distancia z (0 lejos … 1 cerca)
     // cielo
@@ -7193,12 +7339,12 @@
     // los fuegos artificiales del 24 y del 31 se dibujan en el cielo de toda la pantalla (fuegosCielo): en la franja del paisaje
     // quedaban chicos y tapados por la portada   // la clase sin-fuegos los apaga (panel)
     // colinas lejanas y cercanas
-    ex.translate(pX(0.25), 0); colinaEsc(eH * 0.56, eH * 0.07, 2, 5, 0.6, T[0], false, !anim); ex.translate(-pX(0.25), 0);
+    ex.translate(pX(0.25), 0); colinaEsc(eH * 0.56, eH * 0.07 * (zona ? Math.max(0.3, eAmp) : 1), 2, 5, 0.6, T[0], false, !anim); ex.translate(-pX(0.25), 0);
     // bruma atmosférica: lo lejano se funde con el color del horizonte (más de día, menos de noche)
     const hz = hexA(P[2]).join(','), aBr = 0.22 + 0.16 * kLuz;
     const gb = ex.createLinearGradient(0, eH * 0.46, 0, eH * 0.64); gb.addColorStop(0, `rgba(${hz},0)`); gb.addColorStop(1, `rgba(${hz},${aBr})`);
     ex.fillStyle = gb; ex.fillRect(0, eH * 0.46, eW, eH * 0.18);
-    ex.translate(pX(0.45), 0); const colCerca = colinaEsc(eH * 0.65, eH * 0.07, 3, 7, 2.1, T[1], true, !anim); ex.translate(-pX(0.45), 0);
+    ex.translate(pX(0.45), 0); const colCerca = colinaEsc(eH * 0.65, eH * 0.07 * eAmp, 3, 7, 2.1, T[1], true, !anim); if (zona) capaZona(zona, T, P, kLuz, kNb, !anim); ex.translate(-pX(0.45), 0);
     const gb2 = ex.createLinearGradient(0, eH * 0.6, 0, yAgua); gb2.addColorStop(0, `rgba(${hz},0)`); gb2.addColorStop(1, `rgba(${hz},${aBr * 0.45})`);
     ex.fillStyle = gb2; ex.fillRect(0, eH * 0.6, eW, yAgua - eH * 0.6);
     const kCiu = eLuces.length ? (1 - kLuz) ** 1.5 * (A.tipo === 'niebla' ? 0.35 : A.lluvia ? 0.6 : 1) : 0;
@@ -7219,7 +7365,13 @@
       const dibujo = esp && raiz.contains('caacupe') ? () => basilicaEsc(t, anim, kLuz, kNb, T, yAgua, true)
         : esp && raiz.contains('navidad') ? () => pesebreEsc(t, anim, kLuz, kNb, T, yAgua)
         : hito ? () => hito(t, anim, kLuz, kNb, T, yAgua) : null;
-      if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
+      if (dibujo && zona && esp && raiz.contains('navidad') && !raiz.contains('caacupe')) {   // con zona: el hito queda, y el pesebre y el pino van a los costados
+        ex.translate(pX(0.45), 0); hito(t, anim, kLuz, kNb, T, yAgua);
+        const ang = eW < 700;                                       // en el celular no hay lugar: más chicos y bien a los costados
+        pesebreEsc(t, anim, kLuz, kNb, T, yAgua, eW * (ang ? 0.1 : 0.17), ang ? 0.42 : 0.72);
+        const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8); pinoNavidad(xP, altColina(xP) + eH * 0.06, kP, t, !anim || raiz.contains('navidad-quieta'), kLuz, 1 - kLuz);
+        ex.translate(-pX(0.45), 0);
+      } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
     }
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
@@ -7227,6 +7379,8 @@
       for (let y = y0; y < y1; y += paso) ex.drawImage(ec, 0, y * eD, ec.width, paso * eD, Math.sin(y * 0.55 + t / 170) * 2 * kCalor, y, eW, paso);
       const gc = ex.createLinearGradient(0, y0, 0, y1); gc.addColorStop(0, 'rgba(255,214,160,0)'); gc.addColorStop(1, `rgba(255,214,160,${0.1 * kCalor})`); ex.fillStyle = gc; ex.fillRect(0, y0, eW, y1 - y0);
     }
+    if (zona && !zona.rio) sueloZona(zona, T, kLuz, kNb, yAgua, !anim);
+    else {                                                          // el río (con zona sin agua, el suelo de la zona)
     // río: toma el color del cielo, con destellos que se mueven
     const ga = ex.createLinearGradient(0, yAgua, 0, eH); ga.addColorStop(0, mezcla(P[2], '#0b1c2c', 0.18)); ga.addColorStop(1, mezcla(P[1], '#06101c', 0.55));
     ex.fillStyle = ga; ex.fillRect(0, yAgua, eW, eH - yAgua);
@@ -7281,10 +7435,11 @@
         ex.stroke();
       });
     }
-    // orillas y palmeras
+    }
+    // orillas y palmeras (con zona no van: ni las islitas de adelante ni sus palmeras y el lapacho)
     const dxO = pX(1); ex.translate(dxO, 0);
-    orillasEsc(T[2], kLuz, kNb, !anim);                              // pasto, borde mojado y camino de tierra colorada
-    {                                                               // charcos: reflejan el cielo; con lluvia, anillos que se abren; después se secan
+    if (!zona) orillasEsc(T[2], kLuz, kNb, !anim);                   // pasto, borde mojado y camino de tierra colorada
+    if (!zona) {                                                               // charcos: reflejan el cielo; con lluvia, anillos que se abren; después se secan
       const obj = efectoActivo('lluvia') ? Math.max(A.lluvia ? 0.6 + 0.4 * A.lluvia : 0, A.mojado || 0) : 0;
       eMoj = eMoj < 0 || !anim ? obj : eMoj + (obj - eMoj) * (1 - Math.exp(-dt / 2500));
       if (eMoj > 0.02 && eCharcos.length) {
@@ -7313,6 +7468,7 @@
     if (navidad && !eSprGuir) eSprGuir = spritesGuirnalda();
     const kPino = Math.min(eH / 215, eW / 385), xPino = Math.min(eW - 46 * kPino - 4, eW * 0.9), yEstrella = eH * 0.95 - 120 * kPino;
     // las dos palmeras de la derecha van DETRÁS del lapacho (antes sus troncos atravesaban la copa), con sus luces y su guirnalda de Navidad
+    if (!zona) {
     const pc = palmaEsc(eW * 0.92, yAgua - eH * 0.035, eH * 0.62, t + 400, T[3], vp, !anim, T[1]), pd = palmaEsc(eW * 0.84, yAgua - eH * 0.005, eH * 0.4, t + 1600, T[3], vp, !anim, T[1]);
     if (navidad) {
       lucesEspiral(pc, t + 500, fija, noche, eH * 0.018, yEstrella);                                // las dos palmeras de la derecha, arriba del pino
@@ -7341,6 +7497,7 @@
       guirnalda(pa, pb, 0.55, 0.8, t + 700, noche, cab, 2, fija, kLuz, true);                        // entre las palmeras de la izquierda: guirnalda con ñandutí
       lucesEspiral(pa, t, fija, noche, eH * 0.02);                                                   // palmera alta de la izquierda: luces en espiral
       pinoNavidad(xPino, eH * 0.95, kPino, t, fija, kLuz, noche);   // el pino, en la orilla derecha sobre el pasto (delante de las palmeras y del lapacho)
+    }
     }
     ex.translate(-dxO, 0);
     // luciérnagas
