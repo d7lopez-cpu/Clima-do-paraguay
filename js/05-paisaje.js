@@ -1623,19 +1623,12 @@
         return;
       }
       // de qué lado viene el camino (o si no hay), y la distancia: v = 0 en el fondo (yAgua) y 1 abajo de todo
-      const lado = R() < 0.5 ? 1 : -1, X = u => lado > 0 ? eW * u : eW * (1 - u), Y = v => yAgua + (eH - yAgua) * v, hayCamino = R() < 0.8;
+      const lado = R() < 0.5 ? 1 : -1, X = u => lado > 0 ? eW * u : eW * (0.94 - u), Y = v => yAgua + (eH - yAgua) * v, hayCamino = true;
       const cam = z.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
-      const u0 = 0.25 + R() * 0.12, cx = v => u0 + (0.2 - u0 + 0.05) * v * v - 0.02 * v, an = v => 0.008 + 0.075 * v;   // el centro y el ancho del camino
+      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, an = v => 0.008 + 0.075 * v;   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
       const enCamino = (x, y) => { if (!hayCamino) return false; const v = (y - yAgua) / (eH - yAgua), xc = X(cx(v)); return Math.abs(x - xc) < eW * an(v) * 0.6; };
-      // al fondo: los cultivos (soja, trigo y tierra arada) en el sur y el este, o el pasto, y la isleta de monte a lo largo
+      // adelante, pasto natural (los cultivos quedan atrás, en la loma); al fondo, la isleta de monte a lo largo
       const verde = oscuro(T[1], z.fondo === 'chaco' ? 0.22 : 0.15), monte = z.fondo === 'chaco' ? mezcla(verde, '#6a6a3a', 0.3) : verde;
-      if (z.cultivo) {
-        const cult = [mezcla('#6a9a3a', col, 0.3), mezcla('#a8582e', col, 0.25), mezcla('#c8b45a', col, 0.3), mezcla('#5a8a34', col, 0.25)];
-        let u = -0.05; while (u < 1.05) { const w = 0.12 + R() * 0.2, cc = mezcla(cult[Math.floor(R() * cult.length)], NOCHE_HITO, os * 0.5), v1 = 0.04 + R() * 0.05, v2 = 0.32 + R() * 0.18;
-          g.fillStyle = cc; g.beginPath(); g.moveTo(eW * u, Y(v1)); g.lineTo(eW * (u + w), Y(v1)); g.lineTo(eW * (u + w + (u + w - 0.5) * 0.25), Y(v2)); g.lineTo(eW * (u + (u - 0.5) * 0.25), Y(v2)); g.closePath(); g.fill();
-          g.strokeStyle = oscuro(cc, 0.12); g.lineWidth = 0.6; g.beginPath(); for (let k = 1; k < 9; k++) { const a = u + w * k / 9; g.moveTo(eW * a, Y(v1)); g.lineTo(eW * (a + (a - 0.5) * 0.25), Y(v2)); } g.stroke();
-          u += w + 0.01; }
-      }
       // el camino: tierra colorada en el campo, arena blanca en el Chaco
       if (hayCamino) { g.fillStyle = tierra; g.beginPath(); for (let v = 0; v <= 1.001; v += 0.05) g.lineTo(X(cx(v)) - eW * an(v) * lado * -1 * 0 - eW * an(v) * 0.5, Y(v)); for (let v = 1; v >= -0.001; v -= 0.05) g.lineTo(X(cx(v)) + eW * an(v) * 0.5, Y(v)); g.closePath(); g.fill();
         g.strokeStyle = oscuro(tierra, 0.2); g.lineWidth = 1; g.globalAlpha = 0.5; g.beginPath(); for (const k of [-0.2, 0.2]) { for (let v = 0.05; v <= 1.001; v += 0.05) g[v < 0.06 ? 'moveTo' : 'lineTo'](X(cx(v)) + eW * an(v) * k, Y(v)); } g.stroke(); g.globalAlpha = 1; }
@@ -1652,6 +1645,11 @@
         for (let k = 0; k < n; k++) { const a = (k / (n - 1) - 0.5) * 1.1 + (R() - 0.5) * 0.3; L.moveTo(x, y); L.quadraticCurveTo(x + Math.sin(a) * h * 0.4, y - h * 0.6, x + Math.sin(a) * h * 0.8, y - h * Math.cos(a)); }
       }
       g.lineWidth = Math.max(0.6, eH * 0.0024); g.lineCap = 'round'; lineas.forEach((L, i) => { g.strokeStyle = tonos[i]; g.stroke(L); });
+      // flores del campo entre el pasto: más y más grandes cuanto más cerca (amarillas, blancas, rosadas y lilas; en el Chaco, más amarillas)
+      const fl = (z.fondo === 'chaco' ? ['#f2d23a', '#f2d23a', '#f4f2ee', '#e8a040'] : ['#f2d23a', '#f4f2ee', '#e86aa0', '#b07ad8']).map(c2 => mezcla(mezcla(c2, col, 0.15 + os * 0.55), '#cfd6da', kNb * 0.4));
+      const matas = Array.from({ length: 7 }, () => [R() * eW, 0.15 + R() * 0.8]);   // las flores crecen en manchones
+      for (let i = 0; i < eW * 0.16; i++) { const [mx, mv] = matas[i % matas.length], v = limitar(mv + (R() - 0.5) * 0.25, 0.05, 1), x = mx + (R() - 0.5) * eW * (0.06 + 0.1 * v), y = Y(0.08 + v * 0.92); if (enCamino(x, y)) continue; const r = eH * (0.0015 + 0.0045 * v);
+        g.fillStyle = fl[Math.floor(R() * fl.length)]; g.beginPath(); g.ellipse(x, y - r * 2, r * 1.3, r, 0, 0, 6.283); g.fill(); }
       g.fillStyle = monte; g.beginPath(); for (let x = -12; x < eW + 12; x += eH * 0.012) { if (Math.sin(x * 0.013 + n0) + Math.sin(x * 0.031 + n0 * 2) < -0.6) continue; const r = eH * (0.008 + R() * 0.01); g.moveTo(x + r, yAgua); g.arc(x, yAgua - r * 0.3, r, 0, 6.283); } g.fill();
       const tronco = mezcla(oscuro(col, 0.45), '#5a4a3a', 0.4), arbol = (px, py, al) => {
         if (z.fondo === 'chaco' && R() < 0.5) {                          // samu'u
@@ -1670,9 +1668,9 @@
         g.fillStyle = os > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * os})` : mezcla('#5a4030', pared, 0.2); g.fillRect(px + s * 0.18, py - s * 0.35, s * 0.18, s * 0.35); g.fillRect(px + s * 0.6, py - s * 0.38, s * 0.2, s * 0.14); };
       // lo de adelante, al azar pero siempre igual para cada ciudad: árboles, un rancho y algunas vacas (no en los cultivos)
       const cosas = [];
-      for (let k = 0, n = 3 + Math.floor(R() * 4); k < n; k++) cosas.push(['a', R(), 0.15 + R() * 0.75]);
-      if (z.fondo !== 'esteros' && R() < 0.6) cosas.push(['r', 0.5 + R() * 0.45, 0.12 + R() * 0.2]);
-      if (!z.cultivo || R() < 0.3) for (let k = 0, n = Math.floor(R() * 5); k < n; k++) cosas.push(['v', 0.35 + R() * 0.6, 0.15 + R() * 0.4]);
+      for (let k = 0, n = 2 + Math.floor(R() * 3); k < n; k++) { const u = R(); cosas.push(['a', u < 0.5 ? u * 0.5 : 0.75 + (u - 0.5) * 0.5, 0.1 + R() * 0.5]); }
+      if (z.fondo !== 'esteros' && R() < 0.6) cosas.push(['r', 0.68 + R() * 0.27, 0.1 + R() * 0.2]);
+      if (!z.cultivo || R() < 0.3) for (let k = 0, n = Math.floor(R() * 4); k < n; k++) cosas.push(['v', 0.62 + R() * 0.35, 0.12 + R() * 0.3]);
       cosas.sort((a, b) => a[2] - b[2]);
       for (const [tipo, u, v] of cosas) { const px = X(u), py = Y(v); if (enCamino(px, py)) continue; const esc = 0.35 + v * 0.9;
         if (tipo === 'a') arbol(px, py, eH * 0.2 * esc); else if (tipo === 'r') rancho(px, py, eH * 0.09 * esc); else vaca(px, py, eH * 0.05 * esc, [mezcla('#f0ece4', col, 0.25 + os * 0.4), mezcla('#8a5a3a', col, 0.2 + os * 0.4), mezcla('#2a2622', col, 0.2 + os * 0.3)][Math.floor(R() * 3)], R() < 0.5 ? 1 : -1); }
@@ -1881,7 +1879,7 @@
     eHitoGeo[nombre] = geo;
   }
   const lomaAlta = () => { let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q; return x; };
-  const tamHito = () => limitar(eW * 0.05, eH * 0.19, eH * 0.25);
+  const tamHito = () => limitar(eW * 0.05, eH * 0.19, eH * 0.25) * (zonaEscena() ? 1.3 : 1);   // con zona, un poco más grande: es el centro de la postal
   const NOCHE_HITO = '#1a2238';
   // una pared clara: de día toma algo del paisaje; de noche, la luz cálida de los reflectores; con niebla, se agrisa
   const paredHito = (col, noche, kNb, T) => mezcla(mezcla(mezcla(col, T[1], 0.2 + noche * 0.25), '#f3dfb4', noche * 0.45), '#cfd6da', kNb * 0.4);
@@ -8441,6 +8439,12 @@
         : hito ? () => hito(t, anim, kLuz, kNb, T, yAgua) : null;
       if (dibujo && zona && esp && raiz.contains('navidad') && !raiz.contains('caacupe')) {   // con zona: el hito queda, y el pesebre y el pino van a los costados
         ex.translate(pX(0.45), 0); hito(t, anim, kLuz, kNb, T, yAgua);
+        if (!eSprGuir) eSprGuir = spritesGuirnalda();
+        {                                                           // las luminarias: una fila de lucecitas al pie del hito, como en las plazas y las iglesias en Navidad
+          const fijaL = !anim || raiz.contains('navidad-quieta'), xh = lomaAlta(), hh = tamHito(), bh = altColina(xh) + eH * 0.03, nl = 1 - kLuz;
+          for (let k = 0; k <= 16; k++) { const u = k / 16 - 0.5, px = xh + u * hh * 3.2, py = bh + hh * (0.05 + 0.04 * Math.abs(u) * 2) ; foco(px, py, Math.max(1.2, hh * 0.016), Math.max(1.2, hh * 0.016), k + 1, brilloFoco(k + 1, t, fijaL), nl); }
+          ex.globalAlpha = 1;
+        }
         const ang = eW < 700;                                       // en el celular no hay lugar: más chicos y bien a los costados
         pesebreEsc(t, anim, kLuz, kNb, T, yAgua, eW * (ang ? 0.1 : 0.17), ang ? 0.42 : 0.72);
         const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8), yP = altColina(xP) + eH * 0.04;
@@ -8575,6 +8579,39 @@
       lucesEspiral(pa, t, fija, noche, eH * 0.02);                                                   // palmera alta de la izquierda: luces en espiral
       pinoNavidad(xPino, eH * 0.95, kPino, t, fija, kLuz, noche);   // el pino, en la orilla derecha sobre el pasto (delante de las palmeras y del lapacho)
     }
+    }
+    if (zona && !(navidad && eW < 700)) {                           // (en el celular, en Navidad, el lugar es del pino y el pesebre) el árbol de la zona enmarca la escena desde un costado de adelante (no tapa el hito)
+      const os = 1 - kLuz, nom = ciudadPaisaje(); let hs = 7; for (const ch of nom) hs = (hs * 31 + ch.charCodeAt(0)) % 9973;
+      const der = hs % 2 === 1, cel = eW < 700, sL = Math.min(eH * 0.46, eW * (cel ? 0.36 : 0.3)), xL = der ? eW * (cel ? 1.0 : 0.96) : eW * (cel ? 0.0 : 0.04), yL = eH * 0.975;
+      if (zona.fondo === 'esteros') {                               // en los esteros, los karanday
+        const pb = palmaEsc(xL + (der ? -1 : 1) * eW * 0.05, yL - eH * 0.02, eH * 0.42, t + 600, T[3], vp, !anim, T[1]), pa = palmaEsc(xL, yL, eH * 0.62, t, T[3], vp, !anim, T[1]);
+        if (navidad) { lucesEspiral(pa, t, fija, noche, eH * 0.02); lucesEspiral(pb, t + 900, fija, noche, eH * 0.016); guirnalda(pa, pb, 0.55, 0.8, t + 700, noche, cab, 2, fija, kLuz, true); }
+      } else {                                                      // en el campo y la ciudad, el lapacho rosado; en el Chaco, el amarillo (tajy hu)
+        const base = zona.fondo === 'chaco' ? '#f0c430' : '#e8559f', oscN = zona.fondo === 'chaco' ? '#5a4a18' : '#5a1838';
+        const flor = mezcla(mezcla(mezcla(base, oscN, os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5);
+        ex.fillStyle = mezcla(flor, '#ffffff', 0.15); ex.globalAlpha = 0.7; ex.beginPath();
+        for (let k = 0; k < 9; k++) { const px = xL + (k - 4) * sL * 0.06 + Math.sin(k * 2.3) * sL * 0.03, py = yL + eH * (0.005 + ((k * 7) % 5) * 0.006); ex.moveTo(px + sL * 0.03, py); ex.ellipse(px, py, sL * 0.03, sL * 0.01, 0, 0, 6.283); }
+        ex.fill(); ex.globalAlpha = 1;
+        ex.save(); if (!der) { ex.translate(xL * 2, 0); ex.scale(-1, 1); }
+        const L = lapachoEsc(xL, yL, sL, t, der ? vp : -vp, T[3], flor, !anim, os); ex.restore();
+        if (navidad) {                                              // Navidad: luces en espiral por el tronco y foquitos entre las flores de la copa
+          const cxL = der ? L.cx : xL * 2 - L.cx, tr = u => [xL + (cxL - xL) * u * 0.3, yL - (yL - L.cy) * u * 0.75];
+          lucesEspiral(tr, t, fija, noche, sL * 0.035);
+          const Rl = semilla(hs + 11); for (let k = 0; k < 22; k++) { const a = Rl() * 6.283, r = Math.sqrt(Rl()); const fx = cxL + Math.cos(a) * L.ancho * 0.95 * r, fy = L.cy + Math.sin(a) * sL * 0.24 * r;
+            if (fx < -4 || fx > eW + 4) continue; foco(fx, fy, Math.max(1.3, sL * 0.012), Math.max(1.3, sL * 0.012), k, brilloFoco(k, t, fija), noche); }
+          ex.globalAlpha = 1;
+          guirnalda(tr, () => [cxL + (der ? -1 : 1) * L.ancho * 0.85, L.cy + sL * 0.12], 0.62, 0, t + 1300, noche, cab, 5, fija, kLuz, true);   // una guirnalda con ñandutí de la rama al tronco
+        }
+        if (ePetalos.length) {
+          const cx = der ? L.cx : xL * 2 - L.cx, vv = vientoVis(); ex.fillStyle = mezcla(flor, '#ffffff', 0.18); ex.beginPath();
+          ePetalos.forEach(pt => {
+            if (dt) { pt.x += (0.004 + vv / 3000) * pt.v * dt; pt.y += 0.008 * pt.v * dt; pt.f += dt / 500; }
+            if (pt.y < 0 || pt.y > L.suelo || pt.x > eW + 5) { pt.x = cx + (Math.random() * 2 - 1) * L.ancho * 0.9; pt.y = L.cy + Math.random() * sL * 0.12; }
+            const px = pt.x + Math.sin(pt.f) * 3; ex.moveTo(px + 1.6, pt.y); ex.ellipse(px, pt.y, 1.6, 1.1, pt.f, 0, 6.283);
+          });
+          ex.fill();
+        }
+      }
     }
     ex.translate(-dxO, 0);
     // luciérnagas
