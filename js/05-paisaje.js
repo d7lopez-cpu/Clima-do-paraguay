@@ -7461,7 +7461,10 @@
         ex.translate(pX(0.45), 0); hito(t, anim, kLuz, kNb, T, yAgua);
         const ang = eW < 700;                                       // en el celular no hay lugar: más chicos y bien a los costados
         pesebreEsc(t, anim, kLuz, kNb, T, yAgua, eW * (ang ? 0.1 : 0.17), ang ? 0.42 : 0.72);
-        const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8); pinoNavidad(xP, altColina(xP) + eH * 0.06, kP, t, !anim || raiz.contains('navidad-quieta'), kLuz, 1 - kLuz);
+        const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8), yP = altColina(xP) + eH * 0.04;
+        lomaHito(ex, xP, yP, kP * 60, kP * 60, yAgua, oscuro(T[1], 0.06));   // el pino sobre su propia loma, como el hito: no queda flotando
+        ex.fillStyle = 'rgba(0,0,0,0.16)'; ex.beginPath(); ex.ellipse(xP, yP + kP * 2, kP * 48, kP * 6, 0, 0, 6.283); ex.fill();
+        pinoNavidad(xP, yP, kP, t, !anim || raiz.contains('navidad-quieta'), kLuz, 1 - kLuz);
         ex.translate(-pX(0.45), 0);
       } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
     }
