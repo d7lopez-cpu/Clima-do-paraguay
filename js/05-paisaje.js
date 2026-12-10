@@ -4218,9 +4218,10 @@
     rect(cx - bw * 0.42, yF - h * 0.075, bw * 0.84, Math.max(0.6, h * 0.01), blanco);
     g.fillStyle = blanco; for (let px = cx - bw * 0.42; px <= cx + bw * 0.42 + 0.1; px += h * 0.04) g.fillRect(px, yF - h * 0.075, Math.max(0.4, h * 0.006), h * 0.06);
     // el letrero blanco con el escudo y el nombre
-    rect(cx - bw * 0.44, yF + h * 0.008, bw * 0.88, h * 0.05, blanco);
-    g.strokeStyle = colHito('#3a3a3a', noche, kNb, T); g.lineWidth = Math.max(0.4, h * 0.005); g.beginPath(); g.arc(cx - bw * 0.38, yF + h * 0.033, h * 0.017, 0, 6.283); g.stroke();
-    textoHito(g, 'MUNICIPALIDAD DE KATUETE', cx + bw * 0.04, yF + h * 0.034, bw * 0.72, h * 0.03, colHito('#1f1f1f', noche, kNb, T, 0.05, 0.2), 800);
+    rect(cx - bw * 0.46, yF + h * 0.006, bw * 0.92, h * 0.066, oscuro(blanco, 0.25)); rect(cx - bw * 0.455, yF + h * 0.01, bw * 0.91, h * 0.058, blanco);
+    { const ex = cx - bw * 0.39, ey = yF + h * 0.039, r = h * 0.022; g.fillStyle = colHito('#2c5aa0', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(ex, ey, r, 0, 6.283); g.fill();
+      g.fillStyle = blanco; g.beginPath(); g.arc(ex, ey, r * 0.62, 0, 6.283); g.fill(); g.fillStyle = colHito('#d9a520', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(ex, ey, r * 0.3, 0, 6.283); g.fill(); }
+    textoHito(g, 'MUNICIPALIDAD DE KATUETE', cx + bw * 0.04, yF + h * 0.04, bw * 0.76, h * 0.042, colHito('#1f1f1f', noche, kNb, T, 0.05, 0.2), 800);
     // la planta baja: la entrada y las ventanas
     rect(cx - h * 0.09, base - h * 0.19, h * 0.18, h * 0.19, vano); rect(cx - h * 0.003, base - h * 0.19, h * 0.006, h * 0.19, oscuro(rojo, 0.3));
     for (const k of [-0.33, 0.33]) rect(cx + bw * k - h * 0.05, base - h * 0.17, h * 0.1, h * 0.1, vano);
@@ -4232,7 +4233,7 @@
     g.fillStyle = mezcla(blanco, '#dedad0', 0.3); g.beginPath(); g.moveTo(mx + h * 0.125, base - h * 0.9); g.quadraticCurveTo(mx + h * 0.2, base - h * 0.93, mx + h * 0.27, base - h * 0.9); g.lineTo(mx + h * 0.27, base - h * 0.79); g.quadraticCurveTo(mx + h * 0.2, base - h * 0.82, mx + h * 0.125, base - h * 0.79); g.closePath(); g.fill();
     // el caminito de tierra colorada, los cercos de ligustro recortados y las palmeritas de la entrada
     g.fillStyle = tierra; g.beginPath(); g.moveTo(cx - h * 0.07, base); g.lineTo(cx + h * 0.07, base); g.lineTo(cx + h * 0.14, base + h * 0.07); g.lineTo(cx - h * 0.14, base + h * 0.07); g.closePath(); g.fill();
-    palmeraHito(g, cx - h * 0.16, base, h * 0.28, colHito('#3d6b30', noche, kNb, T)); palmeraHito(g, cx + h * 0.16, base, h * 0.28, colHito('#3d6b30', noche, kNb, T));
+    palmeraHito(g, cx - h * 0.15, base, h * 0.17, colHito('#3d6b30', noche, kNb, T)); palmeraHito(g, cx + h * 0.15, base, h * 0.17, colHito('#3d6b30', noche, kNb, T));   // bajitas, para no tapar el letrero
     for (const [a, b] of [[x1 - h * 0.5, cx - h * 0.1], [cx + h * 0.1, x + h * 0.95]]) { rect(a, base - h * 0.055, b - a, h * 0.07, seto); rect(a, base - h * 0.055, b - a, h * 0.014, claro(seto, 0.16)); g.fillStyle = oscuro(seto, 0.2); for (let px = a + h * 0.1; px < b; px += h * 0.16) g.fillRect(px, base - h * 0.05, Math.max(0.4, h * 0.006), h * 0.065); }
   }
 
@@ -4264,9 +4265,9 @@
     for (const [dx, al] of [[0.95, 0.12], [1.12, 0.09], [-0.95, 0.1]]) { rect(x + h * dx - h * 0.018, base + h * 0.02 - h * al, h * 0.036, h * al, poste); rect(x + h * dx - h * 0.018, base + h * 0.02 - h * al, h * 0.036, h * 0.008, claro(poste, 0.2)); }
     const pelo = colHito('#7a4a2c', noche, kNb, T, 0.08, 0.5);
     caballoHito(g, x + h * 0.05, base + h * 0.06, h * 0.2, 1, oscuro(pelo, 0.15), true); caballoHito(g, x + h * 0.55, base + h * 0.05, h * 0.22, -1, pelo, true);
-    // el cartel: la tabla en perspectiva (más alta a la izquierda), los postes tricolores
-    const ax = x - h * 1.05, bx = x + h * 0.95, aT = base - h * 0.74, bT = base - h * 0.62, aH = h * 0.27, bH = h * 0.2;
-    for (const [px, top] of [[x - h * 0.75, aT + aH * 0.5], [x + h * 0.62, bT + bH * 0.5]]) {
+    // el cartel: la tabla, los dos postes tricolores a la misma distancia de las puntas
+    const ax = x - h * 0.95, bx = x + h * 0.95, aT = base - h * 0.7, bT = aT, aH = h * 0.24, bH = aH;   // la tabla derecha, a nivel
+    for (const [px, top] of [[ax + (bx - ax) * 0.17, aT + aH * 0.5], [bx - (bx - ax) * 0.17, bT + bH * 0.5]]) {
       rect(px - h * 0.024, top, h * 0.048, base - top, poste);
       [['#d52b1e', 0], ['#ffffff', 1], ['#0038a8', 2]].forEach(([c, k]) => rect(px - h * 0.025, base - h * 0.2 + k * h * 0.05, h * 0.05, h * 0.05, colHito(c, noche, kNb, T, 0.05, 0.4)));
     }
@@ -4283,8 +4284,9 @@
       g.strokeStyle = colHito('#1b1b1d', noche, kNb, T, 0.05, 0.2); g.lineWidth = Math.max(0.5, r * 0.09); g.lineCap = 'round'; g.beginPath();
       g.moveTo(lx - r * 0.25, ly + r * 0.05); g.quadraticCurveTo(lx, ly - r * 0.05, lx + r * 0.2, ly + r * 0.05); g.moveTo(lx + r * 0.15, ly + r * 0.02); g.quadraticCurveTo(lx + r * 0.2, ly - r * 0.35, lx + r * 0.05, ly - r * 0.4); g.lineTo(lx + r * 0.35, ly - r * 0.3);
       g.moveTo(lx - r * 0.05, ly + r * 0.08); g.lineTo(lx - r * 0.1, ly + r * 0.45); g.moveTo(lx + r * 0.05, ly + r * 0.08); g.lineTo(lx + r * 0.05, ly + r * 0.45); g.stroke(); }
-    textoHito(g, 'Bienvenidos a', h * 0.43, Hm * 0.34, h * 0.3, Hm * 0.26, colHito('#2a2a2e', noche, kNb, T, 0.05, 0.3), 600, 'italic');
-    textoHito(g, 'BAHIA NEGRA', h * 0.36 + (L - h * 0.42) / 2, Hm * 0.58, L - h * 0.5, Hm * 0.52, azul, 800);
+    // «Bienvenidos a» arriba, a la izquierda; el nombre debajo, centrado entre el logo y la punta, sin pisarse
+    textoHito(g, 'Bienvenidos a', h * 0.5, Hm * 0.22, h * 0.32, Hm * 0.22, colHito('#2a2a2e', noche, kNb, T, 0.05, 0.3), 600, 'italic');
+    textoHito(g, 'BAHIA NEGRA', (h * 0.34 + L - h * 0.06) / 2, Hm * 0.64, L - h * 0.44, Hm * 0.48, azul, 800);
     g.restore();
   }
 
@@ -4644,9 +4646,9 @@
   }
   function armarMinga(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect } = herrHito(g, h);
-    const acero = k => mezcla(mezcla(mezcla(mezcla('#c9ced3', '#ffffff', k), T[1], 0.06), NOCHE_HITO, noche * 0.35), '#cfd6da', kNb * 0.3);
-    const borde = mezcla(mezcla('#5c636b', NOCHE_HITO, noche * 0.3), '#cfd6da', kNb * 0.3), piedra = paredHito('#bdb7ab', noche, kNb, T);
-    const cx = x, yB = base - h * 0.12, H = h * 1.05, Y = v => yB - H * v, X = u => cx + H * u;
+    const acero = k => mezcla(mezcla(mezcla(k >= 0 ? mezcla('#bfc5cb', '#ffffff', k) : mezcla('#bfc5cb', '#4e565e', -k), T[1], 0.05), NOCHE_HITO, noche * 0.3), '#cfd6da', kNb * 0.3);   // k < 0: la chapa en sombra
+    const borde = mezcla(mezcla('#3a4148', NOCHE_HITO, noche * 0.25), '#cfd6da', kNb * 0.3), piedra = paredHito('#bdb7ab', noche, kNb, T);
+    const cx = x, yB = base - h * 0.12, H = h * 1.15, Y = v => yB - H * v, X = u => cx + H * u;
     if (noche > 0.05) { halo(g, cx, Y(0.5), h * 1.0, 0.35 * noche, '220,232,255'); halo(g, cx, Y(0.95), h * 0.35, 0.3 * noche, '255,236,190'); }
     lomaHito(g, x, base, h * 1.4, h, yAgua, oscuro(T[1], 0.06));
     copasPerfil(g, x - h * 1.1, x - h * 0.3, px => base - h * (0.32 + 0.08 * Math.sin(px * 0.14)), h, T, 141, base, 7);   // los árboles de los costados
@@ -4656,17 +4658,23 @@
     rect(cx - h * 0.26, yB, h * 0.52, base - yB - h * 0.02, piedra); g.fillStyle = claro(piedra, 0.12); g.beginPath(); g.ellipse(cx, yB, h * 0.26, h * 0.035, 0, 0, 6.283); g.fill();
     g.strokeStyle = acero(0.2); g.lineWidth = Math.max(0.5, h * 0.007); g.beginPath(); g.ellipse(cx, yB - h * 0.05, h * 0.25, h * 0.03, 0, 0, Math.PI); for (let k = 0; k <= 6; k++) { const a = Math.PI * k / 6, px = cx + Math.cos(a) * h * 0.25, py = yB - h * 0.05 + Math.sin(a) * h * 0.03; g.moveTo(px, py); g.lineTo(px, py + h * 0.05); } g.stroke();
     // la figura: chapas en ángulo, cada una con su tono de acero y el borde marcado
-    const chapa = (pts, k) => { g.fillStyle = acero(k); g.beginPath(); pts.forEach(([u, v], i) => i ? g.lineTo(X(u), Y(v)) : g.moveTo(X(u), Y(v))); g.closePath(); g.fill(); g.strokeStyle = borde; g.lineWidth = Math.max(0.4, h * 0.005); g.stroke(); };
-    chapa([[-0.12, 0], [-0.17, 0.24], [-0.1, 0.46], [-0.12, 0.58], [-0.07, 0.73], [-0.03, 0.8], [0.03, 0.8], [0.07, 0.72], [0.07, 0.6], [0.1, 0.4], [0.14, 0.17], [0.11, 0]], 0.25);   // el cuerpo con el manto
-    chapa([[-0.11, 0], [-0.14, 0.22], [-0.07, 0.44], [-0.03, 0.43], [-0.08, 0.2], [-0.05, 0]], 0.02);         // los pliegues largos del manto
-    chapa([[0.0, 0], [0.03, 0.22], [0.06, 0.42], [0.09, 0.39], [0.08, 0.18], [0.07, 0]], 0.6);
-    chapa([[-0.04, 0], [-0.01, 0.3], [0.02, 0.32], [0.0, 0]], 0.4);
-    chapa([[-0.1, 0.5], [0.07, 0.6], [0.07, 0.67], [-0.09, 0.57]], 0.55);                                        // la banda que cruza el pecho
-    chapa([[0.03, 0.68], [0.12, 0.72], [0.19, 0.73], [0.21, 0.69], [0.13, 0.67], [0.05, 0.63]], 0.45);          // el brazo derecho, extendido
-    chapa([[0.13, 0.67], [0.19, 0.73], [0.21, 0.69]], 0.75);
-    chapa([[-0.08, 0.68], [-0.15, 0.55], [-0.15, 0.49], [-0.11, 0.5], [-0.06, 0.6]], 0.1);                      // el brazo izquierdo, abajo
-    chapa([[-0.07, 0.8], [-0.04, 0.94], [-0.09, 0.9], [-0.1, 0.82]], 0.05);                                     // el velo
-    chapa([[-0.05, 0.8], [0.03, 0.82], [0.04, 0.9], [-0.02, 0.93], [-0.06, 0.87]], 0.65);                       // la cabeza inclinada
+    const chapa = (pts, k) => { g.fillStyle = acero(k); g.beginPath(); pts.forEach(([u, v], i) => i ? g.lineTo(X(u), Y(v)) : g.moveTo(X(u), Y(v))); g.closePath(); g.fill(); g.strokeStyle = borde; g.lineWidth = Math.max(0.6, h * 0.008); g.lineJoin = 'miter'; g.stroke(); };
+    { g.save(); g.strokeStyle = mezcla(borde, '#20262c', 0.4); g.lineWidth = Math.max(1, h * 0.022); g.lineJoin = 'round'; g.beginPath();   // la silueta: un borde oscuro que la despega del cielo
+      for (const [u, v] of [[-0.12, 0], [-0.17, 0.24], [-0.1, 0.46], [-0.15, 0.5], [-0.15, 0.55], [-0.08, 0.68], [-0.1, 0.84], [-0.04, 0.94], [0.04, 0.9], [0.03, 0.8], [0.05, 0.63], [0.13, 0.67], [0.21, 0.69], [0.19, 0.73], [0.07, 0.72], [0.07, 0.6], [0.1, 0.4], [0.14, 0.17], [0.11, 0]]) g.lineTo(X(u), Y(v));
+      g.closePath(); g.stroke(); g.restore(); }
+    chapa([[-0.12, 0], [-0.17, 0.24], [-0.1, 0.46], [-0.12, 0.58], [-0.07, 0.73], [-0.03, 0.8], [0.03, 0.8], [0.07, 0.72], [0.07, 0.6], [0.1, 0.4], [0.14, 0.17], [0.11, 0]], 0.1);   // el cuerpo con el manto
+    chapa([[-0.11, 0], [-0.14, 0.22], [-0.07, 0.44], [-0.03, 0.43], [-0.08, 0.2], [-0.05, 0]], -0.45);         // los pliegues largos del manto
+    chapa([[0.0, 0], [0.03, 0.22], [0.06, 0.42], [0.09, 0.39], [0.08, 0.18], [0.07, 0]], 0.75);
+    chapa([[-0.04, 0], [-0.01, 0.3], [0.02, 0.32], [0.0, 0]], -0.15);
+    chapa([[-0.1, 0.5], [0.07, 0.6], [0.07, 0.67], [-0.09, 0.57]], 0.65);                                        // la banda que cruza el pecho
+    chapa([[0.03, 0.68], [0.12, 0.72], [0.19, 0.73], [0.21, 0.69], [0.13, 0.67], [0.05, 0.63]], 0.4);          // el brazo derecho, extendido
+    chapa([[0.13, 0.67], [0.19, 0.73], [0.21, 0.69]], -0.3);
+    chapa([[-0.08, 0.68], [-0.15, 0.55], [-0.15, 0.49], [-0.11, 0.5], [-0.06, 0.6]], -0.35);                      // el brazo izquierdo, abajo
+    chapa([[-0.07, 0.8], [-0.04, 0.94], [-0.09, 0.9], [-0.1, 0.82]], -0.5);                                     // el velo
+    chapa([[-0.05, 0.8], [0.03, 0.82], [0.04, 0.9], [-0.02, 0.93], [-0.06, 0.87]], 0.7);                       // la cabeza inclinada
+    g.strokeStyle = mezcla('#ffffff', NOCHE_HITO, noche * 0.2); g.lineWidth = Math.max(0.5, h * 0.006); g.lineCap = 'round'; g.beginPath();   // los brillos del acero en los cantos
+    for (const [[u1, v1], [u2, v2]] of [[[0.01, 0.02], [0.05, 0.38]], [[-0.02, 0.52], [0.05, 0.6]], [[0.0, 0.81], [0.03, 0.88]], [[0.07, 0.69], [0.17, 0.72]]]) { g.moveTo(X(u1), Y(v1)); g.lineTo(X(u2), Y(v2)); }
+    g.stroke();
     // el cetro en la mano izquierda, con su disco
     g.strokeStyle = acero(0.35); g.lineWidth = Math.max(0.6, h * 0.009); g.lineCap = 'round'; g.beginPath(); g.moveTo(X(-0.21), Y(0.63)); g.lineTo(X(-0.1), Y(0.3)); g.stroke();
     g.fillStyle = acero(0.5); g.beginPath(); g.ellipse(X(-0.115), Y(0.35), H * 0.03, H * 0.012, -1.2, 0, 6.283); g.fill();
@@ -4814,7 +4822,9 @@
     rect(xa + h * 0.1, yP - h * 0.75, h * 0.06, h * 0.17, hueco);
     g.fillStyle = oscuro(lad, 0.35); arcoV(xa + h * 0.5, yP, h * 0.16, h * 0.32); g.fillStyle = hueco; arcoV(xa + h * 0.5, yP, h * 0.12, h * 0.29);
     // la escalera de piedra que sube por el costado
-    g.fillStyle = piedra; g.beginPath(); g.moveTo(xa - h * 0.22, yP); for (let k = 0; k < 10; k++) { g.lineTo(xa - h * 0.22 + k * h * 0.022, yP - k * h * 0.045); g.lineTo(xa - h * 0.22 + (k + 1) * h * 0.022, yP - k * h * 0.045); } g.lineTo(xa, yP - h * 0.45); g.lineTo(xa, yP); g.closePath(); g.fill();
+    { const n = 6, dx = h * 0.22 / n, dy = h * 0.45 / n;       // seis peldaños grandes, cada uno con su huella clara y su sombra
+      g.fillStyle = piedra; g.beginPath(); g.moveTo(xa - h * 0.22, yP); for (let k = 0; k < n; k++) { g.lineTo(xa - h * 0.22 + k * dx, yP - (k + 1) * dy); g.lineTo(xa - h * 0.22 + (k + 1) * dx, yP - (k + 1) * dy); } g.lineTo(xa, yP); g.closePath(); g.fill();
+      for (let k = 0; k < n; k++) { const sx = xa - h * 0.22 + k * dx, sy = yP - (k + 1) * dy; rect(sx, sy, dx, Math.max(0.6, h * 0.008), claro(piedra, 0.2)); rect(sx, sy + h * 0.008, Math.max(0.5, h * 0.006), dy - h * 0.008, oscuro(piedra, 0.18)); } }
     // la plataforma de piedra
     rect(xa - h * 0.3, yP, xb - xa + h * 0.35, base - yP, piedra); rect(xa - h * 0.3, yP, xb - xa + h * 0.35, h * 0.01, claro(piedra, 0.15));
     g.fillStyle = oscuro(piedra, 0.2); for (let px = xa - h * 0.25; px < xb; px += h * 0.12) g.fillRect(px, yP, Math.max(0.4, h * 0.004), base - yP);
@@ -5265,7 +5275,7 @@
     rect(x1, yW, bw, base - yW, cal); rect(x1, yW, h * 0.05, base - yW, lado);
     rect(x1 + bw * 0.12, base - h * 0.24, h * 0.12, h * 0.24, vano); rect(x1 + bw * 0.34, base - h * 0.2, h * 0.06, h * 0.08, madera);
     rect(gx1 + h * 0.2, base - h * 0.2, h * 0.1, h * 0.14, vano);
-    textoHito(g, 'TESOROS JESUITICOS', gx1 + h * 0.25, base - h * 0.27, h * 0.32, h * 0.03, madera, 600);
+    textoHito(g, 'TESOROS JESUITICOS', gx1 + h * 0.25, base - h * 0.27, h * 0.4, h * 0.045, madera, 700);
     g.fillStyle = teja; g.beginPath(); g.moveTo(x1 - h * 0.08, yW + h * 0.02); g.lineTo(gx1 - h * 0.03, yW - h * 0.1); g.lineTo(gx1 - h * 0.03, yW + h * 0.02); g.closePath(); g.fill();
     g.fillStyle = cal; g.beginPath(); g.moveTo(gx1, yW); g.lineTo((gx1 + gx2) / 2, yA + h * 0.04); g.lineTo(gx2, yW); g.closePath(); g.fill();
     g.strokeStyle = madera; g.lineWidth = Math.max(0.6, h * 0.014); g.beginPath();
