@@ -1787,7 +1787,7 @@
       // de qué lado viene el camino (o si no hay), y la distancia: v = 0 en el fondo (yAgua) y 1 abajo de todo
       const lado = R() < 0.5 ? 1 : -1, X = u => lado > 0 ? eW * u : eW * (0.94 - u), Y = v => yAgua + (eH - yAgua) * v, hayCamino = true;
       const cam = z.asfalto ? '#5e5c5c' : z.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, z.asfalto ? 0.08 + os * 0.4 : 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
-      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, a0 = z.asfalto ? anchoRutaHito() * 2.3 / eW : 0.007, an = v => a0 + (z.asfalto ? 0.1 : 0.078) * Math.pow(Math.max(0, v), 1.6); eCaminos.set(nombre, { lado, u0, u1 });   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
+      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, a0 = z.asfalto ? anchoRutaHito() * 2.3 / eW : 0.007, an = v => a0 + (z.asfalto ? 0.1 : 0.078) * Math.pow(Math.max(0, v), 1.6); eCaminos.set(nombre, { lado, u0, u1, a0, ka: z.asfalto ? 0.1 : 0.078 });   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
       const enCamino = (x, y) => { if (!hayCamino) return false; const v = (y - yAgua) / (eH - yAgua), xc = X(cx(v)); return Math.abs(x - xc) < eW * an(v) * 0.6; };
       // adelante, pasto natural (los cultivos quedan atrás, en la loma); al fondo, la isleta de monte a lo largo
       const verde = oscuro(T[1], z.fondo === 'chaco' ? 0.22 : 0.15), monte = z.fondo === 'chaco' ? mezcla(verde, '#6a6a3a', 0.3) : verde;
@@ -2040,18 +2040,24 @@
   // Están pensados para leerse por la silueta y el color: en el celular, cada unidad de dibujo es más o menos un píxel.
   const eHitoGeo = {};
   const eCaminos = new Map();                                       // por ciudad: de qué lado y por dónde baja el camino del suelo (lo usan los faroles de Navidad)
-  const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * (0.007 + 0.078 * Math.pow(Math.max(0, v), 1.6))]; };
+  const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * ((c.a0 || 0.007) + (c.ka || 0.078) * Math.pow(Math.max(0, v), 1.6))]; };   // el mismo ancho con que se dibuja (más ancho si es asfalto)
   function caminoAlHito(zona, yAgua, kLuz, kNb, T, dxH) {               // el tramo del camino que sube por la loma hasta el pie del hito: mismo color y mismo ancho que el del suelo, encima de su borde, sin cortes
     if (!zona || zona.rio || zona.fondo === 'ciudad' || !eCaminos.has(ciudadPaisaje())) return;
     const c = eCaminos.get(ciudadPaisaje()), xh = lomaAlta() + (dxH || 0), bh = altColina(xh) + eH * 0.03 + (PIE_AGUA[ciudadPaisaje()] || 0) * tamHito() * 1.1, [x1] = caminoPx(c, 0, yAgua), y1 = yAgua + 1; if (bh >= y1 - 1) return;
     const os = 1 - kLuz, kc = limitar(lumZ(T[2]) / 0.3, 0.1, 1), col = zona.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45 * kc) : zona.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15 * kc) : T[2];
     const cam = zona.asfalto ? '#5e5c5c' : zona.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, zona.asfalto ? 0.08 + os * 0.4 : 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
     const w0 = zona.asfalto ? anchoRutaHito() : eW * 0.0022, w1 = zona.asfalto ? anchoRutaHito() * 1.15 : eW * 0.0035;
-    ex.fillStyle = tierra; ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(x1 + w1, y1); ex.lineTo(x1 - w1, y1); ex.closePath(); ex.fill();
+    // se mete en el camino del suelo (hasta v = 0.1, con su mismo ancho y su curva) y tapa el monte bajo que corre a lo largo de yAgua: sin rayita de pasto donde se juntan
+    const vs = [0.02, 0.04, 0.06, 0.08, 0.1].map(v => caminoPx(c, v, yAgua));
+    ex.fillStyle = tierra; ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(x1 + w1, y1);
+    for (const [x, y, w] of vs) ex.lineTo(x + w * 0.5, y);
+    for (let i = vs.length - 1; i >= 0; i--) ex.lineTo(vs[i][0] - vs[i][2] * 0.5, vs[i][1]);
+    ex.lineTo(x1 - w1, y1); ex.closePath(); ex.fill();
     if (zona.asfalto) {   // las rayas siguen sin cortarse desde la ruta del hito hasta la del suelo: bordes blancos y la línea amarilla del medio
       const L = (k, v) => [xh + (x1 - xh) * v + (w0 + (w1 - w0) * v) * k * 2, bh + (y1 - bh) * v];
-      ex.strokeStyle = mezcla('#e8e6de', tierra, 0.25 + os * 0.4); ex.lineWidth = 1; ex.beginPath(); for (const k of [-0.42, 0.42]) { ex.moveTo(...L(k, 0)); ex.lineTo(...L(k, 1)); } ex.stroke();
+      ex.strokeStyle = mezcla('#e8e6de', tierra, 0.25 + os * 0.4); ex.lineWidth = 1; ex.beginPath(); for (const k of [-0.42, 0.42]) { ex.moveTo(...L(k, 0)); ex.lineTo(...L(k, 1)); for (const [x, y, w] of vs) ex.lineTo(x + w * k, y); } ex.stroke();
       ex.strokeStyle = mezcla('#f2c21e', tierra, 0.2 + os * 0.4); ex.lineWidth = Math.max(0.6, w0 * 0.06); ex.beginPath(); for (let v = 0.1; v < 0.95; v += 0.4) { ex.moveTo(...L(0, v)); ex.lineTo(...L(0, v + 0.2)); } ex.stroke();
+      ex.lineWidth = Math.max(0.6, vs[0][2] * 0.03); ex.beginPath(); ex.moveTo(vs[0][0], vs[0][1]); ex.lineTo(vs[2][0], vs[2][1]); ex.stroke();   // la raya del suelo que quedó tapada
     }
   }
   // ciudades cuyo hito tiene agua al pie (un río o la olla de un salto): el camino llega hasta la orilla y no se mete en el agua (en alturas del hito)

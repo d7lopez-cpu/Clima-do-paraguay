@@ -7,7 +7,7 @@
  *   y así nunca se muestra un pronóstico viejo como si fuera nuevo.
  * Para publicar una versión nueva de la app, cambia el número de VERSION.
  */
-const VERSION = 'v117';
+const VERSION = 'v118';
 // La versión que ve la gente en «Acerca de» (VERSION de arriba es solo el número interno del caché, sube con cada corrección):
 // es la misma versión que la app de Google Play: cuando cambia allá, se cambia acá.
 const VERSION_APP = '1.0';
