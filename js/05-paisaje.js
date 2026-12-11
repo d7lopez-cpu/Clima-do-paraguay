@@ -1453,6 +1453,17 @@
     'Maciel': macielEsc,                                   // la iglesia de piedra con banderines
     'Doctor Moisés Santiago Bertoni': bertoniEsc,          // la Municipalidad y la vieja estación
     'Tavaí': tavaiEsc,                                     // el cenote del cerro Morotí
+    'Natalicio Talavera': natalicioTalaveraEsc,            // el monolito «cuna de devoción a la Virgen del Rosario»
+    'Borja': borjaEsc,                                     // la iglesia amarilla de los arcos
+    'Félix Pérez Cardozo': perezCardozoEsc,                // el arpa gigante
+    'Doctor Bottrell': bottrellEsc,                        // «Dr B♥ttrell, ¡ha che valle!»
+    'José Fassardi': fassardiEsc,                          // las letras sobre los cubos de colores
+    'Capitán Mauricio José Troche': trocheEsc,             // el ingenio azucarero
+    'Paso Yobái': pasoYobaiEsc,                            // la mina de oro
+    'Ñumí': numiEsc,                                       // «Yo ♥ Ñumí» y los eucaliptales
+    'San Salvador': sanSalvadorEsc,                        // la iglesia de la torre del reloj
+    'Tebicuary': tebicuaryEsc,                             // «Capital del Azúcar» y el ingenio
+    'General Eugenio A. Garay': garayEsc,                  // las letras blancas de la entrada
     'Capitán Bado': capitanBadoEsc,
     'Sapucaí': sapucaiEsc,
     'Pirayú': pirayuEsc,
@@ -1537,7 +1548,7 @@
     // Cordillera
     'Caacupé': Z('campo', false, CERROS), 'San Bernardino': Z('campo', true, CERROS), 'Emboscada': Z('campo', false, CERROS), 'Piribebuy': Z('campo', false, CERROS),
     'Atyrá': Z('campo', false, CERROS), 'Tobatí': Z('campo', false, CERROS), 'Altos': Z('campo', false, CERROS), 'Eusebio Ayala': Z('campo', false, CERROS),
-    'Caraguatay': Z('campo', false, CERROS), 'San José Obrero': Z('campo', false, CERROS), 'Itacurubí de la Cordillera': Z('campo', false, CERROS), 'Santa Elena': Z('campo', false, CERROS), 'Mbocayaty del Yhaguy': Z('campo', true), 'Primero de Marzo': Z('campo', false, CERROS), 'Juan de Mena': Z('campo'), 'Nueva Colombia': Z('campo', false, CERROS), 'Loma Grande': Z('campo', false, CERROS), 'Valenzuela': Z('campo', false, CERROS), 'Mbuyapey': Z('campo'), 'María Antonia': Z('campo'), 'Quyquyhó': Z('campo', false, CERROS), 'Tebicuary-mí': Z('campo', false, CERROS), 'General Bernardino Caballero': Z('campo'), 'Escobar': Z('campo', false, CERROS), 'San Roque González de Santa Cruz': Z('campo', false, CERROS), 'San Patricio': Z('campo'), 'Yabebyry': Z('esteros', true), 'General Díaz': Z('esteros'), 'Tacuaras': Z('esteros'), 'Mayor José Dejesús Martínez': Z('esteros', true), 'Laureles': Z('esteros'), 'Villa Franca': Z('esteros', true), 'Guazú-Cuá': Z('esteros', true), 'Villalbín': Z('esteros'), 'San Juan Bautista de Ñeembucú': Z('esteros'), 'Desmochados': Z('esteros'), 'General Artigas': Z('campo'), 'General Delgado': Z('campo', false, CULTIVO), 'San Juan del Paraná': Z('campo', true), 'Tomás Romero Pereira': Z('campo', false, CULTIVO), 'Carlos Antonio López': Z('campo', true), 'José Leandro Oviedo': Z('campo'), 'Alto Verá': Z('campo', false, CULTIVO), 'San Rafael del Paraná': Z('campo', false, CULTIVO), 'Nueva Alborada': Z('campo', false, CULTIVO), 'Yatytay': Z('campo', false, CULTIVO), 'Itapúa Poty': Z('campo', false, CULTIVO), 'Mayor Otaño': Z('campo', true), 'La Paz': Z('campo', false, CULTIVO), 'Abaí': Z('campo', false, CULTIVO), 'Buena Vista': Z('campo'), 'Fulgencio Yegros': Z('campo'), 'General Higinio Morínigo': Z('campo'), 'Tres de Mayo': Z('campo'), 'Maciel': Z('campo'), 'Doctor Moisés Santiago Bertoni': Z('campo'), 'Tavaí': Z('campo', false, CERROS), 'Isla Pucú': Z('campo'), 'Arroyos y Esteros': Z('esteros'),
+    'Caraguatay': Z('campo', false, CERROS), 'San José Obrero': Z('campo', false, CERROS), 'Itacurubí de la Cordillera': Z('campo', false, CERROS), 'Santa Elena': Z('campo', false, CERROS), 'Mbocayaty del Yhaguy': Z('campo', true), 'Primero de Marzo': Z('campo', false, CERROS), 'Juan de Mena': Z('campo'), 'Nueva Colombia': Z('campo', false, CERROS), 'Loma Grande': Z('campo', false, CERROS), 'Valenzuela': Z('campo', false, CERROS), 'Mbuyapey': Z('campo'), 'María Antonia': Z('campo'), 'Quyquyhó': Z('campo', false, CERROS), 'Tebicuary-mí': Z('campo', false, CERROS), 'General Bernardino Caballero': Z('campo'), 'Escobar': Z('campo', false, CERROS), 'San Roque González de Santa Cruz': Z('campo', false, CERROS), 'San Patricio': Z('campo'), 'Yabebyry': Z('esteros', true), 'General Díaz': Z('esteros'), 'Tacuaras': Z('esteros'), 'Mayor José Dejesús Martínez': Z('esteros', true), 'Laureles': Z('esteros'), 'Villa Franca': Z('esteros', true), 'Guazú-Cuá': Z('esteros', true), 'Villalbín': Z('esteros'), 'San Juan Bautista de Ñeembucú': Z('esteros'), 'Desmochados': Z('esteros'), 'General Artigas': Z('campo'), 'General Delgado': Z('campo', false, CULTIVO), 'San Juan del Paraná': Z('campo', true), 'Tomás Romero Pereira': Z('campo', false, CULTIVO), 'Carlos Antonio López': Z('campo', true), 'José Leandro Oviedo': Z('campo'), 'Alto Verá': Z('campo', false, CULTIVO), 'San Rafael del Paraná': Z('campo', false, CULTIVO), 'Nueva Alborada': Z('campo', false, CULTIVO), 'Yatytay': Z('campo', false, CULTIVO), 'Itapúa Poty': Z('campo', false, CULTIVO), 'Mayor Otaño': Z('campo', true), 'La Paz': Z('campo', false, CULTIVO), 'Abaí': Z('campo', false, CULTIVO), 'Buena Vista': Z('campo'), 'Fulgencio Yegros': Z('campo'), 'General Higinio Morínigo': Z('campo'), 'Tres de Mayo': Z('campo'), 'Maciel': Z('campo'), 'Doctor Moisés Santiago Bertoni': Z('campo'), 'Tavaí': Z('campo', false, CERROS), 'Natalicio Talavera': Z('campo', false, CERROS), 'Borja': Z('campo'), 'Félix Pérez Cardozo': Z('campo', false, CERROS), 'Doctor Bottrell': Z('campo', false, CERROS), 'José Fassardi': Z('campo', false, CULTIVO), 'Capitán Mauricio José Troche': Z('campo', false, CERROS), 'Paso Yobái': Z('campo', false, CERROS), 'Ñumí': Z('campo'), 'San Salvador': Z('campo'), 'Tebicuary': Z('campo', true), 'General Eugenio A. Garay': Z('campo'), 'Isla Pucú': Z('campo'), 'Arroyos y Esteros': Z('esteros'),
     // Paraguarí
     'Paraguarí': Z('campo', false, CERROS), 'Yaguarón': Z('campo', false, CERROS), 'Ybycuí': Z('campo', false, CERROS), 'Quiindy': Z('campo'), 'Carapeguá': Z('campo', false, CERROS),
     'Sapucaí': Z('campo', false, CERROS), 'Pirayú': Z('campo', false, CERROS), 'Acahay': Z('campo', false, CERROS), 'Ybytymí': Z('campo', false, CERROS),
@@ -8279,6 +8290,307 @@
     g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); g.moveTo(x - h * 0.12, base - h * 0.56); g.lineTo(x - h * 0.13, base - h * 0.05); g.stroke();
     g.fillStyle = agua; g.beginPath(); g.ellipse(x - h * 0.05, base + h * 0.01, h * 0.42, h * 0.05, 0, 0, 6.283); g.fill();
     for (const [px, r] of [[x - h * 0.45, 0.06], [x + h * 0.35, 0.07], [x + h * 0.18, 0.04], [x - h * 0.3, 0.035], [x + h * 0.5, 0.045]]) { g.fillStyle = colHito('#8a6a4a', noche, kNb, T, 0.08, 0.4); g.beginPath(); g.ellipse(px, base + h * 0.01, h * r, h * r * 0.6, 0, 0, 6.283); g.fill(); g.fillStyle = musgo; g.beginPath(); g.ellipse(px - h * r * 0.2, base + h * 0.01 - h * r * 0.4, h * r * 0.6, h * r * 0.2, 0, 0, 6.283); g.fill(); }
+  }
+
+  // ===== Tanda Guairá (11 de diciembre, a partir de las fotos que mandó Douglas) =====
+  function canaveralHito(g, x1, x2, base, h, noche, kNb, T, n, alto = 0.22) {   // el cañaveral: cañas finas y altas con las hojas largas que caen
+    const R = semilla(n), caña = colHito('#7a9a4a', noche, kNb, T, 0.1, 0.45), hoja = colHito('#5a8a3a', noche, kNb, T, 0.1, 0.45);
+    g.lineCap = 'round'; for (let px = x1; px < x2; px += h * 0.018) { const al = h * alto * (0.8 + R() * 0.4); g.strokeStyle = caña; g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); g.moveTo(px, base); g.lineTo(px + (R() - 0.5) * h * 0.02, base - al); g.stroke();
+      g.strokeStyle = hoja; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (const s of [-1, 1]) { g.moveTo(px, base - al * 0.85); g.quadraticCurveTo(px + s * h * 0.03, base - al * 1.05, px + s * h * 0.05, base - al * 0.75); } g.stroke(); }
+  }
+  function ingenioHito(g, x1, x2, base, h, noche, kNb, T, t, humo) {   // el ingenio azucarero: el galpón alto de chapa, la torre de procesos y las chimeneas con el vapor
+    const { rect } = herrHito(g, h), chapa = colHito('#8a9096', noche, kNb, T, 0.1, 0.45), chapaO = oscuro(chapa, 0.2), metal = colHito('#c8ccd0', noche, kNb, T, 0.08, 0.4), lad = colHito('#a8603e', noche, kNb, T, 0.08, 0.4), luz = noche > 0.3 ? luzHito(noche, 0.8) : colHito('#3a4048', noche, kNb, T, 0.05, 0.3);
+    const yG = base - h * 0.32; rect(x1, yG, (x2 - x1) * 0.62, base - yG, chapa); rect(x1, yG - h * 0.03, (x2 - x1) * 0.62, h * 0.03, chapaO);
+    g.strokeStyle = chapaO; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let px = x1; px < x1 + (x2 - x1) * 0.62; px += h * 0.03) { g.moveTo(px, yG); g.lineTo(px, base); } g.stroke();
+    for (let px = x1 + h * 0.05; px < x1 + (x2 - x1) * 0.58; px += h * 0.12) rect(px, yG + h * 0.06, h * 0.06, h * 0.04, luz);
+    const xt = x1 + (x2 - x1) * 0.66; rect(xt, base - h * 0.5, (x2 - x1) * 0.2, h * 0.5, lad); for (let k = 0; k < 4; k++) rect(xt + h * 0.02, base - h * (0.45 - k * 0.1), (x2 - x1) * 0.2 - h * 0.04, h * 0.03, luz);
+    g.strokeStyle = colHito('#4a5a6a', noche, kNb, T, 0.06, 0.35); g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); g.moveTo(xt - h * 0.02, base); g.lineTo(xt - h * 0.02, base - h * 0.55); g.lineTo(xt + (x2 - x1) * 0.22, base - h * 0.55); for (let k = 0; k < 5; k++) { g.moveTo(xt - h * 0.02, base - h * 0.11 * k); g.lineTo(xt + h * 0.02, base - h * 0.11 * (k + 1)); } g.stroke();
+    const chim = [[x2 - (x2 - x1) * 0.08, 0.95, 0.035], [x2 - (x2 - x1) * 0.2, 0.75, 0.025]];
+    for (const [px, al, r] of chim) { rect(px - h * r, base - h * al, h * r * 2, h * al, metal); rect(px - h * r * 1.2, base - h * al, h * r * 2.4, h * 0.02, chapaO); for (let k = 1; k < 4; k++) rect(px - h * r, base - h * al * k / 4, h * r * 2, h * 0.006, chapaO); }
+    if (humo) { const [px, al] = chim[0]; for (let k = 0; k < 6; k++) { const u = k / 5, r = h * (0.05 + u * 0.12); g.fillStyle = `rgba(250,250,252,${(0.8 - u * 0.5) * (1 - noche * 0.5)})`; g.beginPath(); g.arc(px + u * h * 0.25 + Math.sin(k * 1.7) * h * 0.03, base - h * al - u * h * 0.45 - h * 0.04, r, 0, 6.283); g.fill(); } }
+  }
+
+  // --- Natalicio Talavera (lleva el nombre del poeta y soldado guaireño): el monolito de piedra con «BIENVENIDOS A NATALICIO TALAVERA» y el
+  // arco blanco con «CUNA DE DEVOCIÓN A LA VIRGEN DEL ROSARIO», los bancos azules, los canteros redondos turquesa con flores, los faroles y,
+  // detrás, el pórtico de la ruta; alrededor, las lomas del Ybytyruzú ---
+  function natalicioTalaveraEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('ntalavera', 1.1, 1.05, 1.95, t, anim, kLuz, kNb, T, yAgua, armarNatalicioTalavera); }
+  function armarNatalicioTalavera(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T), R = semilla(1021);
+    const piedra = colHito('#5a5450', noche, kNb, T, 0.08, 0.4), piedraC = claro(piedra, 0.2), blanco = noche > 0.3 ? '#fff6e4' : colHito('#f4f2ee', noche, kNb, T, 0.04, 0.25), turq = colHito('#3ab0c8', noche, kNb, T, 0.06, 0.35), negro = colHito('#2a2a2a', noche, kNb, T, 0.04, 0.25), rojo = colHito('#b82a2a', noche, kNb, T, 0.04, 0.25), poste = colHito('#9a9aa0', noche, kNb, T, 0.06, 0.35);
+    if (noche > 0.05) halo(g, x, base - h * 0.35, h * 0.7, 0.28 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    lapachoHito(g, x - h * 1.3, base - h * 0.02, h * 1.0, tn.hoja, tn.tronco, h, 1022); lapachoHito(g, x + h * 1.35, base - h * 0.02, h * 0.95, oscuro(tn.hoja, 0.05), tn.tronco, h, 1023);
+    // el pórtico de la ruta, atrás y chiquito
+    const px1 = x + h * 0.75, px2 = x + h * 1.6, yP = base - h * 0.62, verde = colHito('#3a6a4a', noche, kNb, T, 0.06, 0.35);
+    g.strokeStyle = verde; g.lineWidth = Math.max(0.5, h * 0.012); g.beginPath(); g.moveTo(px1, base - h * 0.02); g.lineTo(px1, yP + h * 0.03); g.quadraticCurveTo(px1, yP, px1 + h * 0.05, yP); g.moveTo(px2, base - h * 0.02); g.lineTo(px2, yP + h * 0.03); g.quadraticCurveTo(px2, yP, px2 - h * 0.05, yP); g.stroke();
+    rect(px1 + h * 0.08, yP - h * 0.05, px2 - px1 - h * 0.16, h * 0.08, colHito('#f0e8e8', noche, kNb, T, 0.06, 0.35)); textoHito(g, 'NATALICIO TALAVERA', (px1 + px2) / 2, yP - h * 0.005, (px2 - px1) * 0.7, h * 0.03, colHito('#2a3a6a', noche, kNb, T, 0.05, 0.3), 900);
+    // el monolito de piedra
+    const w = h * 0.6, yM = base - h * 0.85;
+    rect(x - w, yM, w * 2, base - h * 0.12 - yM, piedra);
+    g.fillStyle = piedraC; for (let k = 0; k < 70; k++) { g.beginPath(); g.ellipse(x - w + R() * w * 2, yM + R() * (base - h * 0.12 - yM), h * (0.012 + R() * 0.015), h * 0.01, R() * 3, 0, 6.283); g.fill(); }
+    rect(x - w - h * 0.02, yM - h * 0.03, w * 2 + h * 0.04, h * 0.035, turq);
+    textoHito(g, 'BIENVENIDOS', x, yM + h * 0.08, w * 1.7, h * 0.12, blanco, 900);
+    g.fillStyle = blanco; g.beginPath(); g.moveTo(x - w * 0.8, base - h * 0.14); g.lineTo(x - w * 0.8, yM + h * 0.3); g.quadraticCurveTo(x, yM + h * 0.12, x + w * 0.8, yM + h * 0.3); g.lineTo(x + w * 0.8, base - h * 0.14); g.closePath(); g.fill();
+    textoHito(g, 'A', x, yM + h * 0.22, h * 0.06, h * 0.07, negro, 900);
+    textoHito(g, 'NATALICIO', x, yM + h * 0.33, w * 1.05, h * 0.1, negro, 900); textoHito(g, 'TALAVERA', x, yM + h * 0.44, w * 1.1, h * 0.1, negro, 900);
+    textoHito(g, 'CUNA DE DEVOCIÓN', x, yM + h * 0.53, w * 1.0, h * 0.05, rojo, 700); textoHito(g, 'A LA VIRGEN DEL ROSARIO', x, yM + h * 0.6, w * 1.35, h * 0.05, rojo, 700);
+    rect(x - w * 0.9, base - h * 0.14, w * 1.8, h * 0.06, turq); rect(x - w, base - h * 0.08, w * 2, h * 0.08, colHito('#d8d4cc', noche, kNb, T, 0.08, 0.4));
+    // los bancos azules, los canteros turquesa y los faroles
+    for (const s of [-1, 1]) { const bx = x + s * (w + h * 0.15), azul = colHito('#2a5ab0', noche, kNb, T, 0.06, 0.35); rect(bx - h * 0.12, base - h * 0.08, h * 0.24, h * 0.02, azul); rect(bx - h * 0.12, base - h * 0.15, h * 0.24, h * 0.06, azul); rect(bx - h * 0.11, base - h * 0.06, h * 0.015, h * 0.06, negro); rect(bx + h * 0.095, base - h * 0.06, h * 0.015, h * 0.06, negro);
+      const cx = x + s * (w + h * 0.45); g.fillStyle = turq; g.beginPath(); g.ellipse(cx, base - h * 0.03, h * 0.13, h * 0.05, 0, 0, 6.283); g.fill(); rect(cx - h * 0.13, base - h * 0.08, h * 0.26, h * 0.05, turq); g.fillStyle = colHito('#c8402a', noche, kNb, T, 0.06, 0.35); g.beginPath(); g.ellipse(cx, base - h * 0.09, h * 0.12, h * 0.025, 0, 0, 6.283); g.fill();
+      for (let k = 0; k < 5; k++) { g.fillStyle = colHito(['#f2c23a', '#e85a8a', '#f4f4f0'][k % 3], noche, kNb, T, 0.06, 0.35); g.beginPath(); g.arc(cx + (k - 2) * h * 0.045, base - h * 0.11, h * 0.012, 0, 6.283); g.fill(); }
+      const fx = x + s * (w + h * 0.3); rect(fx - h * 0.006, base - h * 0.7, h * 0.012, h * 0.62, poste); g.fillStyle = colHito('#e8e8ea', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.moveTo(fx - h * 0.07, base - h * 0.72); g.lineTo(fx + h * 0.07, base - h * 0.72); g.lineTo(fx, base - h * 0.66); g.closePath(); g.fill(); if (noche > 0.3) halo(g, fx, base - h * 0.68, h * 0.1, 0.7 * noche); }
+  }
+
+  // --- Borja: la iglesia San Francisco de Borja: el frente amarillo con los arcos de la galería en rojo abajo, la torre-campanario con los
+  // arcos y el remate en punta, las molduras de los pilares, la galería lateral de tejas; el lapacho que la enmarca y las palmeras ---
+  function borjaEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('borja', 1.1, 1.25, 1.95, t, anim, kLuz, kNb, T, yAgua, armarBorja); }
+  function armarBorja(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV, cruz } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const amar = paredHito('#e8d07a', noche, kNb, T), lado = oscuro(amar, 0.14), rojo = colHito('#b8503a', noche, kNb, T, 0.06, 0.35), teja = colHito('#a8583e', noche, kNb, T, 0.08, 0.4), vano = noche > 0.3 ? luzHito(noche) : colHito('#2e2a28', noche, kNb, T, 0.05, 0.3);
+    if (noche > 0.05) halo(g, x - h * 0.2, base - h * 0.4, h * 0.75, 0.26 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x + h * 1.25, x + h * 1.9, base - h * 0.03, h, tn, 1031, 0.8); palmaAltaHito(g, x - h * 1.3, base, h * 0.8, tn.palma, tn.penacho, -0.03); palmaAltaHito(g, x - h * 1.15, base, h * 0.65, tn.palma, tn.penacho, 0.04);
+    // la galería lateral de pilares bajo el alero
+    const yG = base - h * 0.3; rect(x + h * 0.2, yG, h * 1.0, base - yG, lado); g.fillStyle = teja; g.beginPath(); g.moveTo(x + h * 0.2, yG - h * 0.12); g.lineTo(x + h * 1.25, yG - h * 0.02); g.lineTo(x + h * 1.25, yG + h * 0.02); g.lineTo(x + h * 0.2, yG + h * 0.02); g.closePath(); g.fill();
+    for (let px = x + h * 0.32; px < x + h * 1.22; px += h * 0.13) { rect(px - h * 0.025, yG + h * 0.02, h * 0.05, base - yG - h * 0.02, amar); rect(px - h * 0.025, base - h * 0.06, h * 0.05, h * 0.06, rojo); }
+    // el frente con los cinco arcos
+    const fx = x - h * 0.3, w = h * 0.5, yF = base - h * 0.42;
+    rect(fx - w, yF, w * 2, base - yF, amar);
+    g.fillStyle = amar; g.beginPath(); g.moveTo(fx - w, yF); for (let k = 0; k <= 6; k++) { const px = fx - w + k * w / 3; g.lineTo(px, yF - h * (k % 2 ? 0.06 : 0.02) - h * 0.1 * (1 - Math.abs(k - 3) / 3)); } g.lineTo(fx + w, yF); g.closePath(); g.fill();
+    for (const d of [-0.4, -0.2, 0, 0.2, 0.4]) { g.fillStyle = vano; arcoV(fx + d * h, base, h * 0.13, h * 0.26); rect(fx + d * h - h * 0.065, base - h * 0.08, h * 0.13, h * 0.08, rojo); rect(fx + d * h + h * 0.08, yF, h * 0.035, base - yF, lado); }
+    for (const d of [-0.25, 0.25]) { g.fillStyle = vano; arcoV(fx + d * h, yF - h * 0.02, h * 0.06, h * 0.11); }
+    // la torre-campanario
+    const tw = h * 0.13, yT = yF - h * 0.55;
+    rect(fx - tw, yT, tw * 2, yF - yT, amar); rect(fx + tw * 0.6, yT, tw * 0.4, yF - yT, lado);
+    rect(fx - tw - h * 0.02, yT + h * 0.27, tw * 2 + h * 0.04, h * 0.03, colHito('#c85a4a', noche, kNb, T, 0.06, 0.35)); rect(fx - tw - h * 0.02, yT - h * 0.02, tw * 2 + h * 0.04, h * 0.03, colHito('#c85a4a', noche, kNb, T, 0.06, 0.35));
+    g.fillStyle = vano; arcoV(fx - h * 0.05, yT + h * 0.24, h * 0.07, h * 0.18); arcoV(fx + h * 0.05, yT + h * 0.24, h * 0.07, h * 0.18); arcoV(fx, yT + h * 0.5, h * 0.08, h * 0.16);
+    g.beginPath(); g.arc(fx, yT + h * 0.33, h * 0.025, 0, 6.283); g.fill();
+    g.fillStyle = paredHito('#f2e8c8', noche, kNb, T); g.beginPath(); g.moveTo(fx - tw - h * 0.01, yT - h * 0.02); g.lineTo(fx, yT - h * 0.22); g.lineTo(fx + tw + h * 0.01, yT - h * 0.02); g.closePath(); g.fill();
+    cruz(fx, yT - h * 0.22, yT - h * 0.3, h * 0.02, colHito('#6a6a6a', noche, kNb, T, 0.05, 0.3));
+    rect(fx - w - h * 0.05, base - h * 0.01, w * 2 + h * 1.6, h * 0.03, colHito('#c8c0b0', noche, kNb, T, 0.1, 0.4));
+  }
+
+  // --- Félix Pérez Cardozo (el pueblo del arpista de «Tren lechero» y «Guyra campana»): el arpa gigante iluminada: la columna roja, el
+  // cuello curvo con las clavijas, la caja azul con la cara del maestro, las cuerdas; al pie, los arpistas con sus arpas y la plaza ---
+  function perezCardozoEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('fpcardozo', 1.1, 1.3, 1.95, t, anim, kLuz, kNb, T, yAgua, armarPerezCardozo); }
+  function armarPerezCardozo(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const rojo = noche > 0.3 ? '#ff5040' : colHito('#d03a2a', noche, kNb, T, 0.04, 0.25), azul = noche > 0.3 ? '#4a6aff' : colHito('#2a48c0', noche, kNb, T, 0.04, 0.25), marron = colHito('#4a3020', noche, kNb, T, 0.04, 0.25), cuerda = noche > 0.3 ? 'rgba(255,250,235,0.85)' : colHito('#e8e4dc', noche, kNb, T, 0.04, 0.25), madera = colHito('#c88a3a', noche, kNb, T, 0.06, 0.3), piso = colHito('#a84a3a', noche, kNb, T, 0.1, 0.45);
+    if (noche > 0.05) halo(g, x, base - h * 0.5, h * 0.75, 0.3 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x - h * 1.9, x - h * 1.1, base - h * 0.03, h, tn, 1041, 0.75); montecitoHito(g, x + h * 1.1, x + h * 1.9, base - h * 0.03, h, tn, 1042, 0.7);
+    rect(x - h * 1.1, base - h * 0.02, h * 2.2, h * 0.06, piso);
+    // el arpa: la columna roja (izquierda), la caja azul (derecha), el cuello curvo arriba
+    const xa = x - h * 0.28, xb = x + h * 0.3, yTop = base - h * 1.15;
+    g.fillStyle = rojo; g.beginPath(); g.moveTo(xa - h * 0.06, base); g.lineTo(xa - h * 0.1, yTop + h * 0.08); g.lineTo(xa - h * 0.02, yTop + h * 0.05); g.lineTo(xa + h * 0.04, base); g.closePath(); g.fill();
+    g.fillStyle = azul; g.beginPath(); g.moveTo(xb - h * 0.12, base); g.lineTo(xb - h * 0.02, yTop + h * 0.28); g.lineTo(xb + h * 0.08, yTop + h * 0.25); g.lineTo(xb + h * 0.02, base); g.closePath(); g.fill();
+    g.fillStyle = marron; g.beginPath(); g.moveTo(xa - h * 0.1, yTop + h * 0.08); g.quadraticCurveTo(x, yTop - h * 0.08, xb + h * 0.08, yTop + h * 0.22); g.lineTo(xb + h * 0.06, yTop + h * 0.3); g.quadraticCurveTo(x, yTop + h * 0.03, xa - h * 0.02, yTop + h * 0.13); g.closePath(); g.fill();
+    g.fillStyle = cuerda; for (let k = 0; k < 14; k++) { const u = k / 13; g.beginPath(); g.arc(xa - h * 0.05 + u * (xb - xa + h * 0.1), yTop + h * 0.05 + Math.pow(u, 1.6) * h * 0.18 - Math.sin(u * Math.PI) * h * 0.05, h * 0.008, 0, 6.283); g.fill(); }
+    g.strokeStyle = cuerda; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 1; k < 18; k++) { const u = k / 18, tx = xa - h * 0.02 + u * (xb - xa + h * 0.06), ty = yTop + h * 0.12 + Math.pow(u, 1.6) * h * 0.18 - Math.sin(u * Math.PI) * h * 0.04, bx = xa + h * 0.04 + u * (xb - xa - h * 0.16); g.moveTo(tx, ty); g.lineTo(bx, base - h * 0.02); } g.stroke();
+    // la cara del maestro, en relieve sobre la caja azul
+    g.fillStyle = mezcla(azul, '#ffffff', 0.35); g.beginPath(); g.ellipse(xb - h * 0.03, base - h * 0.22, h * 0.045, h * 0.06, 0, 0, 6.283); g.fill(); g.fillStyle = azul; g.fillRect(xb - h * 0.055, base - h * 0.23, h * 0.05, h * 0.008); g.fillRect(xb - h * 0.04, base - h * 0.19, h * 0.025, h * 0.006);
+    // los arpistas con sus arpas, al pie
+    const arpita = (px, s) => { g.fillStyle = madera; g.beginPath(); g.moveTo(px, base); g.lineTo(px + s * h * 0.02, base - h * 0.22); g.quadraticCurveTo(px + s * h * 0.07, base - h * 0.25, px + s * h * 0.1, base - h * 0.17); g.lineTo(px + s * h * 0.06, base); g.closePath(); g.fill(); g.fillStyle = oscuro(madera, 0.3); g.fillRect(px + s * h * 0.02 - h * 0.004, base - h * 0.22, h * 0.008, h * 0.22);
+      const c = colHito(['#f4f4f0', '#2a2a2e', '#c03a3a'][Math.abs(Math.round(px)) % 3], noche, kNb, T, 0.05, 0.3); rect(px - s * h * 0.05 - h * 0.02, base - h * 0.15, h * 0.04, h * 0.1, c); rect(px - s * h * 0.05 - h * 0.02, base - h * 0.05, h * 0.04, h * 0.05, colHito('#2a2a3a', noche, kNb, T, 0.04, 0.25)); g.fillStyle = colHito('#8a5a3a', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(px - s * h * 0.05, base - h * 0.175, h * 0.022, 0, 6.283); g.fill(); };
+    for (const [d, s] of [[-0.95, 1], [-0.72, 1], [0.62, 1], [0.86, 1]]) arpita(x + h * d, s);
+    if (noche > 0.3) for (const px of [x - h * 1.05, x + h * 1.05]) { rect(px - h * 0.005, base - h * 0.5, h * 0.01, h * 0.5, colHito('#7a7a80', noche, kNb, T, 0.05, 0.3)); halo(g, px, base - h * 0.5, h * 0.07, 0.7 * noche); }
+  }
+
+  // --- Doctor Bottrell: el letrero de la rotonda: «DR B♥TTRELL» en letras blancas con el corazón rojo en la O, encima «¡Ha che valle!» en
+  // letra cursiva roja y azul con la estrella de caño, debajo «Tapeguahe Porãite» sobre la base de ladrillo, los bancos, el cantero redondo y
+  // la tierra colorada; el foco alto y las casitas de colores ---
+  function bottrellEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('bottrell', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarBottrell); }
+  function armarBottrell(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const blanco = noche > 0.3 ? '#fffaf0' : colHito('#f6f6f2', noche, kNb, T, 0.04, 0.25), sombra = colHito('#8a8a90', noche, kNb, T, 0.05, 0.3), rojo = noche > 0.3 ? '#ff4a5a' : colHito('#d82a2a', noche, kNb, T, 0.04, 0.25), azul = colHito('#2a5ad0', noche, kNb, T, 0.04, 0.25);
+    const lad = colHito('#a8583e', noche, kNb, T, 0.08, 0.4), tierra = colHito('#c0704a', noche, kNb, T, 0.1, 0.45), pasto = colHito('#6a9a4a', noche, kNb, T, 0.1, 0.45), madera = colHito('#7a5a3a', noche, kNb, T, 0.06, 0.35), poste = colHito('#9a9aa0', noche, kNb, T, 0.06, 0.35);
+    if (noche > 0.05) halo(g, x, base - h * 0.25, h * 0.7, 0.3 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x - h * 1.9, x - h * 1.25, base - h * 0.04, h, tn, 1051, 0.8);
+    for (const [px, c] of [[x + h * 1.2, '#a8e070'], [x + h * 1.55, '#e8e4d8']]) { rect(px - h * 0.15, base - h * 0.22, h * 0.3, h * 0.18, paredHito(c, noche, kNb, T)); g.fillStyle = colHito('#6a6a70', noche, kNb, T, 0.08, 0.4); g.beginPath(); g.moveTo(px - h * 0.18, base - h * 0.22); g.lineTo(px, base - h * 0.32); g.lineTo(px + h * 0.18, base - h * 0.22); g.closePath(); g.fill(); rect(px - h * 0.04, base - h * 0.16, h * 0.08, h * 0.12, noche > 0.3 ? luzHito(noche) : colHito('#3a3a3e', noche, kNb, T, 0.05, 0.3)); }
+    // la rotonda: tierra colorada, el cantero redondo
+    g.fillStyle = tierra; g.beginPath(); g.ellipse(x, base + h * 0.05, h * 1.3, h * 0.09, 0, 0, 6.283); g.fill();
+    g.fillStyle = pasto; g.beginPath(); g.ellipse(x, base + h * 0.04, h * 0.95, h * 0.06, 0, 0, 6.283); g.fill(); g.strokeStyle = tierra; g.lineWidth = Math.max(0.5, h * 0.012); g.beginPath(); g.ellipse(x, base + h * 0.04, h * 0.6, h * 0.035, 0, 0, 6.283); g.stroke();
+    // el foco alto
+    rect(x - h * 0.01, base - h * 1.0, h * 0.018, h * 0.9, poste); g.strokeStyle = poste; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); g.moveTo(x, base - h * 0.95); g.quadraticCurveTo(x - h * 0.1, base - h * 1.02, x - h * 0.22, base - h * 0.98); g.moveTo(x, base - h * 0.95); g.quadraticCurveTo(x + h * 0.1, base - h * 1.02, x + h * 0.22, base - h * 0.98); g.stroke();
+    if (noche > 0.3) for (const d of [-0.22, 0.22]) halo(g, x + h * d, base - h * 0.97, h * 0.08, 0.7 * noche);
+    // la base de ladrillo con la leyenda y los bancos
+    rect(x - h * 0.85, base - h * 0.14, h * 1.7, h * 0.13, lad); g.strokeStyle = oscuro(lad, 0.25); g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 1; k < 4; k++) { g.moveTo(x - h * 0.85, base - h * 0.14 + k * h * 0.033); g.lineTo(x + h * 0.85, base - h * 0.14 + k * h * 0.033); } g.stroke();
+    textoHito(g, 'Tapeguahe   Porãite', x, base - h * 0.08, h * 1.0, h * 0.07, colHito('#f0e6d0', noche, kNb, T, 0.04, 0.25), 700, 'italic');
+    for (const s of [-1, 1]) { const bx = x + s * h * 0.55; rect(bx - h * 0.18, base - h * 0.06, h * 0.36, h * 0.02, madera); rect(bx - h * 0.18, base - h * 0.12, h * 0.36, h * 0.015, madera); rect(bx - h * 0.17, base - h * 0.04, h * 0.015, h * 0.05, colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25)); rect(bx + h * 0.155, base - h * 0.04, h * 0.015, h * 0.05, colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25)); }
+    // las letras y el corazón
+    const yL = base - h * 0.27; textoHito(g, 'DR B  TTRELL', x + h * 0.012, yL + h * 0.012, h * 1.6, h * 0.24, sombra, 900); textoHito(g, 'DR B  TTRELL', x, yL, h * 1.6, h * 0.24, blanco, 900);
+    corazonHito(g, x - h * 0.14, yL - h * 0.09, h * 0.065, rojo);
+    textoHito(g, '¡Ha', x - h * 0.35, yL - h * 0.24, h * 0.22, h * 0.13, rojo, 700, 'italic'); textoHito(g, 'che valle!', x + h * 0.08, yL - h * 0.26, h * 0.5, h * 0.13, azul, 700, 'italic');
+    g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); const sx = x + h * 0.55, sy = yL - h * 0.33, r1 = h * 0.15, r2 = h * 0.06; for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? r2 : r1; k ? g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r) : g.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.stroke();
+    if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
+  }
+
+  // --- José Fassardi (el pueblo que creció con el ingenio de la familia Fassardi): las letras «JOSÉ FASSARDI» blancas sobre los cubos de
+  // colores, el caminito de ladrillo, el gran pasto, el foco alto, los árboles de la plaza y, detrás, el camión cargado de caña ---
+  function fassardiEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('fassardi', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarFassardi); }
+  function armarFassardi(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const blanco = noche > 0.3 ? '#fffaf0' : colHito('#f6f6f2', noche, kNb, T, 0.04, 0.25), sombra = colHito('#9a9aa0', noche, kNb, T, 0.05, 0.3), poste = colHito('#9a9aa0', noche, kNb, T, 0.06, 0.35), lad = colHito('#b0644a', noche, kNb, T, 0.1, 0.45);
+    if (noche > 0.05) halo(g, x, base - h * 0.2, h * 0.7, 0.3 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    canaveralHito(g, x - h * 1.9, x - h * 1.25, base - h * 0.02, h, noche, kNb, T, 1061, 0.25);
+    lapachoHito(g, x - h * 1.05, base - h * 0.02, h * 1.0, tn.hoja, tn.tronco, h, 1062); lapachoHito(g, x + h * 0.95, base - h * 0.02, h * 0.95, oscuro(tn.hoja, 0.05), tn.tronco, h, 1063); montecitoHito(g, x + h * 1.3, x + h * 1.9, base - h * 0.03, h, tn, 1064, 0.65);
+    // el camión de la caña, detrás
+    camionHito(g, x - h * 0.75, base - h * 0.02, h * 0.75, colHito('#c03028', noche, kNb, T, 0.06, 0.35), colHito('#8a9a4a', noche, kNb, T, 0.08, 0.4), colHito('#1a1a1a', noche, kNb, T, 0.04, 0.25), h);
+    // el foco
+    rect(x + h * 0.35, base - h * 0.95, h * 0.014, h * 0.95, poste); g.fillStyle = colHito('#e8a040', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(x + h * 0.357, base - h * 0.96, h * 0.025, 0, 6.283); g.fill(); if (noche > 0.3) halo(g, x + h * 0.357, base - h * 0.95, h * 0.1, 0.7 * noche);
+    // los cubos de colores y las letras
+    const cols = ['#e04a3a', '#3a8ad0', '#f2c23a', '#3aa0a0', '#4ab0e0', '#e85a8a', '#f29a3a', '#6ac04a', '#e04a3a', '#3a8ad0', '#f2c23a', '#e8503a'];
+    const x0 = x - h * 0.85, cw = h * 0.145; for (let k = 0; k < 12; k++) { const ch = h * (0.08 + (k % 3) * 0.015 + k * 0.004); rect(x0 + k * cw, base - ch, cw * 0.96, ch, colHito(cols[k], noche, kNb, T, 0.08, 0.4)); }
+    'JOSE FASSARDI'.replace(' ', '').split('').forEach((l, k) => { const px = x0 + (k + (k > 3 ? 0.6 : 0)) * cw * 0.92 + cw * 0.45, py = base - h * (0.17 + k * 0.012 + (k % 3) * 0.015) - h * 0.06; textoHito(g, l, px + h * 0.01, py + h * 0.008, cw * 0.85, h * 0.17, sombra, 900); textoHito(g, l, px, py, cw * 0.85, h * 0.17, blanco, 900); });
+    g.fillStyle = lad; g.beginPath(); g.moveTo(x + h * 0.85, base); g.lineTo(x + h * 1.0, base); g.lineTo(x + h * 1.3, base + h * 0.12); g.lineTo(x + h * 1.05, base + h * 0.12); g.closePath(); g.fill();
+    rect(x0 - h * 0.05, base - h * 0.01, h * 1.85, h * 0.025, colHito('#c8c4bc', noche, kNb, T, 0.08, 0.4));
+  }
+
+  // --- Capitán Mauricio José Troche: el ingenio azucarero: el galpón alto de chapa, la torre de procesos, las chimeneas con el vapor
+  // blanco, el acoplado cargado de caña de azúcar en primer plano y, alrededor, los cañaverales de la zona ---
+  function trocheEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('troche', 1.1, 1.45, 1.95, t, anim, kLuz, kNb, T, yAgua, armarTroche); }
+  function armarTroche(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T), R = semilla(1071);
+    const caña = colHito('#b8a878', noche, kNb, T, 0.08, 0.4), cañaO = oscuro(caña, 0.25), acop = colHito('#3aa0a0', noche, kNb, T, 0.06, 0.35), rojo = colHito('#c0503a', noche, kNb, T, 0.06, 0.35), negro = colHito('#1a1a1a', noche, kNb, T, 0.04, 0.25), tierra = colHito('#a87a5a', noche, kNb, T, 0.1, 0.45);
+    if (noche > 0.05) halo(g, x + h * 0.2, base - h * 0.35, h * 0.8, 0.22 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    canaveralHito(g, x - h * 1.9, x - h * 1.2, base - h * 0.02, h, noche, kNb, T, 1072, 0.28); canaveralHito(g, x + h * 1.5, x + h * 1.9, base - h * 0.02, h, noche, kNb, T, 1073, 0.28);
+    ingenioHito(g, x - h * 0.6, x + h * 1.45, base, h, noche, kNb, T, 0, true);
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.2, base + h * 0.12); g.lineTo(x - h * 0.6, base); g.lineTo(x + h * 0.4, base); g.lineTo(x + h * 0.5, base + h * 0.12); g.closePath(); g.fill();
+    // el acoplado con la caña apilada
+    const ax = x - h * 1.1, ay = base + h * 0.04, L = h * 0.85;
+    rect(ax, ay - h * 0.05, L, h * 0.05, acop); rect(ax, ay - h * 0.02, L, h * 0.02, rojo);
+    for (const u of [0.25, 0.4, 0.8]) { g.fillStyle = negro; g.beginPath(); g.arc(ax + L * u, ay + h * 0.01, h * 0.045, 0, 6.283); g.fill(); g.fillStyle = colHito('#6a6a6a', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(ax + L * u, ay + h * 0.01, h * 0.018, 0, 6.283); g.fill(); }
+    g.fillStyle = caña; g.beginPath(); g.moveTo(ax - h * 0.04, ay - h * 0.05); g.lineTo(ax, ay - h * 0.32); g.quadraticCurveTo(ax + L * 0.5, ay - h * 0.42, ax + L, ay - h * 0.3); g.lineTo(ax + L + h * 0.04, ay - h * 0.05); g.closePath(); g.fill();
+    g.strokeStyle = cañaO; g.lineWidth = Math.max(0.4, h * 0.007); g.beginPath(); for (let k = 0; k < 40; k++) { const px = ax + R() * L, py = ay - h * (0.08 + R() * 0.26); g.moveTo(px - h * 0.06, py + h * 0.01); g.lineTo(px + h * 0.06, py - h * 0.01); } g.stroke();
+    g.fillStyle = colHito('#e8dcb8', noche, kNb, T, 0.06, 0.35); for (let k = 0; k < 30; k++) { g.beginPath(); g.arc(ax - h * 0.02 + R() * h * 0.05, ay - h * (0.07 + R() * 0.24), h * 0.01, 0, 6.283); g.fill(); }
+  }
+
+  // --- Paso Yobái: la mina de oro a cielo abierto: el tajo escalonado en la tierra colorada, la laguna verde del fondo, el camino que baja
+  // con los camiones volquete, la excavadora; alrededor, el monte del Ybytyruzú ---
+  function pasoYobaiEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('pyobai', 1.1, 0.9, 1.95, t, anim, kLuz, kNb, T, yAgua, armarPasoYobai); }
+  function armarPasoYobai(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const tierra = colHito('#c87a4a', noche, kNb, T, 0.08, 0.72), tierraO = oscuro(tierra, 0.22), tierraC = claro(tierra, 0.12), laguna = colHito('#5a8a6a', noche, kNb, T, 0.1, 0.45), amarillo = colHito('#e8b020', noche, kNb, T, 0.05, 0.3), negro = colHito('#2a2a2a', noche, kNb, T, 0.04, 0.25), gris = colHito('#d8d8d8', noche, kNb, T, 0.06, 0.35);
+    if (noche > 0.05) halo(g, x, base - h * 0.2, h * 0.6, 0.18 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x - h * 1.9, x - h * 1.3, base - h * 0.15, h, tn, 1081, 0.6); montecitoHito(g, x + h * 1.3, x + h * 1.9, base - h * 0.15, h, tn, 1082, 0.6);
+    // el cerro pelado de tierra y el tajo en escalones
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.45, base + h * 0.02); g.quadraticCurveTo(x - h * 0.9, base - h * 0.6, x, base - h * 0.62); g.quadraticCurveTo(x + h * 0.9, base - h * 0.6, x + h * 1.45, base + h * 0.02); g.closePath(); g.fill();
+    for (let k = 0; k < 5; k++) { const w = h * (1.1 - k * 0.2), yy = base - h * (0.5 - k * 0.1); g.fillStyle = k % 2 ? tierraO : oscuro(tierra, 0.12); g.beginPath(); g.moveTo(x - w, yy); g.lineTo(x + w, yy); g.lineTo(x + w - h * 0.08, yy + h * 0.1); g.lineTo(x - w + h * 0.08, yy + h * 0.1); g.closePath(); g.fill(); g.strokeStyle = tierraC; g.lineWidth = Math.max(0.4, h * 0.008); g.beginPath(); g.moveTo(x - w, yy); g.lineTo(x + w, yy); g.stroke(); }
+    g.fillStyle = laguna; g.beginPath(); g.ellipse(x, base + h * 0.0, h * 0.28, h * 0.05, 0, 0, 6.283); g.fill(); g.strokeStyle = claro(laguna, 0.2); g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); g.moveTo(x - h * 0.1, base); g.lineTo(x + h * 0.05, base); g.stroke();
+    // el camino en zigzag y los volquetes
+    g.strokeStyle = tierraC; g.lineWidth = Math.max(0.8, h * 0.03); g.beginPath(); g.moveTo(x - h * 1.2, base - h * 0.55); g.lineTo(x + h * 0.95, base - h * 0.42); g.lineTo(x - h * 0.6, base - h * 0.22); g.lineTo(x + h * 0.3, base - h * 0.05); g.stroke();
+    const volq = (px, py, s) => { rect(px - h * 0.07, py - h * 0.06, h * 0.1, h * 0.05, gris); g.fillStyle = gris; g.beginPath(); g.moveTo(px - h * 0.08, py - h * 0.06); g.lineTo(px + h * 0.03, py - h * 0.06); g.lineTo(px + h * 0.035, py - h * 0.09); g.lineTo(px - h * 0.09, py - h * 0.085); g.closePath(); g.fill(); rect(px + s * h * 0.05 - h * 0.02, py - h * 0.075, h * 0.04, h * 0.065, negro); g.fillStyle = negro; for (const d of [-0.05, 0.05]) { g.beginPath(); g.arc(px + d * h, py - h * 0.005, h * 0.016, 0, 6.283); g.fill(); } };
+    volq(x - h * 0.8, base - h * 0.53, 1); volq(x - h * 0.2, base - h * 0.5, 1); volq(x + h * 0.55, base - h * 0.44, 1); volq(x - h * 0.15, base - h * 0.28, -1);
+    // la excavadora amarilla junto a la laguna
+    const ex = x + h * 0.55, ey = base - h * 0.08; rect(ex - h * 0.08, ey - h * 0.03, h * 0.16, h * 0.03, negro); rect(ex - h * 0.06, ey - h * 0.09, h * 0.1, h * 0.06, amarillo); rect(ex - h * 0.04, ey - h * 0.13, h * 0.05, h * 0.04, amarillo);
+    g.strokeStyle = amarillo; g.lineWidth = Math.max(0.6, h * 0.016); g.beginPath(); g.moveTo(ex - h * 0.04, ey - h * 0.08); g.lineTo(ex - h * 0.2, ey - h * 0.18); g.lineTo(ex - h * 0.3, ey - h * 0.05); g.stroke(); g.fillStyle = negro; g.beginPath(); g.moveTo(ex - h * 0.33, ey - h * 0.05); g.lineTo(ex - h * 0.26, ey - h * 0.07); g.lineTo(ex - h * 0.27, ey - h * 0.01); g.closePath(); g.fill();
+  }
+
+  // --- Ñumí: la entrada sobre la ruta: las letras de colores «YO ♥ ÑUMI» sobre la explanada de cemento, los focos solares de la avenida y
+  // los cables; detrás, los eucaliptales en hilera que rodean el pueblo ---
+  function numiEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('numi', 1.1, 1.05, 1.95, t, anim, kLuz, kNb, T, yAgua, armarNumi); }
+  function armarNumi(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T), R = semilla(1091);
+    const cemento = colHito('#d0ccc4', noche, kNb, T, 0.1, 0.45), poste = colHito('#a0a0a6', noche, kNb, T, 0.06, 0.35), panel = colHito('#2a3a5a', noche, kNb, T, 0.05, 0.3), euc = colHito('#4a6a44', noche, kNb, T, 0.12, 0.5), tierra = colHito('#b8603e', noche, kNb, T, 0.1, 0.45);
+    const c = col => noche > 0.3 ? mezcla(col, '#ffffff', 0.2) : colHito(col, noche, kNb, T, 0.03, 0.2);
+    if (noche > 0.05) halo(g, x, base - h * 0.2, h * 0.6, 0.3 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    // el eucaliptal detrás: copas altas y apretadas
+    for (let px = x - h * 1.6; px < x + h * 1.6; px += h * 0.07) { const al = h * (0.3 + R() * 0.1); g.fillStyle = R() < 0.5 ? euc : claro(euc, 0.06); g.beginPath(); g.ellipse(px, base - h * 0.2 - al * 0.6, h * 0.045, al * 0.45, 0, 0, 6.283); g.fill(); rect(px - h * 0.004, base - h * 0.22, h * 0.008, h * 0.12, colHito('#c8c0b0', noche, kNb, T, 0.08, 0.4)); }
+    // la ruta de tierra y la explanada
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.6, base + h * 0.12); g.quadraticCurveTo(x - h * 0.3, base - h * 0.02, x + h * 1.6, base + h * 0.02); g.lineTo(x + h * 1.6, base + h * 0.07); g.quadraticCurveTo(x - h * 0.2, base + h * 0.04, x - h * 1.2, base + h * 0.13); g.closePath(); g.fill();
+    g.fillStyle = cemento; g.beginPath(); g.moveTo(x - h * 0.75, base); g.lineTo(x + h * 0.75, base); g.lineTo(x + h * 0.9, base + h * 0.05); g.lineTo(x - h * 0.9, base + h * 0.05); g.closePath(); g.fill();
+    // los focos solares con su panel
+    for (const d of [-1.2, -0.95, 1.05, 1.35]) { const px = x + h * d, s = d < 0 ? 1 : -1; rect(px - h * 0.006, base - h * 0.75, h * 0.012, h * 0.75, poste); g.fillStyle = panel; g.beginPath(); g.moveTo(px - h * 0.06, base - h * 0.78); g.lineTo(px + h * 0.06, base - h * 0.82); g.lineTo(px + h * 0.06, base - h * 0.8); g.lineTo(px - h * 0.06, base - h * 0.76); g.closePath(); g.fill(); rect(px, base - h * 0.7, s * h * 0.1, h * 0.01, poste); if (noche > 0.3) halo(g, px + s * h * 0.1, base - h * 0.69, h * 0.08, 0.7 * noche); }
+    g.strokeStyle = colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25); g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); g.moveTo(x - h * 1.6, base - h * 0.85); g.quadraticCurveTo(x, base - h * 0.75, x + h * 1.6, base - h * 0.9); g.moveTo(x - h * 1.6, base - h * 0.8); g.quadraticCurveTo(x, base - h * 0.7, x + h * 1.6, base - h * 0.86); g.stroke();
+    rect(x + h * 0.1, base - h * 0.95, h * 0.022, h * 0.95, colHito('#8a7a6a', noche, kNb, T, 0.06, 0.35)); rect(x + h * 0.03, base - h * 0.9, h * 0.16, h * 0.012, colHito('#8a7a6a', noche, kNb, T, 0.06, 0.35));
+    // las letras «YO ♥ ÑUMI»
+    const yL = base - h * 0.12, L = [['Y', '#3a9ad0'], ['O', '#3a9ad0'], ['♥', '#e0342a'], ['Ñ', '#e88a2a'], ['U', '#3aa04a'], ['M', '#e0342a'], ['I', '#f2c230']];
+    L.forEach(([l, col], k) => { const px = x - h * 0.78 + k * h * 0.26; if (l === '♥') corazonHito(g, px, yL - h * 0.15, h * 0.08, c(col)); else { textoHito(g, l, px + h * 0.014, yL + h * 0.01, h * 0.23, h * 0.34, colHito('#5a5a60', noche, kNb, T, 0.05, 0.3), 900); textoHito(g, l, px, yL, h * 0.23, h * 0.34, c(col), 900); } });
+    if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
+  }
+
+  // --- San Salvador: la parroquia: la nave clara con el frontón y el arco de la puerta de madera tallada, la torre-campanario de cuatro
+  // cuerpos con los arcos, el reloj y el remate en punta; los cables de la luz y los árboles de la plaza ---
+  function sanSalvadorEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('ssalvador', 1.1, 1.35, 1.95, t, anim, kLuz, kNb, T, yAgua, armarSanSalvador); }
+  function armarSanSalvador(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV, cruz } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const crema = paredHito('#ece6d4', noche, kNb, T), lado = oscuro(crema, 0.14), moldura = claro(crema, 0.08), vano = noche > 0.3 ? luzHito(noche) : colHito('#3a3632', noche, kNb, T, 0.05, 0.3), puerta = colHito('#7a3a2a', noche, kNb, T, 0.05, 0.3);
+    if (noche > 0.05) halo(g, x, base - h * 0.45, h * 0.75, 0.26 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x - h * 1.9, x - h * 1.1, base - h * 0.03, h, tn, 1101, 0.8); lapachoHito(g, x + h * 1.35, base - h * 0.02, h * 0.9, tn.hoja, tn.tronco, h, 1102);
+    // la nave con el frontón
+    const cx = x - h * 0.2, w = h * 0.45, yF = base - h * 0.42;
+    rect(cx - w, yF, w * 2, base - yF, crema); rect(cx - w - h * 0.15, yF + h * 0.08, h * 0.15, base - yF - h * 0.08, lado);
+    g.fillStyle = crema; g.beginPath(); g.moveTo(cx - w - h * 0.02, yF + h * 0.01); g.lineTo(cx, yF - h * 0.18); g.lineTo(cx + w + h * 0.02, yF + h * 0.01); g.closePath(); g.fill();
+    g.strokeStyle = moldura; g.lineWidth = Math.max(0.5, h * 0.012); g.beginPath(); g.moveTo(cx - w, yF); g.lineTo(cx + w, yF); g.stroke(); cruz(cx, yF - h * 0.05, yF - h * 0.13, h * 0.03, lado);
+    g.fillStyle = lado; arcoV(cx, base, h * 0.3, h * 0.34); g.fillStyle = crema; arcoV(cx, base, h * 0.26, h * 0.31);
+    g.fillStyle = puerta; arcoV(cx, base, h * 0.12, h * 0.24); g.strokeStyle = colHito('#c8a050', noche, kNb, T, 0.05, 0.3); g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); g.moveTo(cx, base); g.lineTo(cx, base - h * 0.2); for (let k = 0; k < 3; k++) { g.moveTo(cx - h * 0.05, base - h * (0.05 + k * 0.06)); g.lineTo(cx + h * 0.05, base - h * (0.08 + k * 0.06)); } g.stroke();
+    // la torre de cuatro cuerpos con el reloj
+    const tx = cx + w + h * 0.12, tw = h * 0.13, yT = base - h * 1.12;
+    rect(tx - tw, yT, tw * 2, base - yT, crema); rect(tx + tw * 0.6, yT, tw * 0.4, base - yT, lado);
+    for (const yy of [base - h * 0.42, base - h * 0.62, base - h * 0.84, yT]) rect(tx - tw - h * 0.015, yy - h * 0.015, tw * 2 + h * 0.03, h * 0.025, moldura);
+    g.fillStyle = vano; rect(tx - h * 0.025, base - h * 0.32, h * 0.05, h * 0.14, vano); arcoV(tx, base - h * 0.47, h * 0.05, h * 0.1);
+    relojHito(g, tx, base - h * 0.73, h * 0.055, noche);
+    g.fillStyle = vano; for (const d of [-0.04, 0.04]) arcoV(tx + d * h, base - h * 0.88, h * 0.055, h * 0.12);
+    rect(tx - tw * 0.8, yT - h * 0.06, tw * 1.6, h * 0.06, crema); g.fillStyle = crema; g.beginPath(); g.moveTo(tx - tw * 0.8, yT - h * 0.06); g.lineTo(tx, yT - h * 0.15); g.lineTo(tx + tw * 0.8, yT - h * 0.06); g.closePath(); g.fill();
+    cruz(tx, yT - h * 0.15, yT - h * 0.24, h * 0.025, colHito('#6a6a6a', noche, kNb, T, 0.05, 0.3));
+    // el poste y los cables de la luz
+    rect(x - h * 0.95, base - h * 0.95, h * 0.025, h * 0.95, colHito('#7a7a7a', noche, kNb, T, 0.06, 0.35));
+    g.strokeStyle = colHito('#2a2a2a', noche, kNb, T, 0.04, 0.25); g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); for (const dy of [0.9, 0.85, 0.8]) { g.moveTo(x - h * 1.8, base - h * (dy - 0.05)); g.quadraticCurveTo(x - h * 1.4, base - h * (dy - 0.1), x - h * 0.94, base - h * dy); g.quadraticCurveTo(x + h * 0.4, base - h * (dy - 0.15), x + h * 1.8, base - h * (dy - 0.02)); } g.stroke();
+    rect(cx - w - h * 0.2, base - h * 0.01, w * 2 + h * 0.6, h * 0.03, colHito('#c8c0b0', noche, kNb, T, 0.1, 0.4));
+  }
+
+  // --- Tebicuary («Capital del Azúcar»): el letrero de la entrada, con las letras grandes «TEBICUARY» sobre el medio engranaje y los muros
+  // de ladrillo con «Capital del Azúcar»; detrás, el ingenio a orillas del Tebicuary-mí con su vapor, la pasarela de madera y la palmera yatay ---
+  function tebicuaryEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('tebicuary', 1.1, 1.35, 1.95, t, anim, kLuz, kNb, T, yAgua, armarTebicuary); }
+  function armarTebicuary(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const letra = noche > 0.3 ? '#f4f0e8' : colHito('#c8c4bc', noche, kNb, T, 0.06, 0.35), letraO = oscuro(letra, 0.3), lad = colHito('#a8503a', noche, kNb, T, 0.08, 0.4), ladO = oscuro(lad, 0.25), placa = colHito('#5a4a40', noche, kNb, T, 0.05, 0.3), madera = colHito('#b08a5a', noche, kNb, T, 0.08, 0.4);
+    if (noche > 0.05) halo(g, x, base - h * 0.3, h * 0.7, 0.26 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    ingenioHito(g, x - h * 1.85, x - h * 0.55, base - h * 0.08, h * 0.85, noche, kNb, T, 0, true);
+    montecitoHito(g, x + h * 1.2, x + h * 1.9, base - h * 0.04, h, tn, 1111, 0.7);
+    // la pasarela de madera que baja al río
+    g.fillStyle = madera; g.beginPath(); g.moveTo(x - h * 1.5, base + h * 0.02); g.lineTo(x - h * 1.1, base + h * 0.02); g.lineTo(x - h * 0.85, yAgua); g.lineTo(x - h * 1.45, yAgua); g.closePath(); g.fill();
+    g.strokeStyle = oscuro(madera, 0.25); g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); for (let k = 1; k < 6; k++) { const v = k / 6; g.moveTo(x - h * (1.5 - 0.05 * v), base + h * 0.02 + (yAgua - base - h * 0.02) * v); g.lineTo(x - h * (1.1 - 0.25 * v), base + h * 0.02 + (yAgua - base - h * 0.02) * v); } g.stroke();
+    // la palmera yatay detrás del letrero
+    palmaAltaHito(g, x + h * 0.15, base - h * 0.02, h * 0.95, tn.palma, tn.penacho, 0.02);
+    // el medio engranaje
+    const gx = x + h * 0.05, gy = base - h * 0.15, R1 = h * 0.62, R2 = h * 0.5;
+    g.fillStyle = letra; g.beginPath(); for (let k = 0; k <= 48; k++) { const a = Math.PI + k * Math.PI / 48, r = (Math.floor(k / 3) % 2) ? R1 : R1 - h * 0.06; g.lineTo(gx + Math.cos(a) * r, gy - Math.sin(a) * r * 0.85); } for (let k = 48; k >= 0; k--) { const a = Math.PI + k * Math.PI / 48; g.lineTo(gx + Math.cos(a) * R2, gy - Math.sin(a) * R2 * 0.85); } g.closePath();
+    g.save(); g.clip(); g.fillRect(gx - R1 - 5, gy - 2, R1 * 2 + 10, R1 + 4); g.restore();
+    // los muros de ladrillo y la placa
+    for (const [px, w, al] of [[x - h * 0.45, 0.42, 0.3], [x + h * 0.35, 0.42, 0.34]]) { rect(px - h * w / 2, base - h * al, h * w, h * al, lad); g.strokeStyle = ladO; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 1; k < 8; k++) { const yy = base - h * al + k * h * al / 8; g.moveTo(px - h * w / 2, yy); g.lineTo(px + h * w / 2, yy); for (let j = 0; j < 6; j++) { const xx = px - h * w / 2 + (j + (k % 2) * 0.5) * h * w / 6; g.moveTo(xx, yy); g.lineTo(xx, yy - h * al / 8); } } g.stroke(); }
+    rect(x - h * 0.62, base - h * 0.2, h * 1.15, h * 0.08, placa); textoHito(g, 'Capital del Azúcar', x - h * 0.05, base - h * 0.16, h * 0.9, h * 0.06, colHito('#f0e8d8', noche, kNb, T, 0.04, 0.25), 700);
+    // las letras grandes
+    textoHito(g, 'TEBICUARY', x + h * 0.06, base - h * 0.42, h * 1.5, h * 0.27, letraO, 900); textoHito(g, 'TEBICUARY', x + h * 0.04, base - h * 0.44, h * 1.5, h * 0.27, letra, 900);
+    if (noche > 0.3) halo(g, x, base - h * 0.4, h * 0.45, 0.25 * noche, '255,240,220');
+  }
+
+  // --- General Eugenio A. Garay: las letras blancas «GRAL E A GARAY» sobre el cordón verde de la entrada, la vereda, el quincho de caños
+  // detrás, el árbol grande y el gran pasto de la plaza ---
+  function garayEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('garay', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarGaray); }
+  function armarGaray(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const blanco = noche > 0.3 ? '#fffaf0' : colHito('#f6f6f2', noche, kNb, T, 0.04, 0.25), sombra = colHito('#9aa0a0', noche, kNb, T, 0.05, 0.3), verde = colHito('#3a8a5a', noche, kNb, T, 0.06, 0.35), caño = colHito('#6a5a4a', noche, kNb, T, 0.06, 0.35), tierra = colHito('#b8704a', noche, kNb, T, 0.1, 0.45);
+    if (noche > 0.05) halo(g, x, base - h * 0.2, h * 0.65, 0.3 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    lapachoHito(g, x - h * 0.95, base - h * 0.03, h * 1.0, tn.hoja, tn.tronco, h, 1121); lapachoHito(g, x + h * 1.3, base - h * 0.03, h * 0.85, oscuro(tn.hoja, 0.05), tn.tronco, h, 1122); montecitoHito(g, x - h * 1.9, x - h * 1.35, base - h * 0.03, h, tn, 1123, 0.7);
+    // el quincho de caños detrás
+    const qx = x + h * 0.75; for (const d of [-0.22, 0.22]) rect(qx + h * d - h * 0.01, base - h * 0.42, h * 0.02, h * 0.42, caño);
+    g.strokeStyle = caño; g.lineWidth = Math.max(0.4, h * 0.008); g.beginPath(); g.moveTo(qx - h * 0.3, base - h * 0.4); g.lineTo(qx, base - h * 0.5); g.lineTo(qx + h * 0.3, base - h * 0.4); for (let k = -3; k <= 3; k++) { g.moveTo(qx + k * h * 0.08, base - h * (0.5 - Math.abs(k) * 0.03)); g.lineTo(qx + k * h * 0.09, base - h * 0.4); } g.stroke();
+    rect(x - h * 1.3, base - h * 0.14, h * 0.5, h * 0.12, paredHito('#e8e6dc', noche, kNb, T)); g.fillStyle = colHito('#8a8a8a', noche, kNb, T, 0.08, 0.4); g.fillRect(x - h * 1.33, base - h * 0.16, h * 0.56, h * 0.025);
+    // la vereda de tierra, el cordón verde y blanco, y las letras
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.5, base + h * 0.1); g.lineTo(x - h * 0.7, base + h * 0.02); g.lineTo(x - h * 0.55, base + h * 0.02); g.lineTo(x - h * 1.2, base + h * 0.12); g.closePath(); g.fill();
+    rect(x - h * 0.85, base - h * 0.03, h * 1.7, h * 0.05, verde); for (let k = 0; k < 10; k++) rect(x - h * 0.85 + k * h * 0.17, base + h * 0.01, h * 0.085, h * 0.012, blanco);
+    const txt = 'GRAL E A GARAY', yL = base - h * 0.2; for (let k = 6; k >= 1; k--) textoHito(g, txt, x + h * 0.006 * k, yL + h * 0.004 * k, h * 1.75, h * 0.4, sombra, 900); textoHito(g, txt, x, yL, h * 1.75, h * 0.4, blanco, 900);
+    if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
   }
 
   // --- Capitán Bado: la capilla colonial: el gran techo de paja a cuatro aguas que baja hasta la galería, los horcones de madera oscura,
