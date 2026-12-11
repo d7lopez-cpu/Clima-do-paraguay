@@ -496,9 +496,9 @@
     if (boton) { boton.disabled = true; boton.setAttribute('aria-busy', 'true'); }
     try {
       const blob = await generarPostal(), nombre = 'clima-' + detalleActual.c.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
-      const archivo = typeof File === 'function' ? new File([blob], nombre, { type: 'image/png' }) : null, { texto, url } = datosCompartir();
+      const archivo = typeof File === 'function' ? new File([blob], nombre, { type: 'image/png' }) : null;
       if (archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        try { await navigator.share({ files: [archivo], title: 'Clima PY', text: texto + ' ' + url }); return; }
+        try { await navigator.share({ files: [archivo] }); return; }   // solo la imagen: el enlace ya va dibujado al pie de la postal
         catch (e) { if (e && e.name === 'AbortError') return; }
       }
       const enl = document.createElement('a'); enl.href = URL.createObjectURL(blob); enl.download = nombre; document.body.appendChild(enl); enl.click(); enl.remove();
