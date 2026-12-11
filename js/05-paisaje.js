@@ -44,7 +44,10 @@
     if (amb.fase === 'noche') return n;
     if (amb.fase === 'dia') return d;
     if (t === 'despejado' || t === 'parcial') return amb.fase === 'amanecer' ? PAL.amanecer : PAL.dorado;
-    return n.map((c, i) => mezcla(c, d[i], 0.5));          // cielo cubierto al amanecer/atardecer: a medio camino entre día y noche
+    // cielo cubierto al amanecer/atardecer: arriba gris, como en la vida real, y abajo, sobre el horizonte, la franja dorada
+    // (anaranjada al atardecer, más rosada al amanecer) que se cuela por debajo de las nubes; con lluvia o niebla, más apagada
+    const m = n.map((c, i) => mezcla(c, d[i], 0.5)), ama = amb.fase === 'amanecer', f = t === 'nublado' ? 1 : t === 'lluvia' ? 0.7 : 0.5;
+    return [mezcla(m[0], ama ? '#4a4a6a' : '#3a3440', 0.3 * f), mezcla(m[1], ama ? '#c98a8e' : '#b07a5a', 0.55 * f), mezcla(m[2], ama ? '#f2b48a' : '#f0a548', 0.8 * f)];
   }
 
   // ---- Lo que piden las preferencias (prefsAnim) ----
@@ -89,9 +92,11 @@
   function objetivosVisuales() {
     const A = amb, est = estadoEscena(), fase = A.fase, cre = fase === 'amanecer' || fase === 'atardecer', abierto = A.tipo === 'despejado' || A.tipo === 'parcial';
     const medio = cre && !A.dorado && (A.tipo === 'nublado' || A.tipo === 'lluvia');          // cielo cubierto en el crepúsculo
+    // nubes encendidas: en el crepúsculo, la panza de las nubes toma el oro del sol bajo (con cielo cubierto es lo que se ve del amanecer o el atardecer)
+    const oro = !cre ? 0 : A.dorado ? 0.55 : A.tipo === 'nublado' ? 1 : A.tipo === 'lluvia' ? 0.7 : A.tipo === 'niebla' ? 0.35 : 0;
     let T = TIERRA[est].map(aRgbHex), cc = aRgb({ tormenta: '48,54,84', lluvia: '104,120,142', dorado: '255,196,170', amanecer: '255,205,205', noche: '120,135,178', nublado: '200,208,218' }[est] || '255,255,255');
     let cca = est === 'noche' ? 0.5 : est === 'tormenta' || est === 'lluvia' ? 0.92 : 0.85;
-    if (medio) { T = T.map((c, i) => mezA(c, aRgbHex(TIERRA.noche[i]), 0.4)); cc = mezA(cc, aRgb('120,135,178'), 0.4); }
+    if (medio) { T = T.map((c, i) => mezA(c, aRgbHex(TIERRA.noche[i]), 0.4)); cc = mezA(cc, aRgb('120,135,178'), 0.35); cc = mezA(cc, fase === 'amanecer' ? [205, 160, 165] : [200, 150, 120], 0.3); }
     if (A.tipo === 'niebla' && fase !== 'dia') T = T.map((c, i) => mezA(c, aRgbHex(TIERRA.noche[i]), fase === 'noche' ? 0.5 : 0.2));   // la niebla de noche no brilla
     const br = fase === 'noche' ? [170, 190, 240] : cre ? [255, 196, 130] : [255, 255, 255];
     const nb = A.tipo === 'niebla' ? (fase === 'noche' ? 0.34 : cre ? 0.46 : 0.55) : A.dorado ? 0.16 : A.tipo === 'lluvia' ? 0.2 : A.tipo === 'nublado' ? 0.07 : 0;
@@ -101,7 +106,7 @@
     const luna = fase === 'noche' ? 1 : cre ? 0.55 : 0, luz = fase === 'noche' ? 0 : cre ? 0.5 : 1;
     const arco = A.tipo === 'lluvia' && A.lluvia <= 0.55 && fase === 'dia' ? 1 : 0;                       // arcoíris: lluvia débil con sol de día
     const calor = fase === 'dia' && abierto && A.temp >= 35 ? limitar((A.temp - 34) / 4, 0.4, 1) : 0;      // ondas de calor desde 35 °C
-    return { P: paletaObjetivo().map(aRgbHex), T, cc, br, esc: [cca, estr, aves, luci, luna, nb, luz, arco, calor] };
+    return { P: paletaObjetivo().map(aRgbHex), T, cc, br, esc: [cca, estr, aves, luci, luna, nb, luz, arco, calor, oro] };
   }
   function aRgbHex(h) { return hexA(h); }
   function avanzarVisual(dt, quieto) {
@@ -12585,7 +12590,7 @@
     if (quieto || simple) dt = 0;
     const anim = !quieto && !simple;
     const A = amb, P = vEsc.Ph, zona = zonaEscena(), T = zona ? tonoZona(vEsc.Th, zona) : vEsc.Th, yAgua = eH * 0.74, vis = A.tipo === 'despejado' || A.tipo === 'parcial';
-    const [kCca, kEstr, kAves, kLuci, kLuna, kNb, kLuz, kArco = 0, kCalor = 0] = vEsc.esc, ast = arcoAstros(), esp = efectoActivo('especiales');
+    const [kCca, kEstr, kAves, kLuci, kLuna, kNb, kLuz, kArco = 0, kCalor = 0, kOro = 0] = vEsc.esc, ast = arcoAstros(), esp = efectoActivo('especiales');
     eAmp = zona ? ampZona(zona) : 1;
     if (anim) { const k = 1 - Math.exp(-dt / 380); par.x += (par.tx - par.x) * k; par.y += (par.ty - par.y) * k; } else par.x = par.y = 0;
     const pA = Math.min(10, eW * 0.008), pX = z => par.x * pA * z, pY = z => par.y * pA * 0.4 * z;   // desplazamiento de una capa a la distancia z (0 lejos … 1 cerca)
@@ -12622,13 +12627,13 @@
     }
     const sx = eW * vAst.sx, sy = libreDeEtq(sx, eH * vAst.sy, R), altSol = limitar((yHor - eH * vAst.sy) / aMax, 0, 1), sobre = vAst.so;
     let refSol = null, refLuna = null, kDor = 0;                   // reflejos en el río y brillo de la hora dorada (se dibujan más abajo)
-    if (sobre > 0.01 && (vis || A.tipo === 'nublado' || A.tipo === 'niebla')) {
+    if (sobre > 0.01 && (vis || A.tipo === 'nublado' || A.tipo === 'niebla' || kOro > 0.02)) {
       const k = limitar(altSol / 0.45, 0, 1);                     // sol bajo = naranja; sol alto = amarillo claro
       const al = (vis ? 1 : A.tipo === 'nublado' ? 0.45 : 0.3) * sobre, col = `255,${Math.round(150 + 86 * k)},${Math.round(80 + 90 * k)}`;
       refSol = { x: sx, col, a: 0.5 * al, w: R * (1.3 + 1.4 * (1 - k)) };
       // rayos de sol entre las nubes con el sol bajo (se dibujan antes que las nubes, que los tapan): abanico que gira muy despacio
       const kr = esp && vis ? sobre * limitar((0.55 - altSol) / 0.3, 0, 1) * (A.tipo === 'parcial' ? 1 : 0.45) * Math.min(1.2, prefsAnim.intensidad) : 0;
-      kDor = esp && vis && A.dorado ? sobre * (1 - k * 0.6) : 0;
+      kDor = esp && vis && A.dorado ? sobre * (1 - k * 0.6) : esp && !vis ? sobre * kOro * 0.75 * (1 - k * 0.6) : 0;   // con cielo cubierto, el resplandor también llega (más suave)
       if (kr > 0.02) {
         const Lr = Math.hypot(eW, eH) * 0.75, gr = ex.createRadialGradient(sx, sy, R, sx, sy, Lr);
         gr.addColorStop(0, `rgba(255,${Math.round(190 + 40 * k)},140,${0.06 * kr})`); gr.addColorStop(0.5, `rgba(255,200,140,${0.02 * kr})`); gr.addColorStop(1, 'rgba(255,200,140,0)');
@@ -12656,9 +12661,24 @@
       dibujarLuna(ex, mx, my, R * 0.85, al);
       refLuna = { x: mx, col: '222,230,255', a: 0.42 * al * (0.3 + 0.7 * il), w: R * 1.1 };
     }
+    // crepúsculo con cielo cubierto: la capa de nubes bajas sobre el horizonte se enciende de dorado por debajo (gris arriba, oro abajo),
+    // como se ve en la vida real cuando el sol se pone detrás de un cielo nublado
+    if (kOro > 0.02 && !vis && esp) {
+      const ama = A.fase === 'amanecer', oroC = ama ? '255,170,130' : '255,168,58', gris = mezA(aRgb(vEsc.cc), [40, 44, 60], 0.35).map(Math.round).join(','), Rn = semilla(907);
+      ex.save();
+      for (let k = 0; k < 11; k++) {
+        const w = eW * (0.16 + Rn() * 0.2), hh = eH * (0.05 + Rn() * 0.04), y = eH * (0.36 + Rn() * 0.14), x = ((Rn() * 1.3 - 0.15) * eW + t * 0.0025 * (0.6 + Rn() * 0.5)) % (eW * 1.3) - eW * 0.15;
+        const gg = ex.createLinearGradient(0, y - hh, 0, y + hh); gg.addColorStop(0, `rgba(${gris},0)`); gg.addColorStop(0.35, `rgba(${gris},${0.55 * kOro})`); gg.addColorStop(0.75, `rgba(${oroC},${0.75 * kOro})`); gg.addColorStop(1, `rgba(${oroC},0)`);
+        ex.fillStyle = gg; ex.filter = `blur(${Math.max(2, eH * 0.012)}px)`; ex.beginPath(); ex.ellipse(x, y, w, hh, 0, 0, 6.283); ex.fill();
+      }
+      ex.filter = 'none';
+      const gb = ex.createLinearGradient(0, eH * 0.3, 0, yHor); gb.addColorStop(0, `rgba(${oroC},0)`); gb.addColorStop(1, `rgba(${oroC},${0.35 * kOro})`);   // la franja encendida pegada al horizonte
+      ex.globalCompositeOperation = 'lighter'; ex.fillStyle = gb; ex.fillRect(0, eH * 0.3, eW, yHor - eH * 0.3);
+      ex.restore();
+    }
     // nubes y aves
     if (eNubes.length) {                                          // por capas: las lejanas se tiñen del cielo; medias y cercanas llevan la panza en sombra
-      const cc = aRgb(vEsc.cc), cielo = hexA(P[2]), lejos = mezA(cc, cielo, 0.4).map(Math.round).join(','), panza = mezA(cc, [20, 28, 45], A.tipo === 'tormenta' ? 0.35 : 0.2).map(Math.round).join(',');
+      const cc = aRgb(vEsc.cc), cielo = hexA(P[2]), lejos = mezA(cc, cielo, 0.4).map(Math.round).join(','), panza = mezA(mezA(cc, [20, 28, 45], A.tipo === 'tormenta' ? 0.35 : 0.2), A.fase === 'amanecer' ? [255, 165, 120] : [255, 160, 50], kOro * 0.9).map(Math.round).join(',');
       for (let z = 0; z < 3; z++) {
         const dx = pX([0.2, 0.45, 0.8][z]), dy = pY([0.2, 0.45, 0.8][z]);
         let hay = false;
