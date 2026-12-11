@@ -57,6 +57,13 @@
   // las hojas, en cambio, siguen al viento real: con tormenta solo un poco más (antes una tormenta sin viento se llenaba de hojas)
   const vientoHojas = () => (amb.viento || 0) + (amb.tipo === 'tormenta' ? 6 : 0);
   const mesLapacho = () => { const m = new Date().getMonth(); return m >= 6 && m <= 8; };   // julio a septiembre: lapachos en flor
+  // la fase del año de los lapachos: 0 verano (verdes), 1 julio (florecen los rosados), 2 agosto y septiembre (rosados y amarillos en flor),
+  // 3 octubre (se acaba la flor y brotan las hojas), 4 otoño (el follaje amarillea)
+  const faseLapacho = () => { const m = new Date().getMonth(); return m === 6 ? 1 : m === 7 || m === 8 ? 2 : m === 9 ? 3 : m >= 3 && m <= 5 ? 4 : 0; };
+  const florLapacho = amarillo => { const f = faseLapacho(); return amarillo ? (f === 2 ? 1 : f === 3 ? 0.3 : 0) : (f === 1 || f === 2 ? 1 : f === 3 ? 0.4 : 0); };
+  const hojaLapacho = () => faseLapacho() === 4 ? '#7d8a34' : '#3f7a34';
+  const colLapacho = (col, amarillo) => mezcla(hojaLapacho(), col, florLapacho(amarillo));   // el color de la copa: flor en su época, hojas el resto del año
+  const florSamuu = () => { const m = new Date().getMonth(); return m >= 1 && m <= 4 ? 1 : 0; };   // el samu'u del Chaco florece blanco de febrero a mayo
   // Edad de la luna (0 = nueva, 0,5 = llena), con la misma fórmula que el dato «Luna» del detalle
   const edadLuna = () => { const P = 29.530588853; return ((((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % P + P) % P) / P; };
   // Dibuja la luna con su fase real. En el hemisferio sur la luna creciente se ilumina por la IZQUIERDA.
@@ -327,7 +334,7 @@
   function colinaEsc(y0, amp, f1, f2, ph, color, cerca, forzar) {
     const W = eW + 32, top = Math.max(0, Math.floor(y0 - amp - eH * 0.05)), H = eH - top;
     const cresta = xc => y0 - amp * (Math.sin((xc - 16) / eW * 6.283 * f1 + ph) * 0.6 + Math.sin((xc - 16) / eW * 6.283 * f2 + ph * 2.3) * 0.4) - top;
-    const c = pre('colina' + f1, [color, eW, eH, Math.round(amp)].join(), W, H, forzar, g => {
+    const fondoZ = zonaEscena()?.fondo || '', c = pre('colina' + f1, [color, eW, eH, Math.round(amp), fondoZ, faseLapacho(), florSamuu()].join(), W, H, forzar, g => {
       const R = semilla(f1 * 977 + 13), gr = g.createLinearGradient(0, y0 - amp - top, 0, H);
       gr.addColorStop(0, claro(color, cerca ? 0.1 : 0.05)); gr.addColorStop(0.4, color); gr.addColorStop(1, oscuro(color, cerca ? 0.22 : 0.1));
       g.fillStyle = gr; g.beginPath(); g.moveTo(0, H);
@@ -357,9 +364,30 @@
         for (const [x, y, r] of copas) { const X = x + dx * r, Y = y + dy * r; g.moveTo(X + r * k, Y); g.arc(X, Y, r * k, 0, 6.283); }
         g.fill();
       }
-      if (cerca) for (const [fx0, col] of LAPACHOS) {                 // lapachos lejanos en flor (rosados y uno amarillo) asomando sobre el monte
-        const lum = hexA(color).reduce((m, v, i) => m + v * [0.3, 0.59, 0.11][i], 0) / 255, x = eW * fx0 + 16, y = cresta(x) + rr * 1.5, sz = eH * 0.05, flor = mezcla(col, color, limitar(0.3 + (0.35 - lum) * 1.6, 0.3, 0.75));   // de noche, más apagados
-        g.strokeStyle = oscuro(color, 0.35); g.lineWidth = Math.max(1, sz * 0.07); g.lineCap = 'round'; g.beginPath();
+      if (cerca) for (const [fx0, col] of LAPACHOS) {                 // árboles lejanos asomando sobre el monte, según el bioma y la época
+        const lum = hexA(color).reduce((m, v, i) => m + v * [0.3, 0.59, 0.11][i], 0) / 255, x = eW * fx0 + 16, y = cresta(x) + rr * 1.5, sz = eH * 0.05, apaga = limitar(0.3 + (0.35 - lum) * 1.6, 0.3, 0.75);   // de noche, más apagados
+        g.strokeStyle = oscuro(color, 0.35); g.lineCap = 'round';
+        if (fondoZ === 'esteros') {                                   // en los esteros no hay monte de lapachos: karanday, la palma de los bañados
+          for (const [dx, k] of [[-0.25, 1], [0.3, 0.8]]) { const px = x + sz * dx, top = y - sz * 1.0 * k, fr = mezcla(mezcla('#5f7f3a', color, 0.35), color, apaga * 0.6);
+            g.lineWidth = Math.max(1, sz * 0.05); g.beginPath(); g.moveTo(px, y); g.quadraticCurveTo(px + sz * 0.04, (y + top) / 2, px + sz * 0.02, top); g.stroke();
+            g.fillStyle = fr; g.beginPath(); for (let j = 0; j < 12; j++) { const a = Math.PI * (0.92 + j / 11 * 1.16), L = sz * 0.3 * k; g.moveTo(px + sz * 0.02, top); g.lineTo(px + sz * 0.02 + Math.cos(a) * L, top + Math.sin(a) * L * 0.75); g.lineTo(px + sz * 0.02 + Math.cos(a + 0.12) * L * 0.9, top + Math.sin(a + 0.12) * L * 0.7); } g.fill();
+            g.fillStyle = oscuro(fr, 0.25); g.beginPath(); g.ellipse(px + sz * 0.02, top + sz * 0.06, sz * 0.04, sz * 0.07, 0, 0, 6.283); g.fill(); }   // las hojas secas colgando
+          continue;
+        }
+        if (fondoZ === 'chaco') {                                     // en el Chaco, el samu'u (palo borracho): tronco en botella y copa rala, con flor blanca de febrero a mayo
+          const tr = mezcla(mezcla('#8a9a6a', color, 0.3), color, apaga * 0.5);
+          g.fillStyle = tr; g.beginPath(); g.moveTo(x - sz * 0.07, y); g.bezierCurveTo(x - sz * 0.26, y - sz * 0.22, x - sz * 0.12, y - sz * 0.5, x - sz * 0.035, y - sz * 0.6); g.lineTo(x + sz * 0.035, y - sz * 0.6); g.bezierCurveTo(x + sz * 0.12, y - sz * 0.5, x + sz * 0.26, y - sz * 0.22, x + sz * 0.07, y); g.closePath(); g.fill();
+          g.lineWidth = Math.max(1, sz * 0.04); g.strokeStyle = tr; g.beginPath(); g.moveTo(x, y - sz * 0.58); g.lineTo(x - sz * 0.3, y - sz * 0.8); g.moveTo(x, y - sz * 0.58); g.lineTo(x + sz * 0.28, y - sz * 0.82); g.moveTo(x, y - sz * 0.6); g.lineTo(x + sz * 0.03, y - sz * 0.9); g.stroke();
+          const hoja = mezcla(mezcla('#6a7a3a', color, 0.3), color, apaga * 0.6), blanco = mezcla('#f4efe2', color, apaga);
+          for (const [cf, n, k] of [[oscuro(hoja, 0.2), 18, 1], [hoja, 20, 0.9]].concat(florSamuu() ? [[blanco, 14, 0.75]] : [])) {
+            g.fillStyle = cf; g.beginPath();
+            for (let i = 0; i < n; i++) { const a = Math.PI * (1.05 + R() * 0.9), d = Math.sqrt(R()), px = x + Math.cos(a) * d * sz * 0.5, py = y - sz * 0.82 + Math.sin(a) * d * sz * 0.2, r = Math.max(0.6, sz * 0.05) * (0.7 + R() * 0.8) * k; g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); }
+            g.fill();
+          }
+          continue;
+        }
+        const flor = mezcla(colLapacho(col, col === '#f2c230'), color, apaga);   // lapacho rosado o amarillo: en flor en su época, verde (o amarillento en otoño) el resto
+        g.lineWidth = Math.max(1, sz * 0.07); g.beginPath();
         g.moveTo(x, y); g.lineTo(x, y - sz * 0.55); g.moveTo(x, y - sz * 0.45); g.lineTo(x - sz * 0.3, y - sz * 0.85); g.moveTo(x, y - sz * 0.5); g.lineTo(x + sz * 0.32, y - sz * 0.82); g.stroke();
         for (const [cf, dy, n, k] of [[oscuro(flor, 0.3), 0.08, 34, 1], [flor, 0, 40, 1], [claro(flor, 0.3), -0.1, 16, 0.8]]) {
           g.fillStyle = cf; g.beginPath();
@@ -1590,7 +1618,7 @@
   // El suelo de adelante cuando la ciudad no está sobre el agua: pasto de la zona, un camino que viene hacia uno y el alambrado
   function sueloZona(z, nombre, T, kLuz, kNb, yAgua, forzar) {   // cada ciudad con su propio arreglo (la semilla sale del nombre)
     const top = Math.floor(yAgua - eH * 0.02), W = eW + 24, H = eH - top, os = 1 - kLuz;
-    const c = pre('suelo', [nombre, eW, eH, T[2], Math.round(kLuz * 20), Math.round(kNb * 20)].join(), W, H, forzar, g => {
+    const c = pre('suelo', [nombre, eW, eH, T[2], Math.round(kLuz * 20), Math.round(kNb * 20), faseLapacho()].join(), W, H, forzar, g => {
       let n0 = 9137; for (const ch of nombre) n0 = (n0 * 31 + ch.charCodeAt(0)) % 2147483000;
       const R = semilla(n0 + 1); g.translate(12, -top);
       const kc = limitar(lumZ(T[2]) / 0.3, 0.1, 1), col = z.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45 * kc) : z.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15 * kc) : T[2];
@@ -1659,7 +1687,7 @@
           g.strokeStyle = tronco; g.lineWidth = Math.max(0.7, al * 0.035); g.beginPath(); g.moveTo(px, py); g.lineTo(px + al * 0.03, py - al); g.stroke();
           g.fillStyle = monte; g.beginPath(); for (let j = 0; j < 11; j++) { const a = Math.PI * (0.95 + j / 10 * 1.1); g.moveTo(px + al * 0.03, py - al); g.lineTo(px + al * 0.03 + Math.cos(a) * al * 0.18, py - al + Math.sin(a) * al * 0.14); g.lineTo(px + al * 0.03 + Math.cos(a + 0.1) * al * 0.18, py - al + Math.sin(a + 0.1) * al * 0.14); } g.fill(); return; }
         g.strokeStyle = tronco; g.lineCap = 'round'; g.lineWidth = Math.max(0.8, al * 0.05); g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - al * 0.5); g.lineTo(px - al * 0.15, py - al * 0.7); g.moveTo(px, py - al * 0.5); g.lineTo(px + al * 0.16, py - al * 0.72); g.stroke();
-        const copa = R() < 0.12 && z.fondo === 'campo' ? mezcla('#e0569d', monte, 0.35) : monte;   // de vez en cuando, un lapacho en flor
+        const copa = R() < 0.12 && z.fondo === 'campo' ? mezcla(colLapacho('#e0569d'), monte, 0.35) : monte;   // de vez en cuando, un lapacho (en flor solo en su época)
         for (const [cc, dx, dy, k] of [[oscuro(copa, 0.15), 0.04, 0.03, 1], [copa, 0, 0, 0.9], [claro(copa, 0.08), -0.05, -0.05, 0.5]]) { g.fillStyle = cc; g.beginPath(); for (const [ux, uy, ur] of [[-0.18, -0.75, 0.2], [0.18, -0.78, 0.2], [0, -0.92, 0.22], [-0.05, -0.68, 0.18]]) { const r = al * ur * k; g.moveTo(px + al * (ux + dx) + r, py + al * (uy + dy)); g.arc(px + al * (ux + dx), py + al * (uy + dy), r, 0, 6.283); } g.fill(); } };
       const vaca = (px, py, s, col2, d) => { g.save(); g.translate(px, py); g.scale(d, 1); g.fillStyle = col2; g.beginPath(); g.ellipse(0, -s * 0.55, s * 0.5, s * 0.22, 0, 0, 6.283); g.fill(); for (const u of [-0.42, -0.25, 0.18, 0.33]) g.fillRect(s * u, -s * 0.5, s * 0.07, s * 0.5);
         g.beginPath(); g.ellipse(s * 0.58, -s * 0.42, s * 0.13, s * 0.1, 0.6, 0, 6.283); g.fill(); g.restore(); };
@@ -2152,7 +2180,7 @@
   }
   function hitoPre(nombre, x0, y0, an, al, noche, kNb, T, armar) {
     x0 = Math.floor(x0); y0 = Math.floor(y0); an = Math.ceil(an) + 1; al = Math.ceil(al) + 1;
-    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1]].join('|');
+    const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1], faseLapacho(), florSamuu()].join('|');
     const c = pre(nombre, clave, an, al, geo !== eHitoGeo[nombre], g => { g.translate(-x0, -y0); armar(g); });
     ex.drawImage(c, x0, y0, an, al);
     eHitoGeo[nombre] = geo;
@@ -3607,8 +3635,8 @@
       const tq = mezcla(mezcla('#c9ced2', T[1], 0.12), NOCHE_HITO, noche * 0.4), tx = mx + h * 0.2;
       rect(tx, base - h * 0.2, h * 0.17, h * 0.2, tq); g.fillStyle = oscuro(tq, 0.2); for (let k = 1; k < 4; k++) g.fillRect(tx, base - h * 0.2 + k * h * 0.05, h * 0.17, Math.max(0.4, h * 0.005));
       rect(tx - h * 0.015, base - h * 0.215, h * 0.2, h * 0.02, oscuro(tq, 0.15)); }
-    // el palo borracho: tronco panzón verde y la copa salpicada de flores rosadas
-    { const px = x - w * 0.95, verde = mezcla(mezcla('#7f9a5a', T[1], 0.2), NOCHE_HITO, noche * 0.35), flor = mezcla('#ec7fb4', NOCHE_HITO, noche * 0.45), R = semilla(29);
+    // el palo borracho: tronco panzón verde y la copa salpicada de flores rosadas (en su época)
+    { const px = x - w * 0.95, verde = mezcla(mezcla('#7f9a5a', T[1], 0.2), NOCHE_HITO, noche * 0.35), flor = mezcla(florSamuu() ? '#ec7fb4' : '#5f8a3a', NOCHE_HITO, noche * 0.45), R = semilla(29);   // florece de febrero a mayo; el resto del año, verde
       g.fillStyle = verde; g.beginPath(); g.moveTo(px - h * 0.05, base + h * 0.02); g.quadraticCurveTo(px - h * 0.11, base - h * 0.2, px - h * 0.025, base - h * 0.42); g.lineTo(px + h * 0.025, base - h * 0.42); g.quadraticCurveTo(px + h * 0.11, base - h * 0.2, px + h * 0.05, base + h * 0.02); g.closePath(); g.fill();
       g.fillStyle = claro(verde, 0.15); g.beginPath(); g.moveTo(px - h * 0.035, base); g.quadraticCurveTo(px - h * 0.08, base - h * 0.2, px - h * 0.015, base - h * 0.4); g.lineTo(px - h * 0.005, base - h * 0.4); g.quadraticCurveTo(px - h * 0.04, base - h * 0.2, px - h * 0.012, base); g.closePath(); g.fill();   // la luz sobre la panza
       g.strokeStyle = verde; g.lineWidth = Math.max(0.6, h * 0.016); g.beginPath(); for (const a of [-2.5, -1.9, -1.3, -0.7]) { g.moveTo(px, base - h * 0.4); g.lineTo(px + Math.cos(a) * h * 0.2, base - h * 0.4 + Math.sin(a) * h * 0.14); } g.stroke();
@@ -3690,7 +3718,7 @@
       for (const [col, ddx, dy, k] of [[oscuro(T[1], 0.28), 0.15, 0.2, 1], [oscuro(T[1], 0.1), 0, 0, 0.9], [claro(T[1], 0.07), -0.3, -0.35, 0.45]]) { g.fillStyle = col; g.beginPath(); for (const [px, py, r] of copas) { g.moveTo(px + ddx * r + r * k, py + dy * r); g.arc(px + ddx * r, py + dy * r, r * k, 0, 6.283); } g.fill(); }
       for (let k = 0; k < 2; k++) {                                    // el lapacho: copa de flores en racimos, de dos tonos, sobre el monte
         const px = cx + (k ? 1 : -1) * ancho * h * (0.55 + R() * 0.2), py = perfil(c, px) + h * (0.1 + R() * 0.12); if (!isFinite(py) || py > yAgua - h * 0.08) continue;
-        const flor = mezcla((i + k) % 2 ? '#e0569d' : '#f2c230', NOCHE_HITO, noche * 0.5), Rf = semilla(41 + i * 3 + k);
+        const flor = mezcla((i + k) % 2 ? colLapacho('#e0569d') : colLapacho('#f2c230', true), NOCHE_HITO, noche * 0.5), Rf = semilla(41 + i * 3 + k);
         for (const [col, n, kr] of [[oscuro(flor, 0.2), 9, 1], [flor, 9, 0.85], [claro(flor, 0.25), 5, 0.6]]) { g.fillStyle = col; g.beginPath(); for (let j = 0; j < n; j++) { const a = Rf() * 6.283, d = Math.sqrt(Rf()) * h * 0.045, rr = h * 0.018 * kr; g.moveTo(px + Math.cos(a) * d + rr, py + Math.sin(a) * d * 0.7); g.arc(px + Math.cos(a) * d, py + Math.sin(a) * d * 0.7 - (kr < 1 ? h * 0.006 : 0), rr, 0, 6.283); } g.fill(); }
       }
     });
@@ -4634,7 +4662,9 @@
   function tajyKaarendy(g, tx, yb, h, noche, kNb, T) {
     const tono = c => mezcla(mezcla(mezcla(c, T[1], 0.1), NOCHE_HITO, noche * 0.5), '#cfd6da', kNb * 0.35);
     const tierra = tono('#b5512f'), corteza = tono('#6e5b4b'), cortezaOsc = oscuro(corteza, 0.25), cortezaClara = claro(corteza, 0.18);
-    const rosa = tono('#e98bb5'), rosaClaro = tono('#f6bfd6'), rosaOsc = tono('#c4628f'), R = semilla(300);
+    const kF = florLapacho(false), hj = hojaLapacho(), R = semilla(300);   // de julio a septiembre en flor; el resto del año con su follaje verde (amarillento en otoño)
+    const kH = kF >= 1 ? 1 : 0, kC = kF > 0 ? 1 : 0;   // en octubre: hojas nuevas con las últimas flores rosadas en las puntas
+    const rosa = tono(mezcla(hj, '#e98bb5', kH)), rosaClaro = tono(mezcla(claro(hj, 0.28), kH ? '#f6bfd6' : '#e47fae', kC)), rosaOsc = tono(mezcla(oscuro(hj, 0.22), '#c4628f', kH));
     // el montículo de tierra colorada, con pasto alrededor, los postecitos blancos y el cartel naranja con el sol
     g.fillStyle = tono('#5f8f3a'); g.beginPath(); g.ellipse(tx, yb - h * 0.005, h * 0.5, h * 0.035, 0, 0, 6.283); g.fill();
     g.fillStyle = tierra; g.beginPath(); g.moveTo(tx - h * 0.4, yb); g.quadraticCurveTo(tx - h * 0.28, yb - h * 0.08, tx - h * 0.1, yb - h * 0.09); g.lineTo(tx + h * 0.12, yb - h * 0.09); g.quadraticCurveTo(tx + h * 0.3, yb - h * 0.08, tx + h * 0.42, yb); g.closePath(); g.fill();
@@ -4670,8 +4700,8 @@
     };
     for (const [a, l, w] of [[-2.2, 0.27, 0.042], [-1.75, 0.24, 0.036], [-1.3, 0.25, 0.04], [-0.95, 0.24, 0.032]]) rama(fx, yF + h * 0.01, a, h * l, h * w, 4);
     // las flores: un velo rosado suave que arma la copa y, encima, los racimos en las puntas, con luces y sombras
-    g.globalAlpha = 0.22 + 0.1 * (1 - noche); g.fillStyle = rosa; g.beginPath();
-    puntas.forEach(([px, py], i) => { if (i % 2) return; const r = h * 0.05; g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); }); g.fill(); g.globalAlpha = 1;
+    g.globalAlpha = 0.22 + 0.1 * (1 - noche) + 0.3 * (1 - kH); g.fillStyle = rosa; g.beginPath();   // con hojas, la copa es más tupida
+    puntas.forEach(([px, py], i) => { if (i % 2 && kH) return; const r = h * (0.05 + 0.015 * (1 - kH)); g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); }); g.fill(); g.globalAlpha = 1;
     const racimos = (lista, cada, n, r0, r1, col) => { g.fillStyle = col; g.beginPath(); lista.forEach(([px, py], i) => { if (i % cada) return; for (let j = 0; j < n; j++) { const r = h * (r0 + R() * r1), qx = px + (R() - 0.5) * h * 0.055, qy = py + (R() - 0.6) * h * 0.04; g.moveTo(qx + r, qy); g.arc(qx, qy, r, 0, 6.283); } }); g.fill(); };
     racimos(puntas, 1, 3, 0.009, 0.008, rosaOsc);
     racimos(puntas, 1, 4, 0.01, 0.009, rosa);
@@ -5633,7 +5663,7 @@
     for (const px of [0.0, 0.08]) for (const yy of [0.88, 0.8]) rect(cx + h * px, base - h * yy, h * 0.025, h * 0.04, vid);
     // el monte de la loma que tapa la parte de abajo del edificio (con lapachos amarillos)
     copasPerfil(g, x - h * 1.5, x + h * 1.5, px => base - h * (0.32 + 0.12 * Math.sin((px - x) / h * 2.3) ** 2), h, T, 201, base + h * 0.25, 7);
-    { const R = semilla(203); g.fillStyle = colHito('#e2c43a', noche, kNb, T, 0.15, 0.6); g.beginPath(); for (let k = 0; k < 40; k++) { const px = x + h * (0.3 + R() * 1.0), py = base - h * (0.05 + R() * 0.25), r = h * (0.015 + R() * 0.02); g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); } g.fill(); }
+    { const R = semilla(203); g.fillStyle = colHito(colLapacho('#e2c43a', true), noche, kNb, T, 0.15, 0.6); g.beginPath(); for (let k = 0; k < 40; k++) { const px = x + h * (0.3 + R() * 1.0), py = base - h * (0.05 + R() * 0.25), r = h * (0.015 + R() * 0.02); g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.283); } g.fill(); }
     // las casas de tejas entre los árboles
     for (const [px, w] of [[x - h * 0.9, 0.35], [x - h * 0.45, 0.3], [x + h * 0.05, 0.22]]) { const yy = base - h * 0.06; rect(px, yy - h * 0.1, h * w, h * 0.12, blanco); g.fillStyle = teja; g.beginPath(); g.moveTo(px - h * 0.03, yy - h * 0.1); g.lineTo(px + h * 0.04, yy - h * 0.16); g.lineTo(px + h * (w - 0.04), yy - h * 0.16); g.lineTo(px + h * (w + 0.03), yy - h * 0.1); g.closePath(); g.fill(); for (let k = 0; k < 3; k++) rect(px + h * (0.04 + k * w * 0.3), yy - h * 0.07, h * 0.04, h * 0.05, vid); }
     // el muro de piedra de la orilla, el quincho y el muelle de baranda blanca
@@ -6083,7 +6113,7 @@
   function armarVilleta(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect, arcoV, cruz } = herrHito(g, h);
     const cal = paredHito('#f3e9d6', noche, kNb, T), lado = oscuro(cal, 0.13), salmon = paredHito('#d98a6c', noche, kNb, T), teja = colHito('#b1593a', noche, kNb, T);
-    const vano = noche > 0.3 ? luzHito(noche) : mezcla('#5a3a30', salmon, 0.2), flor = colHito('#e58cc4', noche, kNb, T, 0.1, 0.5), tronco = colHito('#4a3a30', noche, kNb, T, 0.06, 0.3);
+    const vano = noche > 0.3 ? luzHito(noche) : mezcla('#5a3a30', salmon, 0.2), flor = colHito(colLapacho('#e58cc4'), noche, kNb, T, 0.1, 0.5), tronco = colHito('#4a3a30', noche, kNb, T, 0.06, 0.3);
     const cx = x - h * 0.25, yN = base - h * 0.32, yF = base - h * 0.4, yT = base - h * 0.74;
     if (noche > 0.05) halo(g, cx, base - h * 0.4, h * 1.0, 0.27 * noche);
     lomaHito(g, x, base, h * 1.6, h, yAgua, oscuro(T[1], 0.06));
@@ -6798,7 +6828,7 @@
   // pasa entre los dos ---
   function ybytymiEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('ybytymi', 1.1, 0.8, 2.0, t, anim, kLuz, kNb, T, yAgua, armarYbytymi); }
   function armarYbytymi(g, x, base, h, noche, kNb, T, yAgua) {
-    const monte = oscuro(T[1], 0.18), monteC = oscuro(T[1], 0.06), roca = colHito('#b8a088', noche, kNb, T, 0.12, 0.5), ruta = colHito('#6a6a6a', noche, kNb, T, 0.06, 0.35), flor = colHito('#e58cc4', noche, kNb, T, 0.12, 0.55);
+    const monte = oscuro(T[1], 0.18), monteC = oscuro(T[1], 0.06), roca = colHito('#b8a088', noche, kNb, T, 0.12, 0.5), ruta = colHito('#6a6a6a', noche, kNb, T, 0.06, 0.35), flor = colHito(colLapacho('#e58cc4'), noche, kNb, T, 0.12, 0.55);
     lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.04));
     const cerro = (a, b, top, n) => {
       const w = b - a; g.fillStyle = monte; g.beginPath(); g.moveTo(a - w * 0.25, base + h * 0.02); g.quadraticCurveTo(a + w * 0.05, base - h * 0.3, a + w * 0.2, top + h * 0.06); g.lineTo(a + w * 0.28, top); g.lineTo(b - w * 0.25, top + h * 0.01); g.lineTo(b - w * 0.14, top + h * 0.08); g.quadraticCurveTo(b + w * 0.05, base - h * 0.3, b + w * 0.25, base + h * 0.02); g.closePath(); g.fill();
@@ -8600,7 +8630,7 @@
     if (!quieto) latidoRayo(t, dt || 0);
     const simple = !prefsAnim.paisaje || !fx, d = Math.min(window.devicePixelRatio || 1, nivelR() < 0.75 ? 1 : 1.5);   // como el cielo: hasta 1,5 píxeles por punto (2 cuadruplica el trabajo en celulares); con calidad baja, 1
     if (w !== eW || h !== eH || d !== eD) { eW = w; eH = h; eD = d; ec.width = Math.round(w * d); ec.height = Math.round(h * d); ex.setTransform(d, 0, 0, d, 0, 0); eClave = ''; eEtqSucio = true; vAst.ok = false; eFundido = 0; }
-    const clave = [ambClave, eW, eH, claveFx(), simple ? 1 : 0, amb.granizo ? 1 : 0, Math.round(vientoVis() / 8), Math.round(vientoHojas() / 8), mesLapacho() ? 1 : 0].join('|');
+    const clave = [ambClave, eW, eH, claveFx(), simple ? 1 : 0, amb.granizo ? 1 : 0, Math.round(vientoVis() / 8), Math.round(vientoHojas() / 8), faseLapacho(), florSamuu()].join('|');
     if (eClave !== clave) {
       if (eClave && !quieto && !simple && vEsc.Ph) fotoFundido();      // cambió el clima, la ciudad o las preferencias (no el tamaño): fundido
       eClave = clave; eFirma = ''; armarEscena();
@@ -8861,12 +8891,13 @@
     }
     {                                                               // el lapacho rosado de la orilla derecha, con sus flores caídas
       const os = 1 - kLuz, sL = Math.min(eH * 0.5, eW * 0.34), xL = eW * 0.79, yL = eH * 0.965;
-      const flor = mezcla(mezcla(mezcla('#e8559f', '#5a1838', os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5);   // de noche: rosa oscuro, apenas azulado por la luna
-      ex.fillStyle = mezcla(flor, "#ffffff", 0.15); ex.globalAlpha = 0.7; ex.beginPath();   // flores caídas sobre el pasto, alrededor del tronco
+      const fl = florLapacho(false), enFlor = fl > 0.6;   // en flor de julio a septiembre; el resto del año, con hojas
+      const flor = mezcla(mezcla(mezcla(colLapacho('#e8559f'), mezcla('#1e3020', '#5a1838', fl), os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5);   // de noche: oscuro, apenas azulado por la luna
+      if (enFlor) { ex.fillStyle = mezcla(flor, "#ffffff", 0.15); ex.globalAlpha = 0.7; ex.beginPath();   // flores caídas sobre el pasto, alrededor del tronco
       for (let k = 0; k < 9; k++) { const px = xL + (k - 4) * sL * 0.06 + Math.sin(k * 2.3) * sL * 0.03, py = yL + eH * (0.005 + ((k * 7) % 5) * 0.006); ex.moveTo(px + sL * 0.03, py); ex.ellipse(px, py, sL * 0.03, eH * 0.006, 0, 0, 6.283); }
-      ex.fill(); ex.globalAlpha = 1;
-      const L = lapachoEsc(xL, yL, sL, t, vp, T[3], flor, !anim, os);
-      if (ePetalos.length) {
+      ex.fill(); ex.globalAlpha = 1; }
+      const L = lapachoEsc(xL, yL, sL, t, vp, T[3], flor, !anim, os, enFlor ? null : mezcla('#8ac850', os > 0.5 ? '#9aa8c8' : '#ffffff', 0.2));
+      if (ePetalos.length && enFlor) {
         const vv = vientoVis(); ex.fillStyle = mezcla(flor, '#ffffff', 0.18); ex.beginPath();
         ePetalos.forEach(p => {
           if (dt) { p.x += (0.004 + vv / 3000) * p.v * dt; p.y += 0.008 * p.v * dt; p.f += dt / 500; }
