@@ -343,9 +343,9 @@
   $('btnAcerca').addEventListener('click', async () => {
     $('acercaInstalar').hidden = !promptInstalar;                  // el botón de instalar, solo si el navegador lo ofrece
     if (typeof dlgAcerca.showModal === 'function') dlgAcerca.showModal(); else dlgAcerca.setAttribute('open', '');
-    try {                                                          // la versión es la del service worker (VERSION en sw.js)
-      const v = (await (await fetch('sw.js', { cache: 'no-cache' })).text()).match(/const VERSION = '([^']+)'/);
-      if (v) $('acercaVersion').textContent = 'Versión ' + v[1].replace(/^v/, '');
+    try {                                                          // la versión formal (VERSION_APP en sw.js), no el número interno del caché
+      const v = (await (await fetch('sw.js', { cache: 'no-cache' })).text()).match(/const VERSION_APP = '([^']+)'/);
+      if (v) $('acercaVersion').textContent = 'Versión ' + v[1];
     } catch (e) { /* sin internet: queda sin número */ }
   });
   $('acercaInstalar').addEventListener('click', () => { dlgAcerca.close(); $('btnInstalar').click(); });
