@@ -1712,9 +1712,9 @@
           else casa(px, yb + eH * 0.02, w, hh + eH * 0.02, pared, techos[Math.floor(R() * techos.length)], hh > eH * 0.024);
         }
       } else if (z.fondo === 'campo') {
-        // casas con techo de tejas, árboles sueltos y algún pindó
+        // árboles sueltos y algún pindó
         for (let k = 0; k < 14; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.02 + R() * 0.05);
-          if (R() < 0.45) casa(px, py, eH * 0.022, eH * 0.014, paredCasa(R() < 0.5 ? '#f2ede2' : '#e8d4b8', noche, kNb, T), mezcla('#b04a30', T[1], 0.15)); else arbol(px, py, eH * (0.012 + R() * 0.01), verde); }
+          if (R() < 0.45) R(); else arbol(px, py, eH * (0.012 + R() * 0.01), verde); }   // sin casitas genéricas (Douglas lo pidió: quedaban detrás de los carteles); solo árboles
         for (let k = 0; k < 4; k++) { const px = R() * eW; if (!libre(px)) continue; const py = cr(px) + eH * (0.03 + R() * 0.04), al = eH * 0.07;
           g.strokeStyle = oscuro(T[3] || T[1], 0.1); g.lineWidth = Math.max(0.7, eH * 0.003); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + al * 0.04, py - al * 0.5, px + al * 0.06, py - al); g.stroke();
           g.strokeStyle = verde; g.lineWidth = Math.max(0.6, eH * 0.0025); g.beginPath(); for (let j = 0; j < 8; j++) { const a = Math.PI * (0.1 + j / 7 * 0.8); g.moveTo(px + al * 0.06, py - al); g.quadraticCurveTo(px + al * 0.06 - Math.cos(a) * al * 0.18, py - al - Math.sin(a) * al * 0.12, px + al * 0.06 - Math.cos(a) * al * 0.3, py - al + al * 0.08); } g.stroke(); }
@@ -1828,17 +1828,14 @@
         for (const [cc, dx, dy, k] of [[oscuro(copa, 0.15), 0.04, 0.03, 1], [copa, 0, 0, 0.9], [claro(copa, 0.08), -0.05, -0.05, 0.5]]) { g.fillStyle = cc; g.beginPath(); for (const [ux, uy, ur] of [[-0.18, -0.75, 0.2], [0.18, -0.78, 0.2], [0, -0.92, 0.22], [-0.05, -0.68, 0.18]]) { const r = al * ur * k; g.moveTo(px + al * (ux + dx) + r, py + al * (uy + dy)); g.arc(px + al * (ux + dx), py + al * (uy + dy), r, 0, 6.283); } g.fill(); } };
       const vaca = (px, py, s, col2, d) => { g.save(); g.translate(px, py); g.scale(d, 1); g.fillStyle = col2; g.beginPath(); g.ellipse(0, -s * 0.55, s * 0.5, s * 0.22, 0, 0, 6.283); g.fill(); for (const u of [-0.42, -0.25, 0.18, 0.33]) g.fillRect(s * u, -s * 0.5, s * 0.07, s * 0.5);
         g.beginPath(); g.ellipse(s * 0.58, -s * 0.42, s * 0.13, s * 0.1, 0.6, 0, 6.283); g.fill(); g.restore(); };
-      const rancho = (px, py, s) => { const pared = paredCasa(R() < 0.5 ? '#f0ebe0' : '#e6cfa8', os, kNb, T); g.fillStyle = pared; g.fillRect(px, py - s * 0.5, s, s * 0.5);
-        g.fillStyle = mezcla(R() < 0.5 ? '#b04a30' : '#a89060', col, 0.15); g.beginPath(); g.moveTo(px - s * 0.12, py - s * 0.48); g.lineTo(px + s * 0.5, py - s * 0.85); g.lineTo(px + s * 1.12, py - s * 0.48); g.closePath(); g.fill();
-        g.fillStyle = os > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * os})` : mezcla('#5a4030', pared, 0.2); g.fillRect(px + s * 0.18, py - s * 0.35, s * 0.18, s * 0.35); g.fillRect(px + s * 0.6, py - s * 0.38, s * 0.2, s * 0.14); };
-      // lo de adelante, al azar pero siempre igual para cada ciudad: árboles, un rancho y algunas vacas (no en los cultivos)
+      // lo de adelante, al azar pero siempre igual para cada ciudad: árboles y algunas vacas (no en los cultivos)
       const cosas = [], vacas = [];
       for (let k = 0, n = 2 + Math.floor(R() * 3); k < n; k++) { const u = R(); cosas.push(['a', u < 0.5 ? u * 0.5 : 0.75 + (u - 0.5) * 0.5, 0.1 + R() * 0.5]); }
-      if (z.fondo !== 'esteros' && R() < 0.6) cosas.push(['r', 0.68 + R() * 0.27, 0.1 + R() * 0.2]);
+      if (z.fondo !== 'esteros' && R() < 0.6) { R(); R(); }   // sin el rancho genérico (Douglas lo pidió); se gastan igual los números para que lo demás quede donde estaba
       if (!z.cultivo || R() < 0.3) for (let k = 0, n = Math.floor(R() * 4); k < n; k++) cosas.push(['v', 0.62 + R() * 0.35, 0.12 + R() * 0.3]);
       cosas.sort((a, b) => a[2] - b[2]);
       for (const [tipo, u, v] of cosas) { const px = X(u), py = Y(v); if (enCamino(px, py)) continue; const esc = 0.35 + v * 0.9;
-        if (tipo === 'a') arbol(px, py, eH * 0.2 * esc); else if (tipo === 'r') rancho(px, py, eH * 0.09 * esc); else { const ci = Math.floor(R() * 3), dv = R() < 0.5 ? 1 : -1; vacas.push({ px, py, s: eH * 0.05 * esc, col: ['#f0ece4', '#8a5a3a', '#2a2622'][ci], d: dv, f: px % 7 }); } }
+        if (tipo === 'a') arbol(px, py, eH * 0.2 * esc); else { const ci = Math.floor(R() * 3), dv = R() < 0.5 ? 1 : -1; vacas.push({ px, py, s: eH * 0.05 * esc, col: ['#f0ece4', '#8a5a3a', '#2a2622'][ci], d: dv, f: px % 7 }); } }
       if (eCaminos.has(nombre)) eCaminos.get(nombre).vacas = vacas;
     });
     ex.drawImage(c, -12, top, W, H);
@@ -9189,7 +9186,7 @@
   }
 
   // --- Guajayvi, la Ciudad de la Piña y la Banana: el muro de piedra con «YO ♥ GUAJAYVI» y la leyenda, las bananeras y las piñas en los
-  // canteros redondos, los árboles de la plaza y la casita con su techo; detrás, los bananales ---
+  // canteros redondos y los árboles de la plaza; detrás, los bananales (sin la casita: quedaba mal detrás del muro) ---
   function guajayviEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('guajayvi', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarGuajayvi); }
   function armarGuajayvi(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T), R = semilla(1351);
@@ -9200,8 +9197,6 @@
     lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
     montecitoHito(g, x - h * 0.9, x + h * 0.9, base - h * 0.45, h, tn, 1352, 0.45);
     for (let k = 0; k < 6; k++) bananera(x - h * 1.85 + k * h * 0.13, base - h * 0.02, h * (0.45 + R() * 0.15)); for (let k = 0; k < 5; k++) bananera(x + h * 1.3 + k * h * 0.13, base - h * 0.02, h * (0.45 + R() * 0.15));
-    // la casita detrás
-    rect(x + h * 0.55, base - h * 0.55, h * 0.4, h * 0.2, paredHito('#e8d8a8', noche, kNb, T)); g.fillStyle = colHito('#a8503a', noche, kNb, T, 0.08, 0.4); g.beginPath(); g.moveTo(x + h * 0.5, base - h * 0.55); g.lineTo(x + h * 0.75, base - h * 0.65); g.lineTo(x + h * 1.0, base - h * 0.55); g.closePath(); g.fill();
     // el muro de piedra
     const yM = base - h * 0.42; rect(x - h * 0.9, yM, h * 1.8, base - yM, piedra); g.fillStyle = piedraC; for (let k = 0; k < 60; k++) { g.beginPath(); g.ellipse(x - h * 0.88 + R() * h * 1.76, yM + R() * (base - yM), h * (0.015 + R() * 0.015), h * 0.012, R() * 3, 0, 6.283); g.fill(); }
     rect(x - h * 0.92, yM - h * 0.03, h * 1.84, h * 0.04, colHito('#6a5a48', noche, kNb, T, 0.08, 0.4));
