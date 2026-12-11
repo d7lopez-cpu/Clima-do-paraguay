@@ -1597,7 +1597,7 @@
     'Benjamín Aceval': acevalEsc,                          // la iglesia y la chimenea del ingenio
   };
   const HITOS_AGUA = { 'Areguá': areguaAgua, 'Limpio': limpioAgua };
-  const ciudadPaisaje = () => (detalleActual && detalleActual.c && detalleActual.c.n) || '';
+  const ciudadPaisaje = () => (porNombre.has(seleccionada) ? seleccionada : '') || (detalleActual && detalleActual.c && detalleActual.c.n) || '';   // la ciudad elegida, sin esperar al pronóstico: así nunca asoma el paisaje clásico mientras carga
   // ============ Zonas: cómo es la tierra alrededor de cada ciudad decorada ============
   // Con zona, el paisaje deja las orillas de adelante con sus palmeras y el lapacho (las «islitas»), y muestra lo que hay en esa parte
   // del país: fondo 'ciudad' (mucha urbanización, con manchones de monte), 'campo' (lomas con monte, potreros, casas y algún pindó),
