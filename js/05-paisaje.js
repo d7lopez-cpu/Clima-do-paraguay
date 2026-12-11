@@ -1625,7 +1625,7 @@
       // de qué lado viene el camino (o si no hay), y la distancia: v = 0 en el fondo (yAgua) y 1 abajo de todo
       const lado = R() < 0.5 ? 1 : -1, X = u => lado > 0 ? eW * u : eW * (0.94 - u), Y = v => yAgua + (eH - yAgua) * v, hayCamino = true;
       const cam = z.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
-      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, an = v => 0.008 + 0.075 * v;   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
+      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, an = v => 0.008 + 0.075 * v; eCaminos.set(nombre, { lado, u0, u1 });   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
       const enCamino = (x, y) => { if (!hayCamino) return false; const v = (y - yAgua) / (eH - yAgua), xc = X(cx(v)); return Math.abs(x - xc) < eW * an(v) * 0.6; };
       // adelante, pasto natural (los cultivos quedan atrás, en la loma); al fondo, la isleta de monte a lo largo
       const verde = oscuro(T[1], z.fondo === 'chaco' ? 0.22 : 0.15), monte = z.fondo === 'chaco' ? mezcla(verde, '#6a6a3a', 0.3) : verde;
@@ -1695,7 +1695,8 @@
     }
     const x0 = Math.floor(x - h * 2.05), y0 = Math.floor(base - h * 2), an = Math.ceil(h * 4.1), al = Math.ceil(Math.max(yAgua + 4, base + h * 1.1) - y0);
     const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1], fiesta ? 1 : 0].join('|');
-    ex.drawImage(pre('basilica', clave, an, al, geo !== eBasGeo, g => { g.translate(-x0, -y0); armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua, fiesta); }), x0, y0, an, al);
+    const cB = pre('basilica', clave, an, al, geo !== eBasGeo, g => { g.translate(-x0, -y0); armarBasilica(g, x, base, h, w, noche, kNb, T, yAgua, fiesta); });
+    ex.drawImage(cB, x0, y0, an, al);
     eBasGeo = geo;
     if (!fiesta) return;                                            // el resto del año, la Basílica sola
     if (noche > 0.15) for (let i = 0; i < 18; i++) {                 // luminarias a los costados del camino
@@ -1872,10 +1873,58 @@
   // la luz, la niebla o el tono del paisaje. Lo que se mueve (la bandera, los autos, las balizas) se pinta encima en cada cuadro.
   // Están pensados para leerse por la silueta y el color: en el celular, cada unidad de dibujo es más o menos un píxel.
   const eHitoGeo = {};
+  const eCaminos = new Map();                                       // por ciudad: de qué lado y por dónde baja el camino del suelo (lo usan los faroles de Navidad)
+  const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * (0.008 + 0.075 * v)]; };
+  function caminoAlHito(zona, yAgua, kLuz, kNb, T) {               // el tramo del camino que sube por la loma hasta el pie del hito (el resto va en el suelo): no queda cortado
+    if (!zona || zona.rio || zona.fondo === 'ciudad' || !eCaminos.has(ciudadPaisaje())) return;
+    const xh = lomaAlta(), bh = altColina(xh) + eH * 0.03, y1 = yAgua - eH * 0.015; if (bh >= y1) return;
+    const os = 1 - kLuz, cam = zona.fondo === 'chaco' ? '#d8cca8' : '#a9482a', col = zona.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45) : T[2];
+    ex.fillStyle = mezcla(mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4), NOCHE_HITO, os * 0.25);
+    const w0 = eW * 0.004, w1 = eW * 0.0085;
+    ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(xh + w1, y1 + eH * 0.02); ex.lineTo(xh - w1, y1 + eH * 0.02); ex.closePath(); ex.fill();
+  }
+  function veredaNavidad(zona, yAgua, t, fija, kLuz) {             // Navidad en la ciudad: guirnaldas entre los faroles de la vereda y un moño rojo en cada poste
+    const noche = 1 - kLuz, y1 = eH * 0.93, cable = 'rgba(30,36,30,0.85)', g = Math.max(1, eH * 0.006);
+    const top = k => [eW * (0.05 + k * 0.19) + g * 0.5, y1 - eH * 0.17];
+    for (let k = 0; k < 6; k++) {
+      const [px, py] = top(k), by = py + eH * 0.035;
+      ex.fillStyle = mezcla('#d02a2a', NOCHE_HITO, noche * 0.3);
+      ex.beginPath(); ex.moveTo(px, by); ex.lineTo(px - g * 3, by - g * 1.8); ex.lineTo(px - g * 3, by + g * 1.8); ex.closePath(); ex.moveTo(px, by); ex.lineTo(px + g * 3, by - g * 1.8); ex.lineTo(px + g * 3, by + g * 1.8); ex.closePath(); ex.fill();
+      ex.fillRect(px - g * 0.5, by, g, g * 3.5);
+      if (k < 5) { const a = top(k), b = top(k + 1); guirnalda(() => a, () => b, 0, 0, t + k * 500, noche, cable, k * 3, fija, kLuz, k % 2 === 0); }
+    }
+    ex.globalAlpha = 1;
+  }
+  function farolesNavidad(zona, yAgua, t, fija, kLuz) {            // Navidad en el campo: faroles plantados a los dos lados del camino, con moño rojo y guirnaldas entre poste y poste
+    const c = eCaminos.get(ciudadPaisaje()); if (!c) return;
+    const noche = 1 - kLuz, cable = 'rgba(30,36,30,0.85)', poste = mezcla('#2a2e30', NOCHE_HITO, noche * 0.3), vs = eW < 700 ? [0.3, 0.75] : [0.22, 0.48, 0.82];
+    for (const lado of [-1, 1]) {
+      const tops = vs.map(v => { const [x, y, w] = caminoPx(c, v, yAgua), px = x + lado * (w * 0.5 + eW * 0.012 + eW * 0.03 * v), hP = eH * (0.05 + 0.2 * v); return [px, y, hP]; });
+      tops.forEach(([px, y, hP], k) => {
+        const g = Math.max(1, hP * 0.04);
+        ex.fillStyle = 'rgba(0,0,0,0.2)'; ex.beginPath(); ex.ellipse(px, y, g * 3, g, 0, 0, 6.283); ex.fill();
+        ex.fillStyle = poste; ex.fillRect(px - g / 2, y - hP, g, hP); ex.fillRect(px - g * 1.5, y - g * 2, g * 3, g * 2);
+        const lx = px, ly = y - hP - g * 2.2;                       // el farol: la caja con su vidrio encendido y el techito
+        if (noche > 0.3) { const gl = ex.createRadialGradient(lx, ly, 0, lx, ly, hP * 0.45); gl.addColorStop(0, `rgba(255,214,140,${0.45 * noche})`); gl.addColorStop(1, 'rgba(255,214,140,0)'); ex.fillStyle = gl; ex.fillRect(lx - hP * 0.45, ly - hP * 0.45, hP * 0.9, hP * 0.9); }
+        ex.fillStyle = poste; ex.fillRect(lx - g * 1.6, ly - g * 2.4, g * 3.2, g * 4.2);
+        ex.fillStyle = mezcla('#fff0c0', '#e8d6a8', kLuz * 0.6); ex.fillRect(lx - g, ly - g * 1.8, g * 2, g * 3);
+        ex.fillStyle = poste; ex.beginPath(); ex.moveTo(lx - g * 2.2, ly - g * 2.4); ex.lineTo(lx, ly - g * 3.8); ex.lineTo(lx + g * 2.2, ly - g * 2.4); ex.closePath(); ex.fill();
+        ex.fillStyle = mezcla('#d02a2a', NOCHE_HITO, noche * 0.3); const by = y - hP * 0.78;   // el moño rojo
+        ex.beginPath(); ex.moveTo(px, by); ex.lineTo(px - g * 2.6, by - g * 1.6); ex.lineTo(px - g * 2.6, by + g * 1.6); ex.closePath(); ex.moveTo(px, by); ex.lineTo(px + g * 2.6, by - g * 1.6); ex.lineTo(px + g * 2.6, by + g * 1.6); ex.closePath(); ex.fill();
+        ex.fillRect(px - g * 0.4, by, g * 0.8, g * 3); ex.fillStyle = mezcla('#ffd700', NOCHE_HITO, noche * 0.2); ex.fillRect(px - g * 0.6, by - g * 0.6, g * 1.2, g * 1.2);
+      });
+      for (let k = 0; k + 1 < tops.length; k++) {                    // la guirnalda cuelga de la cruceta de un poste al siguiente
+        const [ax, ay, ah] = tops[k], [bx, by, bh] = tops[k + 1];
+        guirnalda(() => [ax, ay - ah * 0.88], () => [bx, by - bh * 0.88], 0, 0, t + k * 400 + (lado > 0 ? 900 : 0), noche, cable, k * 3 + (lado > 0 ? 5 : 0), fija, kLuz, k === tops.length - 2);
+      }
+    }
+    ex.globalAlpha = 1;
+  }
   function hitoPre(nombre, x0, y0, an, al, noche, kNb, T, armar) {
     x0 = Math.floor(x0); y0 = Math.floor(y0); an = Math.ceil(an) + 1; al = Math.ceil(al) + 1;
     const geo = [x0, y0, an, al, eD].join('x'), clave = [geo, Math.round(noche * 20), Math.round(kNb * 10), T[1]].join('|');
-    ex.drawImage(pre(nombre, clave, an, al, geo !== eHitoGeo[nombre], g => { g.translate(-x0, -y0); armar(g); }), x0, y0, an, al);
+    const c = pre(nombre, clave, an, al, geo !== eHitoGeo[nombre], g => { g.translate(-x0, -y0); armar(g); });
+    ex.drawImage(c, x0, y0, an, al);
     eHitoGeo[nombre] = geo;
   }
   const lomaAlta = () => { let x = eW * 0.47; for (let q = 0.38; q <= 0.52; q += 0.005) if (altColina(eW * q) < altColina(x)) x = eW * q; return x; };
@@ -1914,19 +1963,43 @@
   }
   // autos, camiones y motos que cruzan un puente (de noche, faros y luces traseras). yTab(x): el borde de arriba del tablero
   const COLORES_AUTOS = ['#e9e6df', '#c0392b', '#2f6db3', '#f1c40f', '#7f8c8d', '#ffffff', '#27ae60', '#34495e'];
+  function vehiculoPuente(tipo, px, py, largo, alto, sentido, color, noche, kNb, T) {   // de costado: la carrocería, los vidrios y las ruedas (el frente mira hacia donde va)
+    const X = r => px + sentido * r * largo, rueda = lejosHito('#1c1c1e', noche, kNb, T, 0.1), llanta = lejosHito('#b8bcc0', noche, kNb, T, 0.15), vidrio = lejosHito(noche > 0.4 ? '#f0d890' : '#9ec4dc', noche * 0.4, kNb, T, 0.15);
+    const ruedas = (us, r) => { for (const q of us) { ex.fillStyle = rueda; ex.beginPath(); ex.arc(X(q), py - r, r, 0, 6.283); ex.fill(); ex.fillStyle = llanta; ex.beginPath(); ex.arc(X(q), py - r, r * 0.45, 0, 6.283); ex.fill(); } };
+    const poli = (pts, c) => { ex.fillStyle = c; ex.beginPath(); for (const [r, y] of pts) ex.lineTo(X(r), y); ex.closePath(); ex.fill(); };
+    if (tipo === 1) {                                                  // el auto: capó, techo inclinado y baúl
+      const r = alto * 0.2;
+      poli([[-0.5, py - r * 0.9], [-0.5, py - alto * 0.5], [-0.3, py - alto * 0.56], [-0.18, py - alto], [0.14, py - alto], [0.3, py - alto * 0.58], [0.5, py - alto * 0.5], [0.5, py - r * 0.9]], color);
+      poli([[-0.24, py - alto * 0.58], [-0.15, py - alto * 0.9], [-0.03, py - alto * 0.9], [-0.03, py - alto * 0.58]], vidrio);
+      poli([[0.01, py - alto * 0.58], [0.01, py - alto * 0.9], [0.12, py - alto * 0.9], [0.24, py - alto * 0.58]], vidrio);
+      ex.fillStyle = oscuro(color, 0.25); ex.fillRect(Math.min(X(-0.5), X(0.5)), py - alto * 0.3, largo, Math.max(0.6, alto * 0.05));
+      ruedas([-0.3, 0.3], r);
+    } else if (tipo === 2) {                                           // el camión: la cabina adelante y la caja atrás
+      const r = alto * 0.13, caja = lejosHito('#e4e0d4', noche, kNb, T, 0.15);
+      poli([[-0.5, py - r * 1.2], [-0.5, py - alto], [0.2, py - alto], [0.2, py - r * 1.2]], caja);
+      ex.fillStyle = oscuro(caja, 0.15); ex.fillRect(Math.min(X(-0.5), X(0.2)), py - r * 1.5, largo * 0.7, Math.max(0.6, alto * 0.05));
+      poli([[0.23, py - r * 1.2], [0.23, py - alto * 0.78], [0.4, py - alto * 0.78], [0.5, py - alto * 0.5], [0.5, py - r * 1.2]], color);
+      poli([[0.33, py - alto * 0.5], [0.33, py - alto * 0.72], [0.39, py - alto * 0.72], [0.46, py - alto * 0.5]], vidrio);
+      ruedas([-0.4, -0.27, 0.38], r);
+    } else {                                                           // la moto con su conductor de casco
+      const r = alto * 0.22;
+      ex.strokeStyle = color; ex.lineWidth = Math.max(0.8, alto * 0.14); ex.beginPath(); ex.moveTo(X(-0.35), py - r); ex.lineTo(X(0), py - alto * 0.45); ex.lineTo(X(0.35), py - r); ex.moveTo(X(0.2), py - alto * 0.45); ex.lineTo(X(0.28), py - alto * 0.7); ex.stroke();
+      ex.strokeStyle = lejosHito('#2a3a4a', noche, kNb, T, 0.15); ex.lineWidth = Math.max(0.8, alto * 0.16); ex.beginPath(); ex.moveTo(X(-0.05), py - alto * 0.5); ex.lineTo(X(0.02), py - alto * 0.95); ex.stroke();
+      ex.fillStyle = color; ex.beginPath(); ex.arc(X(0.06), py - alto * 1.05, alto * 0.13, 0, 6.283); ex.fill();
+      ruedas([-0.35, 0.35], r);
+    }
+  }
   function traficoPuente(xa, xb, yTab, h, t, anim, noche, kNb, T, n, escala) {
     const L = xb - xa;
     for (let i = 0; i < n; i++) {
       const sentido = i % 2 ? 1 : -1, tipo = i % 5 === 2 ? 2 : i % 7 === 4 ? 0 : 1;   // 0 moto, 1 auto, 2 camión
       const vel = (tipo === 2 ? 0.75 : 1) * (0.9 + (i * 37 % 10) / 50), u0 = ((i * 0.618) % 1);
       let u = anim ? (u0 + sentido * t * vel / (L * 260)) % 1 : u0; if (u < 0) u += 1;
-      const px = xa + u * L, largo = h * escala * [0.035, 0.07, 0.13][tipo], alto = h * escala * [0.025, 0.03, 0.055][tipo];
+      const px = xa + u * L, largo = h * escala * [0.08, 0.13, 0.22][tipo], alto = h * escala * [0.07, 0.05, 0.088][tipo];
       const py = yTab(px) - (sentido > 0 ? 0 : h * escala * 0.012);   // los que van para un lado, apenas más lejos
       const a = Math.min(1, u * 12, (1 - u) * 12); if (a <= 0.02) continue;
       ex.globalAlpha = a;
-      ex.fillStyle = lejosHito(COLORES_AUTOS[(i * 3) % COLORES_AUTOS.length], noche, kNb, T, 0.15);
-      ex.fillRect(px - largo / 2, py - alto, largo, alto);
-      if (tipo === 2) { ex.fillStyle = lejosHito('#d8d4c8', noche, kNb, T, 0.15); ex.fillRect(px - largo / 2 + (sentido > 0 ? 0 : largo * 0.28), py - alto * 1.35, largo * 0.72, alto * 1.35); }
+      vehiculoPuente(tipo, px, py, largo, alto, sentido, lejosHito(COLORES_AUTOS[(i * 3) % COLORES_AUTOS.length], noche, kNb, T, 0.15), noche, kNb, T);
       if (noche > 0.3) {
         const fx = px + sentido * largo / 2, bx = px - sentido * largo / 2, r = Math.max(0.7, h * escala * 0.014);
         ex.fillStyle = `rgba(255,236,180,${noche})`; ex.beginPath(); ex.arc(fx, py - alto * 0.45, r, 0, 6.283); ex.fill();
@@ -8440,11 +8513,7 @@
       if (dibujo && zona && esp && raiz.contains('navidad') && !raiz.contains('caacupe')) {   // con zona: el hito queda, y el pesebre y el pino van a los costados
         ex.translate(pX(0.45), 0); hito(t, anim, kLuz, kNb, T, yAgua);
         if (!eSprGuir) eSprGuir = spritesGuirnalda();
-        {                                                           // las luminarias: una fila de lucecitas al pie del hito, como en las plazas y las iglesias en Navidad
-          const fijaL = !anim || raiz.contains('navidad-quieta'), xh = lomaAlta(), hh = tamHito(), bh = altColina(xh) + eH * 0.03, nl = 1 - kLuz;
-          for (let k = 0; k <= 16; k++) { const u = k / 16 - 0.5, px = xh + u * hh * 3.2, py = bh + hh * (0.05 + 0.04 * Math.abs(u) * 2) ; foco(px, py, Math.max(1.2, hh * 0.016), Math.max(1.2, hh * 0.016), k + 1, brilloFoco(k + 1, t, fijaL), nl); }
-          ex.globalAlpha = 1;
-        }
+        caminoAlHito(zona, yAgua, kLuz, kNb, T);
         const ang = eW < 700;                                       // en el celular no hay lugar: más chicos y bien a los costados
         pesebreEsc(t, anim, kLuz, kNb, T, yAgua, eW * (ang ? 0.1 : 0.17), ang ? 0.42 : 0.72);
         const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8), yP = altColina(xP) + eH * 0.04;
@@ -8452,7 +8521,7 @@
         ex.fillStyle = 'rgba(0,0,0,0.16)'; ex.beginPath(); ex.ellipse(xP, yP + kP * 2, kP * 48, kP * 6, 0, 0, 6.283); ex.fill();
         pinoNavidad(xP, yP, kP, t, !anim || raiz.contains('navidad-quieta'), kLuz, 1 - kLuz);
         ex.translate(-pX(0.45), 0);
-      } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
+      } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); if (hito && dibujo !== null && !(esp && (raiz.contains('navidad') || raiz.contains('caacupe')))) caminoAlHito(zona, yAgua, kLuz, kNb, T); ex.translate(-pX(0.45), 0); }
     }
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
@@ -8460,7 +8529,8 @@
       for (let y = y0; y < y1; y += paso) ex.drawImage(ec, 0, y * eD, ec.width, paso * eD, Math.sin(y * 0.55 + t / 170) * 2 * kCalor, y, eW, paso);
       const gc = ex.createLinearGradient(0, y0, 0, y1); gc.addColorStop(0, 'rgba(255,214,160,0)'); gc.addColorStop(1, `rgba(255,214,160,${0.1 * kCalor})`); ex.fillStyle = gc; ex.fillRect(0, y0, eW, y1 - y0);
     }
-    if (zona && !zona.rio) sueloZona(zona, ciudadPaisaje(), T, kLuz, kNb, yAgua, !anim);
+    if (zona && !zona.rio) { sueloZona(zona, ciudadPaisaje(), T, kLuz, kNb, yAgua, !anim);
+    { const rz = document.documentElement.classList; if (esp && rz.contains('navidad') && !rz.contains('caacupe')) { if (!eSprGuir) eSprGuir = spritesGuirnalda(); (zona.fondo === 'ciudad' ? veredaNavidad : farolesNavidad)(zona, yAgua, t, !anim || rz.contains('navidad-quieta'), kLuz); } } }
     else {                                                          // el río (con zona sin agua, el suelo de la zona)
     // río: toma el color del cielo, con destellos que se mueven
     const ga = ex.createLinearGradient(0, yAgua, 0, eH); ga.addColorStop(0, mezcla(P[2], '#0b1c2c', 0.18)); ga.addColorStop(1, mezcla(P[1], '#06101c', 0.55));
