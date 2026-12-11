@@ -483,9 +483,9 @@
 
   // Lapacho rosado: tronco y ramas que se abren en abanico (cada rama se divide en 2 o 3), y en la punta de cada ramita un racimo
   // de flores rosadas en tres tonos (sombra, flor y la luz del sol desde arriba a la izquierda). En flor no tiene hojas.
-  function lapachoEsc(x, y, s, t, v, cTronco, cFlor, forzar, os = 0) {   // os: cuánto es de noche (0 a 1)
+  function lapachoEsc(x, y, s, t, v, cTronco, cFlor, forzar, os = 0, cClaro = null) {   // os: cuánto es de noche (0 a 1)
     const w = s * 1.25, h = s * 1.35;
-    const cv = pre('lapacho', [cTronco, cFlor, Math.round(s), Math.round(os * 10)].join(), w, h, forzar, g => {
+    const cv = pre('lapacho', [cTronco, cFlor, cClaro, Math.round(s), Math.round(os * 10)].join(), w, h, forzar, g => {
       const R = semilla(4242), puntas = [], tronco = mezcla(cTronco, '#4a3a30', 0.35 * (1 - os * 0.85));   // de noche el tronco queda en sombra
       g.strokeStyle = tronco; g.lineCap = 'round';
       const rama = (x0, y0, ang, L, ancho, n) => {
@@ -502,7 +502,7 @@
       };
       rama(w / 2, h, -Math.PI / 2 + (R() - 0.5) * 0.08, s * 0.3, s * 0.06, 5);
       const r0 = Math.max(0.7, s * 0.009), rc = s * 0.085;
-      for (const [col, dx, dy, n, k] of [[mezcla(cFlor, '#2a0818', 0.42 + os * 0.15), 0.12, 0.3, 22, 1], [cFlor, 0, 0, 26, 1], [mezcla(cFlor, os > 0.5 ? '#c9b8e8' : '#ffd6ea', 0.45 - os * 0.3), -0.25, -0.35, 12, 0.8]]) {
+      for (const [col, dx, dy, n, k] of [[mezcla(cFlor, '#2a0818', 0.42 + os * 0.15), 0.12, 0.3, 22, 1], [cFlor, 0, 0, 26, 1], [mezcla(cFlor, cClaro || (os > 0.5 ? '#c9b8e8' : '#ffd6ea'), 0.45 - os * 0.3), -0.25, -0.35, 12, 0.8]]) {
         g.fillStyle = col; g.beginPath();
         for (const [px, py, nv] of puntas) for (let i = 0, m = nv ? Math.round(n * 0.7) : n; i < m; i++) {
           const a = R() * 6.283, d = Math.sqrt(R()) * rc, fx = px + Math.cos(a) * d + dx * rc, fy = py + Math.sin(a) * d * 0.75 + dy * rc, r = r0 * (0.7 + R() * 0.9) * k;
@@ -8889,14 +8889,21 @@
       if (zona.fondo === 'esteros') {                               // en los esteros, los karanday
         const pb = palmaEsc(xL + (der ? -1 : 1) * eW * 0.05, yL - eH * 0.02, eH * 0.42, t + 600, T[3], vp, !anim, T[1]), pa = palmaEsc(xL, yL, eH * 0.62, t, T[3], vp, !anim, T[1]);
         if (navidad) { lucesEspiral(pa, t, fija, noche, eH * 0.02); lucesEspiral(pb, t + 900, fija, noche, eH * 0.016); guirnalda(pa, pb, 0.55, 0.8, t + 700, noche, cab, 2, fija, kLuz, true); }
-      } else {                                                      // en el campo y la ciudad, el lapacho rosado; en el Chaco, el amarillo (tajy hu)
-        const base = zona.fondo === 'chaco' ? '#f0c430' : '#e8559f', oscN = zona.fondo === 'chaco' ? '#5a4a18' : '#5a1838';
-        const flor = mezcla(mezcla(mezcla(base, oscN, os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5);
-        ex.fillStyle = mezcla(flor, '#ffffff', 0.15); ex.globalAlpha = 0.7; ex.beginPath();
-        for (let k = 0; k < 9; k++) { const px = xL + (k - 4) * sL * 0.06 + Math.sin(k * 2.3) * sL * 0.03, py = yL + eH * (0.005 + ((k * 7) % 5) * 0.006); ex.moveTo(px + sL * 0.03, py); ex.ellipse(px, py, sL * 0.03, sL * 0.01, 0, 0, 6.283); }
-        ex.fill(); ex.globalAlpha = 1;
+      } else {                                                      // en el campo y la ciudad, el lapacho rosado; en el Chaco, el palo cruz
+        // según la época: el lapacho rosado florece pelado en invierno (julio a septiembre), en octubre echa hojas, en verano está verde con sus chauchas
+        // y en otoño amarillea; en el Chaco, el palo cruz (de flor amarilla) florece con las lluvias de la época cálida
+        const chaco = zona.fondo === 'chaco', mes = new Date().getMonth(), fl = chaco ? ((mes >= 8 || mes <= 2) && (amb.mojado > 0.2 || amb.lluvia > 0) ? 1 : 0) : mes >= 6 && mes <= 8 ? 1 : mes === 9 ? 0.45 : 0;
+        const hoja = chaco ? '#5a6a2a' : mes >= 3 && mes <= 5 ? '#7a8a2a' : '#2f6a28', base = mezcla(hoja, chaco ? '#f0c430' : '#e8559f', fl), oscN = mezcla('#1e3020', chaco ? '#5a4a18' : '#5a1838', fl);
+        const flor = mezcla(mezcla(mezcla(base, oscN, os * 0.62), T[2], 0.08 + os * 0.22), '#dfe6ea', kNb * 0.5), enFlor = fl > 0.6;
+        if (enFlor) { ex.fillStyle = mezcla(flor, '#ffffff', 0.15); ex.globalAlpha = 0.7; ex.beginPath();
+          for (let k = 0; k < 9; k++) { const px = xL + (k - 4) * sL * 0.06 + Math.sin(k * 2.3) * sL * 0.03, py = yL + eH * (0.005 + ((k * 7) % 5) * 0.006); ex.moveTo(px + sL * 0.03, py); ex.ellipse(px, py, sL * 0.03, sL * 0.01, 0, 0, 6.283); }
+          ex.fill(); ex.globalAlpha = 1; }
         ex.save(); if (!der) { ex.translate(xL * 2, 0); ex.scale(-1, 1); }
-        const L = lapachoEsc(xL, yL, sL, t, der ? vp : -vp, T[3], flor, !anim, os); ex.restore();
+        const L = lapachoEsc(xL, yL, sL, t, der ? vp : -vp, T[3], flor, !anim, os, fl > 0.6 ? null : mezcla(chaco ? '#c8d070' : '#8ac850', os > 0.5 ? '#9aa8c8' : '#ffffff', 0.2)); ex.restore();
+        if (!chaco && (mes >= 10 || mes <= 2)) {                    // las chauchas largas que cuelgan en verano
+          const cxF = der ? L.cx : xL * 2 - L.cx, Rf = semilla(hs + 29); ex.strokeStyle = mezcla(mezcla('#6a4a2a', '#1a1410', os * 0.6), '#dfe6ea', kNb * 0.4); ex.lineWidth = Math.max(0.8, sL * 0.006); ex.lineCap = 'round'; ex.beginPath();
+          for (let k = 0; k < 14; k++) { const a2 = Rf() * 6.283, r = Math.sqrt(Rf()), fx = cxF + Math.cos(a2) * L.ancho * 0.85 * r, fy = L.cy + Math.abs(Math.sin(a2)) * sL * 0.18 * r + sL * 0.03, lg = sL * (0.05 + Rf() * 0.04); ex.moveTo(fx, fy); ex.quadraticCurveTo(fx + lg * 0.15, fy + lg * 0.5, fx + lg * 0.05, fy + lg); }
+          ex.stroke(); }
         if (navidad) {                                              // Navidad: luces en espiral por el tronco y foquitos entre las flores de la copa
           const cxL = der ? L.cx : xL * 2 - L.cx, tr = u => [xL + (cxL - xL) * u * 0.3, yL - (yL - L.cy) * u * 0.75];
           lucesEspiral(tr, t, fija, noche, sL * 0.035);
@@ -8905,7 +8912,7 @@
           ex.globalAlpha = 1;
           guirnalda(tr, () => [cxL + (der ? -1 : 1) * L.ancho * 0.85, L.cy + sL * 0.12], 0.62, 0, t + 1300, noche, cab, 5, fija, kLuz, true);   // una guirnalda con ñandutí de la rama al tronco
         }
-        if (ePetalos.length) {
+        if (ePetalos.length && enFlor) {
           const cx = der ? L.cx : xL * 2 - L.cx, vv = vientoVis(); ex.fillStyle = mezcla(flor, '#ffffff', 0.18); ex.beginPath();
           ePetalos.forEach(pt => {
             if (dt) { pt.x += (0.004 + vv / 3000) * pt.v * dt; pt.y += 0.008 * pt.v * dt; pt.f += dt / 500; }
