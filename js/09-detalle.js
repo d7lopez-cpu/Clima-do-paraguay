@@ -484,6 +484,8 @@
     sombra(16); g.font = '500 40px Inter'; g.fillStyle = '#ffffff'; g.fillText(w.texto, W / 2, 640);
     g.font = '500 32px Inter'; g.fillStyle = '#eef2ff';
     g.fillText(`Máx ${grados(d.daily.temperature_2m_max[0])}  ·  Mín ${grados(d.daily.temperature_2m_min[0])}  ·  Sensación ${grados(a.apparent_temperature)}`, W / 2, 690);
+    // la firma del autor de la app, en el cielo libre debajo de los datos (no tapa el paisaje)
+    g.font = '500 26px Inter'; g.fillStyle = 'rgba(238,242,255,0.8)'; g.fillText('Creado por Douglas López', W / 2, 752);
     // pie: fecha y hora, y de dónde sale
     sombra(0); g.fillStyle = 'rgba(5,10,30,0.55)'; g.fillRect(0, H - 76, W, 76);
     const p = {}; new Intl.DateTimeFormat('es-PY', { timeZone: 'America/Asuncion', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
