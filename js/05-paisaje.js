@@ -1620,7 +1620,7 @@
     'Atyrá': Z('campo', false, CERROS), 'Tobatí': Z('campo', false, CERROS), 'Altos': Z('campo', false, CERROS), 'Eusebio Ayala': Z('campo', false, CERROS),
     'Caraguatay': Z('campo', false, CERROS), 'San José Obrero': Z('campo', false, CERROS), 'Itacurubí de la Cordillera': Z('campo', false, CERROS), 'Santa Elena': Z('campo', false, CERROS), 'Mbocayaty del Yhaguy': Z('campo', true), 'Primero de Marzo': Z('campo', false, CERROS), 'Juan de Mena': Z('campo', false, ASF), 'Nueva Colombia': Z('campo', false, CERROS), 'Loma Grande': Z('campo', false, CERROS), 'Valenzuela': Z('campo', false, CERROS), 'Mbuyapey': Z('campo'), 'María Antonia': Z('campo'), 'Quyquyhó': Z('campo', false, CERROS), 'Tebicuary-mí': Z('campo', false, { ...CERROS, ...ASF }), 'General Bernardino Caballero': Z('campo'), 'Escobar': Z('campo', false, { ...CERROS, ...ASF }), 'San Roque González de Santa Cruz': Z('campo', false, CERROS), 'San Patricio': Z('campo'), 'Yabebyry': Z('esteros', true), 'General Díaz': Z('esteros'), 'Tacuaras': Z('esteros'), 'Mayor José Dejesús Martínez': Z('esteros', true), 'Laureles': Z('esteros'), 'Villa Franca': Z('esteros', true), 'Guazú-Cuá': Z('esteros', true), 'Villalbín': Z('esteros'), 'San Juan Bautista de Ñeembucú': Z('esteros'), 'Desmochados': Z('esteros'), 'General Artigas': Z('campo'), 'General Delgado': Z('campo', false, CULTIVO), 'San Juan del Paraná': Z('campo', true), 'Tomás Romero Pereira': Z('campo', false, CULTIVO), 'Carlos Antonio López': Z('campo', true, ASF), 'José Leandro Oviedo': Z('campo'), 'Alto Verá': Z('campo', false, CULTIVO), 'San Rafael del Paraná': Z('campo', false, CULTIVO), 'Nueva Alborada': Z('campo', false, CULTIVO), 'Yatytay': Z('campo', false, CULTIVO), 'Itapúa Poty': Z('campo', false, CULTIVO), 'Mayor Otaño': Z('campo', true), 'La Paz': Z('campo', false, CULTIVO), 'Abaí': Z('campo', false, CULTIVO), 'Buena Vista': Z('campo'), 'Fulgencio Yegros': Z('campo'), 'General Higinio Morínigo': Z('campo'), 'Tres de Mayo': Z('campo'), 'Maciel': Z('campo'), 'Doctor Moisés Santiago Bertoni': Z('campo'), 'Tavaí': Z('campo', false, CERROS), 'Natalicio Talavera': Z('campo', false, CERROS), 'Borja': Z('campo'), 'Félix Pérez Cardozo': Z('campo', false, CERROS), 'Doctor Bottrell': Z('campo', false, CERROS), 'José Fassardi': Z('campo', false, CULTIVO), 'Capitán Mauricio José Troche': Z('campo', false, CERROS), 'Paso Yobái': Z('campo', false, CERROS), 'Ñumí': Z('campo', false, ASF), 'San Salvador': Z('campo'), 'Tebicuary': Z('campo', true), 'General Eugenio A. Garay': Z('campo'), 'Juan Manuel Frutos': Z('campo', false, ASF), 'San José de los Arroyos': Z('campo'), 'San Joaquín': Z('campo'), 'Cecilio Báez': Z('campo'), 'Vaquería': Z('campo', false, CULTIVO), 'R.I. 3 Corrales': Z('campo', false, CULTIVO), 'Mariscal Francisco Solano López': Z('campo'), 'Nueva Londres': Z('campo', false, ASF), 'Raúl Arsenio Oviedo': Z('campo'), 'Santa Rosa del Mbutuy': Z('campo', false, ASF), 'La Pastora': Z('campo'), 'Tembiaporã': Z('campo', false, ASF), 'Nueva Toledo': Z('campo', false, ASF), 'Simón Bolívar': Z('campo'), 'Tres de Febrero': Z('campo', false, { ...CULTIVO, ...ASF }), 'Capiibary': Z('campo', false, ASF), 'Lima': Z('campo'), 'Itacurubí del Rosario': Z('campo'), 'Tacuatí': Z('campo', false, CULTIVO), 'Unión': Z('campo'), 'Yataity del Norte': Z('campo'), 'Guajayvi': Z('campo', false, CULTIVO), 'General Aquino': Z('campo'), 'Veinticinco de Diciembre': Z('campo'), 'Villa del Rosario': Z('campo', true), 'General Isidoro Resquín': Z('campo'), 'Yrybucuá': Z('campo', false, ASF), 'Liberación': Z('campo', false, ASF), 'San Pablo': Z('campo'), 'San Vicente Pancholo': Z('campo', false, CULTIVO), 'San José del Rosario': Z('campo'), 'Isla Pucú': Z('campo'), 'Arroyos y Esteros': Z('esteros'),
     'La Paloma': Z('campo'), 'Corpus Christi': Z('campo'), 'Nueva Esperanza': Z('campo', false, CULTIVO), 'Villa Ygatimí': Z('campo'), 'Ypejhú': Z('campo'), 'Itanará': Z('campo', false, CERROS), 'Maracaná': Z('campo'), 'Francisco Caballero Álvarez': Z('campo', false, { ...CULTIVO, ...ASF }), 'Yasy Cañy': Z('campo'), 'Ybyrarobaná': Z('campo', false, ASF), 'Yby Pytã': Z('campo', false, ASF), 'Puerto Adela': Z('campo', true), 'Laurel': Z('campo'),
-    'Los Cedrales': Z('campo'), 'Minga Porá': Z('campo', false, { ...CULTIVO, ...ASF }), 'Mbaracayú': Z('campo', true), 'Domingo Martínez de Irala': Z('campo', true), 'San Cristóbal': Z('campo'), 'Tavapy': Z('campo', false, { ...CULTIVO, ...ASF }), 'Santa Fe del Paraná': Z('campo', false, { ...CULTIVO, ...ASF }), 'Doctor Raúl Peña': Z('campo'), 'Iruña': Z('campo', false, { ...CULTIVO, ...ASF }),
+    'Los Cedrales': Z('campo'), 'Minga Porá': Z('campo', false, { ...CULTIVO, ...ASF }), 'Mbaracayú': Z('campo', true), 'Domingo Martínez de Irala': Z('campo'), 'San Cristóbal': Z('campo'), 'Tavapy': Z('campo', false, { ...CULTIVO, ...ASF }), 'Santa Fe del Paraná': Z('campo', false, { ...CULTIVO, ...ASF }), 'Doctor Raúl Peña': Z('campo'), 'Iruña': Z('campo', false, { ...CULTIVO, ...ASF }),
     'Teniente Irala Fernández': Z('chaco', false, ASF), 'José Falcón': Z('esteros', true), 'General José María Bruguez': Z('esteros'), 'Teniente Esteban Martínez': Z('chaco'), 'Campo Aceval': Z('chaco'), 'Nueva Asunción': Z('chaco'),
     'Arroyito': Z('campo'), 'Loreto': Z('campo'), 'Sargento José Félix López': Z('campo', true), 'Paso Barreto': Z('campo', true), 'San Carlos del Apa': Z('campo', true), 'Azotey': Z('campo'), 'San Alfredo': Z('campo', true), 'Paso Horqueta': Z('campo'), 'Itacuá': Z('campo'),
     'Zanja Pytá': Z('campo', false, CERROS), 'Karapaí': Z('campo', false, ASF),
@@ -2043,12 +2043,19 @@
   const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * (0.007 + 0.078 * Math.pow(Math.max(0, v), 1.6))]; };
   function caminoAlHito(zona, yAgua, kLuz, kNb, T, dxH) {               // el tramo del camino que sube por la loma hasta el pie del hito: mismo color y mismo ancho que el del suelo, encima de su borde, sin cortes
     if (!zona || zona.rio || zona.fondo === 'ciudad' || !eCaminos.has(ciudadPaisaje())) return;
-    const c = eCaminos.get(ciudadPaisaje()), xh = lomaAlta() + (dxH || 0), bh = altColina(xh) + eH * 0.03, [x1] = caminoPx(c, 0, yAgua), y1 = yAgua + 1; if (bh >= y1 - 1) return;
+    const c = eCaminos.get(ciudadPaisaje()), xh = lomaAlta() + (dxH || 0), bh = altColina(xh) + eH * 0.03 + (PIE_AGUA[ciudadPaisaje()] || 0) * tamHito() * 1.1, [x1] = caminoPx(c, 0, yAgua), y1 = yAgua + 1; if (bh >= y1 - 1) return;
     const os = 1 - kLuz, kc = limitar(lumZ(T[2]) / 0.3, 0.1, 1), col = zona.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45 * kc) : zona.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15 * kc) : T[2];
     const cam = zona.asfalto ? '#5e5c5c' : zona.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, zona.asfalto ? 0.08 + os * 0.4 : 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
     const w0 = zona.asfalto ? anchoRutaHito() : eW * 0.0022, w1 = zona.asfalto ? anchoRutaHito() * 1.15 : eW * 0.0035;
     ex.fillStyle = tierra; ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(x1 + w1, y1); ex.lineTo(x1 - w1, y1); ex.closePath(); ex.fill();
+    if (zona.asfalto) {   // las rayas siguen sin cortarse desde la ruta del hito hasta la del suelo: bordes blancos y la línea amarilla del medio
+      const L = (k, v) => [xh + (x1 - xh) * v + (w0 + (w1 - w0) * v) * k * 2, bh + (y1 - bh) * v];
+      ex.strokeStyle = mezcla('#e8e6de', tierra, 0.25 + os * 0.4); ex.lineWidth = 1; ex.beginPath(); for (const k of [-0.42, 0.42]) { ex.moveTo(...L(k, 0)); ex.lineTo(...L(k, 1)); } ex.stroke();
+      ex.strokeStyle = mezcla('#f2c21e', tierra, 0.2 + os * 0.4); ex.lineWidth = Math.max(0.6, w0 * 0.06); ex.beginPath(); for (let v = 0.1; v < 0.95; v += 0.4) { ex.moveTo(...L(0, v)); ex.lineTo(...L(0, v + 0.2)); } ex.stroke();
+    }
   }
+  // ciudades cuyo hito tiene agua al pie (un río o la olla de un salto): el camino llega hasta la orilla y no se mete en el agua (en alturas del hito)
+  const PIE_AGUA = { 'Ñacunday': 0.22, 'Tacuaras': 0.06, 'Yatytay': 0.04, 'Arroyos y Esteros': 0.2, 'Villa Ygatimí': 0.09, 'Itanará': 0.05, 'Laurel': 0.06, 'Zanja Pytá': 0.06, 'Domingo Martínez de Irala': 0.05 };
   function farolesNavidad(zona, yAgua, t, fija, kLuz) {            // Navidad en el campo: faroles plantados a los dos lados del camino, con moño rojo y guirnaldas entre poste y poste
     const c = eCaminos.get(ciudadPaisaje()); if (!c) return;
     const noche = 1 - kLuz, cable = 'rgba(30,36,30,0.85)', poste = mezcla('#2a2e30', NOCHE_HITO, noche * 0.3), vs = eW < 700 ? [0.3, 0.75] : [0.22, 0.48, 0.82];
@@ -4335,9 +4342,9 @@
   }
   // ===== Ciudades más pobladas, lote 2 =====
   // copas de monte sobre un perfil (cerros): tres tonos, como el resto del paisaje
-  function copasPerfil(g, x1, x2, perfil, h, T, n, yMax, filas = 6, libre = () => false) {
+  function copasPerfil(g, x1, x2, perfil, h, T, n, yMax, filas = 6, libre = () => false) {   // los bordes del monte bajan redondeados: no quedan como una pared
     const R = semilla(n), copas = [];
-    for (let px = x1; px <= x2; px += h * 0.045) { const top = perfil(px); if (!isFinite(top)) continue; for (let j = 0; j < filas; j++) { const py = top + h * (0.03 + j * 0.065 + R() * 0.03); if (py < yMax && !libre(px, py) && R() > 0.12) copas.push([px, py, h * (0.03 + R() * 0.025)]); } }
+    for (let px = x1; px <= x2; px += h * 0.06) { const e = Math.min(1, Math.min(px - x1, x2 - px) / (h * 0.22)), top = perfil(px) + (1 - Math.sqrt(Math.max(0, e))) * h * 0.2; if (!isFinite(top)) continue; for (let j = 0; j < filas; j++) { const py = top + h * (0.045 + j * 0.085 + R() * 0.035); if (py < yMax && !libre(px, py) && R() > 0.12) copas.push([px + (R() - 0.5) * h * 0.03, py, h * (0.045 + R() * 0.03)]); } }
     for (const [col, dx, dy, k] of [[oscuro(T[1], 0.28), 0.15, 0.2, 1], [oscuro(T[1], 0.1), 0, 0, 0.9], [claro(T[1], 0.07), -0.3, -0.35, 0.45]]) { g.fillStyle = col; g.beginPath(); for (const [px, py, r] of copas) { g.moveTo(px + dx * r + r * k, py + dy * r); g.arc(px + dx * r, py + dy * r, r * k, 0, 6.283); } g.fill(); }
   }
 
@@ -7490,9 +7497,10 @@
     g.strokeStyle = claro(agua, 0.25); g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); g.moveTo(x - h * 1.5, yR + h * 0.02); g.quadraticCurveTo(x - h * 0.6, yR - h * 0.06, x + h * 0.4, yR - h * 0.025); g.quadraticCurveTo(x + h * 1.2, yR + h * 0.005, x + h * 1.55, yR + h * 0.02); g.stroke();
     g.strokeStyle = claro(agua, 0.15); g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 0; k < 9; k++) { const px = x - h * 1.6 + k * h * 0.38; g.moveTo(px, yR + h * 0.06); g.lineTo(px + h * 0.15, yR + h * 0.06); } g.stroke();
     // la barranca de tierra con el monte arriba, a la izquierda
-    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.9, yR + h * 0.05); g.lineTo(x - h * 1.9, yR - h * 0.24); g.quadraticCurveTo(x - h * 1.3, yR - h * 0.27, x - h * 0.8, yR - h * 0.22); g.quadraticCurveTo(x - h * 0.5, yR - h * 0.2, x - h * 0.38, yR - h * 0.1); g.quadraticCurveTo(x - h * 0.9, yR + h * 0.08, x - h * 1.9, yR + h * 0.05); g.closePath(); g.fill();
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.95, yR + h * 0.05); g.quadraticCurveTo(x - h * 1.95, yR - h * 0.2, x - h * 1.75, yR - h * 0.245); g.quadraticCurveTo(x - h * 1.3, yR - h * 0.27, x - h * 0.8, yR - h * 0.22); g.quadraticCurveTo(x - h * 0.5, yR - h * 0.2, x - h * 0.38, yR - h * 0.1); g.quadraticCurveTo(x - h * 0.9, yR + h * 0.08, x - h * 1.9, yR + h * 0.05); g.closePath(); g.fill();
     g.fillStyle = oscuro(tierra, 0.12); g.beginPath(); g.moveTo(x - h * 1.9, yR + h * 0.05); g.lineTo(x - h * 1.9, yR - h * 0.06); g.quadraticCurveTo(x - h * 1.0, yR - h * 0.04, x - h * 0.3, yR + h * 0.01); g.closePath(); g.fill();
     g.strokeStyle = oscuro(tierra, 0.18); g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); for (let k = 0; k < 4; k++) { g.moveTo(x - h * 1.9, yR - h * (0.04 + k * 0.04)); g.lineTo(x - h * 0.35, yR - h * (0.03 + k * 0.035)); } g.stroke();
+    g.strokeStyle = colHito('#5a8a3a', noche, kNb, T, 0.1, 0.45); g.lineWidth = Math.max(1, h * 0.03); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - h * 1.78, yR - h * 0.24); g.quadraticCurveTo(x - h * 1.3, yR - h * 0.27, x - h * 0.8, yR - h * 0.22); g.quadraticCurveTo(x - h * 0.5, yR - h * 0.2, x - h * 0.4, yR - h * 0.11); g.stroke();   // el pasto que cubre la barranca
     montecitoHito(g, x - h * 1.85, x - h * 0.7, yR - h * 0.22, h, tn, 651, 0.5);
     // la orilla de pasto alto a la derecha y los camalotes
     const R = semilla(652), pasto = colHito('#6a9a4a', noche, kNb, T, 0.1, 0.45); g.strokeStyle = pasto; g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); for (let px = x + h * 1.05; px < x + h * 1.9; px += h * 0.02) { g.moveTo(px, yR); g.lineTo(px + (R() - 0.5) * h * 0.05, yR - h * (0.12 + R() * 0.12)); } g.stroke();
@@ -8505,6 +8513,7 @@
     // «¡Ha che valle!» va en un panel atornillado a dos caños que bajan hasta la base (detrás de las letras)
     rect(x - h * 0.56, yL - h * 0.33, h * 1.14, h * 0.15, blanco); g.strokeStyle = poste; g.lineWidth = Math.max(0.4, h * 0.008); g.strokeRect(x - h * 0.56, yL - h * 0.33, h * 1.14, h * 0.15);
     textoHito(g, '¡Ha', x - h * 0.35, yL - h * 0.255, h * 0.22, h * 0.12, rojo, 700, 'italic'); textoHito(g, 'che valle!', x + h * 0.15, yL - h * 0.255, h * 0.6, h * 0.12, azul, 700, 'italic');
+    rect(x + h * 0.525, base - h * 0.69, h * 0.03, h * 0.1, poste);   // el caño sigue por encima del panel hasta la estrella: no queda flotando
     g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); const sx = x + h * 0.54, sy = yL - h * 0.47, r1 = h * 0.08, r2 = h * 0.033; for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? r2 : r1; k ? g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r) : g.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.stroke();
     if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
   }
@@ -8526,7 +8535,8 @@
     // los cubos de colores y las letras
     const cols = ['#e04a3a', '#3a8ad0', '#f2c23a', '#3aa0a0', '#4ab0e0', '#e85a8a', '#f29a3a', '#6ac04a', '#e04a3a', '#3a8ad0', '#f2c23a', '#e8503a'];
     const x0 = x - h * 0.85, cw = h * 0.145; for (let k = 0; k < 12; k++) { const ch = h * (0.08 + (k % 3) * 0.015 + k * 0.004); rect(x0 + k * cw, base - ch, cw * 0.96, ch, colHito(cols[k], noche, kNb, T, 0.08, 0.4)); }
-    'JOSE FASSARDI'.replace(' ', '').split('').forEach((l, k) => { const px = x0 + (k + (k > 3 ? 0.6 : 0)) * cw * 0.92 + cw * 0.45, py = base - h * (0.17 + k * 0.012 + (k % 3) * 0.015) - h * 0.06; textoHito(g, l, px + h * 0.01, py + h * 0.008, cw * 0.85, h * 0.17, sombra, 900); textoHito(g, l, px, py, cw * 0.85, h * 0.17, blanco, 900); });
+    // cada letra apoyada sobre su cubo
+    'JOSE FASSARDI'.replace(' ', '').split('').forEach((l, k) => { const px = x0 + (k + (k > 3 ? 0.6 : 0)) * cw * 0.92 + cw * 0.45, kk = Math.max(0, Math.min(11, Math.floor((px - x0) / cw))), py = base - h * (0.08 + (kk % 3) * 0.015 + kk * 0.004) - h * 0.08; textoHito(g, l, px + h * 0.01, py + h * 0.008, cw * 0.85, h * 0.17, sombra, 900); textoHito(g, l, px, py, cw * 0.85, h * 0.17, blanco, 900); });
     g.fillStyle = lad; g.beginPath(); g.moveTo(x + h * 0.85, base); g.lineTo(x + h * 1.0, base); g.lineTo(x + h * 1.3, base + h * 0.12); g.lineTo(x + h * 1.05, base + h * 0.12); g.closePath(); g.fill();
     rect(x0 - h * 0.05, base - h * 0.01, h * 1.85, h * 0.025, colHito('#c8c4bc', noche, kNb, T, 0.08, 0.4));
   }
@@ -8676,11 +8686,11 @@
   }
 
   // ===== Tanda Caaguazú (11 de diciembre, a partir de las fotos que mandó Douglas) =====
-  function carreteraArco(g, x, base, h, noche, kNb, T, ancho = 0.42) {   // la ruta asfaltada que pasa bajo el pórtico: banquina de tierra roja y raya amarilla
-    const yB = base + h * 0.012, yF = base - h * 0.2, w = h * 0.3, asf = colHito('#5e5c5c', noche, kNb, T, 0.08, 0.4), tierra = colHito('#b8603e', noche, kNb, T, 0.1, 0.45);
-    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - w * 1.12, yB); g.lineTo(x - h * 0.03, yF); g.lineTo(x + h * 0.03, yF); g.lineTo(x + w * 1.12, yB); g.closePath(); g.fill();
-    g.fillStyle = asf; g.beginPath(); g.moveTo(x - w, yB); g.lineTo(x - h * 0.025, yF); g.lineTo(x + h * 0.025, yF); g.lineTo(x + w, yB); g.closePath(); g.fill();
-    g.strokeStyle = colHito('#e8e6de', noche, kNb, T, 0.04, 0.3); g.lineWidth = Math.max(0.3, h * 0.006); g.beginPath(); for (const s of [-0.9, 0.9]) { g.moveTo(x + w * s, yB); g.lineTo(x + h * 0.022 * s, yF); } g.stroke();
+  function carreteraArco(g, x, base, h, noche, kNb, T, ancho = 0.42) {   // (se pierde detrás de la loma, sin subir como un techito) la ruta asfaltada que pasa bajo el pórtico: banquina de tierra roja y raya amarilla
+    const yB = base + h * 0.012, yF = base - h * 0.11, w = h * 0.3, asf = colHito('#5e5c5c', noche, kNb, T, 0.08, 0.4), tierra = colHito('#b8603e', noche, kNb, T, 0.1, 0.45);
+    g.fillStyle = tierra; g.beginPath(); g.moveTo(x - w * 1.12, yB); g.lineTo(x - h * 0.045, yF); g.lineTo(x + h * 0.045, yF); g.lineTo(x + w * 1.12, yB); g.closePath(); g.fill();
+    g.fillStyle = asf; g.beginPath(); g.moveTo(x - w, yB); g.lineTo(x - h * 0.04, yF); g.lineTo(x + h * 0.04, yF); g.lineTo(x + w, yB); g.closePath(); g.fill();
+    g.strokeStyle = colHito('#e8e6de', noche, kNb, T, 0.04, 0.3); g.lineWidth = Math.max(0.3, h * 0.006); g.beginPath(); for (const s of [-0.9, 0.9]) { g.moveTo(x + w * s, yB); g.lineTo(x + h * 0.036 * s, yF); } g.stroke();
     g.strokeStyle = colHito('#f2c21e', noche, kNb, T, 0.04, 0.3); g.lineWidth = Math.max(0.3, h * 0.008); g.beginPath(); for (let k = 0; k < 8; k++) { const u0 = 1 - Math.pow(0.7, k), u1 = 1 - Math.pow(0.7, k + 0.5); g.moveTo(x, yB + (yF - yB) * u0); g.lineTo(x, yB + (yF - yB) * u1); } g.stroke();
   }
   function eucaliptoAlto(g, px, base, alto, h, noche, kNb, T, n) {   // el eucalipto: tronco claro, alto y recto, la copa angosta y rala arriba
@@ -9976,6 +9986,7 @@
     // el río ancho
     g.fillStyle = rio; g.beginPath(); g.moveTo(x - h * 1.8, base - h * 0.27); g.lineTo(x + h * 1.8, base - h * 0.27); g.quadraticCurveTo(x + h * 1.9, base - h * 0.12, x + h * 1.6, base + h * 0.02); g.lineTo(x - h * 1.6, base + h * 0.02); g.quadraticCurveTo(x - h * 1.9, base - h * 0.12, x - h * 1.8, base - h * 0.27); g.closePath(); g.fill();
     g.strokeStyle = rioC; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); for (let k = 0; k < 18; k++) { const px = x - h * 1.5 + R() * h * 3.0, py = base - h * (0.02 + R() * 0.22); g.moveTo(px, py); g.lineTo(px + h * (0.06 + R() * 0.1), py); } g.stroke();
+    { g.fillStyle = colHito('#c8b088', noche, kNb, T, 0.1, 0.45); g.beginPath(); g.moveTo(x - h * 1.62, base + h * 0.02); g.lineTo(x + h * 1.62, base + h * 0.02); g.quadraticCurveTo(x + h * 1.5, base + h * 0.07, x + h * 1.2, base + h * 0.07); g.lineTo(x - h * 1.2, base + h * 0.07); g.quadraticCurveTo(x - h * 1.5, base + h * 0.07, x - h * 1.62, base + h * 0.02); g.closePath(); g.fill(); }   // la playa de esta orilla, adonde llega el camino
     // esta costa, a la derecha: la barranca con monte por donde baja la rampa
     g.fillStyle = barranca; g.beginPath(); g.moveTo(x + h * 0.7, base + h * 0.03); g.quadraticCurveTo(x + h * 0.95, base - h * 0.14, x + h * 1.3, base - h * 0.18); g.lineTo(x + h * 1.85, base - h * 0.2); g.lineTo(x + h * 1.85, base + h * 0.03); g.closePath(); g.fill();
     montecitoHito(g, x + h * 1.2, x + h * 1.85, base - h * 0.18, h, tn, 1834, 0.45);
@@ -10422,7 +10433,7 @@
     lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
     // los árboles altos del monte
     montecitoHito(g, x - h * 1.9, x - h * 0.6, base - h * 0.06, h, tn, 2021, 0.5); montecitoHito(g, x + h * 0.3, x + h * 1.9, base - h * 0.06, h, tn, 2022, 0.55);
-    for (const [d, a] of [[0.2, 1.0], [0.45, 0.85]]) { const px = x + h * d; rect(px - h * 0.015, base - h * a, h * 0.03, h * a, tn.tronco); for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? tn.hoja : claro(tn.hoja, 0.07); g.beginPath(); g.ellipse(px + (k % 3 - 1) * h * 0.06, base - h * a + k * h * 0.05, h * 0.09, h * 0.05, 0, 0, 6.283); g.fill(); } }
+    montecitoHito(g, x - h * 0.4, x + h * 0.6, base - h * 0.12, h, tn, 2023, 0.45);   // el monte detrás de las letras (antes, dos copas que parecían flotar)
     rect(x - h * 0.75, base - h * 0.8, h * 0.012, h * 0.78, poste); rect(x - h * 0.8, base - h * 0.8, h * 0.06, h * 0.012, poste);
     // la base de ladrillo
     rect(x - h * 1.0, base - h * 0.1, h * 2.0, h * 0.1, lad); g.strokeStyle = ladO; g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); for (const y of [0.075, 0.05, 0.025]) { g.moveTo(x - h * 1.0, base - h * y); g.lineTo(x + h * 1.0, base - h * y); } g.stroke();
@@ -10783,8 +10794,8 @@
     rect(bx - bw * 0.48, yb - h * 0.36, bw * 0.96, h * 0.04, madera); rect(bx - bw * 0.45, yb - h * 0.33, bw * 0.9, h * 0.15, mezcla(madera, T[1], 0.05));
     textoHito(g, 'ACAHAY', bx, yb - h * 0.255, bw * 0.78, h * 0.12, colHito('#eeeae0', noche, kNb, T, 0.05, 0.3), 700);
     rect(bx - bw * 0.45, yb - h * 0.19, bw * 0.9, h * 0.02, madera);
-    // la rama que asoma
-    g.strokeStyle = colHito('#3a3028', noche, kNb, T, 0.05, 0.25); g.lineWidth = Math.max(0.7, h * 0.02); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - h * 1.6, base - h * 0.75); g.quadraticCurveTo(x - h * 1.2, base - h * 0.72, x - h * 0.95, base - h * 0.62); g.stroke();
+    // el árbol junto a las piedras
+    g.strokeStyle = colHito('#3a3028', noche, kNb, T, 0.05, 0.25); g.lineWidth = Math.max(0.7, h * 0.02); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - h * 1.3, base); g.quadraticCurveTo(x - h * 1.36, base - h * 0.35, x - h * 1.28, base - h * 0.62); g.moveTo(x - h * 1.31, base - h * 0.45); g.quadraticCurveTo(x - h * 1.45, base - h * 0.55, x - h * 1.5, base - h * 0.7); g.moveTo(x - h * 1.3, base - h * 0.5); g.quadraticCurveTo(x - h * 1.15, base - h * 0.58, x - h * 1.05, base - h * 0.62); g.stroke();   // el árbol de la cima, con su tronco apoyado en el suelo (antes era una rama que flotaba)
     copasPerfil(g, x - h * 1.6, x - h * 0.95, px => base - h * (0.82 - 0.2 * (px - x + h * 1.6) / h), h, T, 522, base - h * 0.5, 3);
   }
 
@@ -11415,9 +11426,7 @@
     if (noche > 0.05) halo(g, x, base - h * 0.5, h * 1.0, 0.3 * noche, '230,236,255');
     lomaHito(g, x, base, h * 1.7, h, yAgua, oscuro(T[1], 0.06));
     // el monte alto alrededor del claro
-    copasPerfil(g, x - h * 1.8, x - h * 0.4, px => base - h * (0.95 + 0.12 * Math.sin(px * 0.13)), h, T, 731, base, 9);
-    copasPerfil(g, x + h * 0.4, x + h * 1.8, px => base - h * (0.9 + 0.12 * Math.sin(px * 0.15)), h, T, 732, base, 9);
-    g.strokeStyle = tronco; g.lineCap = 'round'; for (const [u, al] of [[-1.3, 0.7], [-0.7, 0.55], [0.75, 0.6], [1.35, 0.75]]) { g.lineWidth = Math.max(0.6, h * 0.02); g.beginPath(); g.moveTo(x + h * u, base); g.lineTo(x + h * (u + 0.03), base - h * al); g.stroke(); }
+    selvaHito(g, x - h * 1.8, x + h * 1.8, base - h * 0.02, h * 0.8, h, noche, kNb, T, 731, 0.35);
     // el camino y el macetero
     g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 0.3, base - h * 0.01); g.lineTo(x + h * 0.3, base - h * 0.01); g.lineTo(x + h * 0.6, base + h * 0.12); g.lineTo(x - h * 0.6, base + h * 0.12); g.closePath(); g.fill();
     rect(x - h * 0.2, base - h * 0.06, h * 0.4, h * 0.06, celeste); g.fillStyle = piedra; g.beginPath(); g.ellipse(x, base - h * 0.065, h * 0.06, h * 0.035, 0, 0, 6.283); g.fill();
@@ -11679,8 +11688,11 @@
     // el arcoíris en la bruma, de día
     if (noche < 0.35 && kNb < 0.5) { const a = 0.28 * (1 - noche / 0.35) * (1 - kNb * 2); ['255,80,80', '255,170,60', '255,240,90', '90,200,110', '80,140,255', '150,90,220'].forEach((c, i) => { g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = Math.max(0.6, h * 0.018); g.beginPath(); g.arc(x + h * 0.55, yPie + h * 0.12, h * (0.5 - i * 0.018), Math.PI * 1.05, Math.PI * 1.6); g.stroke(); }); }
     // el río marrón con sus remolinos, y las piedras
-    g.fillStyle = rio; g.beginPath(); g.moveTo(xa - h * 0.2, yPie); g.lineTo(xb + h * 0.2, yPie); g.quadraticCurveTo(xb + h * 0.1, base + h * 0.3, xb - h * 0.6, base + h * 0.36); g.lineTo(xa + h * 0.6, base + h * 0.36); g.quadraticCurveTo(xa - h * 0.1, base + h * 0.3, xa - h * 0.2, yPie); g.closePath(); g.fill();
-    g.strokeStyle = rioC; g.lineWidth = Math.max(0.4, h * 0.008); g.beginPath(); for (let k = 0; k < 9; k++) { const yy = yPie + h * (0.06 + k * 0.035), px = x - h * 1.5 + ((k * 0.37) % 1) * h * 2.4; g.moveTo(px, yy); g.lineTo(px + h * 0.28, yy); } g.stroke();
+    const yF = base + h * 0.17, orilla = (d, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(xa - h * 0.2 - d, yPie); g.lineTo(xb + h * 0.2 + d, yPie); g.quadraticCurveTo(xb + h * 0.1 + d, yF - h * 0.05 + d, xb - h * 0.6, yF + d); g.lineTo(xa + h * 0.6, yF + d); g.quadraticCurveTo(xa - h * 0.1 - d, yF - h * 0.05 + d, xa - h * 0.2 - d, yPie); g.closePath(); g.fill(); };
+    orilla(h * 0.05, colHito('#b89a70', noche, kNb, T, 0.08, 0.4)); orilla(h * 0.025, colHito('#8a7a68', noche, kNb, T, 0.06, 0.35));   // la playita de arena y el borde de piedras, para que el río no quede como una tabla
+    g.fillStyle = rio; g.beginPath(); g.moveTo(xa - h * 0.2, yPie); g.lineTo(xb + h * 0.2, yPie); g.quadraticCurveTo(xb + h * 0.1, yF - h * 0.05, xb - h * 0.6, yF); g.lineTo(xa + h * 0.6, yF); g.quadraticCurveTo(xa - h * 0.1, yF - h * 0.05, xa - h * 0.2, yPie); g.closePath(); g.fill();
+    { const Rp = semilla(624); g.fillStyle = colHito('#6a625a', noche, kNb, T, 0.06, 0.3); for (let k = 0; k < 26; k++) { const px = xa + h * 0.5 + Rp() * (xb - xa - h * 1.0); g.beginPath(); g.ellipse(px, yF + h * (0.01 + Rp() * 0.03), h * (0.012 + Rp() * 0.018), h * 0.009, 0, 0, 6.283); g.fill(); } }
+    g.strokeStyle = rioC; g.lineWidth = Math.max(0.4, h * 0.008); g.beginPath(); for (let k = 0; k < 9; k++) { const yy = yPie + h * (0.05 + k * 0.022), px = x - h * 1.5 + ((k * 0.37) % 1) * h * 2.4; g.moveTo(px, yy); g.lineTo(px + h * 0.28, yy); } g.stroke();
     for (const [u, v, r, m] of [[-1.05, 0.02, 0.22, 1], [-0.7, 0.06, 0.12, 0], [0.25, 0.04, 0.13, 0], [0.75, 0.0, 0.2, 1], [1.2, 0.08, 0.16, 0], [-0.2, 0.14, 0.09, 0], [0.5, 0.18, 0.11, 0]]) {
       const px = x + h * u, py = yPie + h * v + h * 0.06; g.fillStyle = roca; g.beginPath(); g.ellipse(px, py, h * r, h * r * 0.45, 0, Math.PI, 0); g.fill();
       g.fillStyle = m ? musgo : rocaC; g.beginPath(); g.ellipse(px - h * r * 0.15, py - h * r * 0.3, h * r * 0.6, h * r * 0.16, 0, Math.PI, 0); g.fill();
@@ -11881,14 +11893,14 @@
     const paja = colHito('#c8a060', noche, kNb, T, 0.05, 0.35), pajaO = oscuro(paja, 0.25), madera = colHito('#6a4a2a', noche, kNb, T, 0.05, 0.3), plata = lejosHito('#d4d6d6', noche, kNb, T, 0.3), arroz = colHito('#8ac05a', noche, kNb, T, 0.1, 0.45);
     lomaHito(g, x, base, h * 1.7, h, yAgua, oscuro(T[1], 0.06));
     // el río a la izquierda, ancho como un mar
-    g.fillStyle = agua; g.beginPath(); g.moveTo(x - h * 1.9, base - h * 0.06); g.lineTo(x - h * 0.2, base - h * 0.06); g.lineTo(x - h * 1.1, base + h * 0.36); g.lineTo(x - h * 1.9, base + h * 0.36); g.closePath(); g.fill();
+    g.fillStyle = agua; g.beginPath(); g.moveTo(x - h * 1.7, base - h * 0.06); g.lineTo(x - h * 0.2, base - h * 0.06); g.lineTo(x - h * 1.1, base + h * 0.36); g.lineTo(x - h * 1.45, base + h * 0.36); g.quadraticCurveTo(x - h * 1.95, base + h * 0.22, x - h * 1.7, base - h * 0.06); g.closePath(); g.fill();   // con la orilla redondeada: no termina en un corte recto
     g.strokeStyle = claro(agua, 0.25); g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); for (let k = 0; k < 6; k++) { const yy = base + h * (-0.02 + k * 0.06), px = x - h * (1.75 - (k % 3) * 0.2); g.moveTo(px, yy); g.lineTo(px + h * 0.25, yy); } g.stroke();
     // los arrozales y la arrocera, lejos a la derecha
     sembradoHito(g, x + h * 0.4, x + h * 1.9, base - h * 0.06, base + h * 0.02, arroz, colHito('#9ac8c8', noche, kNb, T, 0.1, 0.45));
     for (const [u, a] of [[1.3, 0.36], [1.47, 0.36], [1.64, 0.3]]) siloHito(g, x + h * u, base - h * 0.04, h * 0.075, h * a, plata, oscuro(plata, 0.15));
     rect(x + h * 0.95, base - h * 0.24, h * 0.24, h * 0.2, plata); rect(x + h * 0.93, base - h * 0.26, h * 0.28, h * 0.03, oscuro(plata, 0.2));
     // el pasto, la vereda y la baranda que acompaña la curva de la orilla
-    g.fillStyle = pasto; g.beginPath(); g.moveTo(x - h * 0.2, base - h * 0.06); g.lineTo(x + h * 1.9, base - h * 0.06); g.lineTo(x + h * 1.9, base + h * 0.36); g.lineTo(x - h * 1.1, base + h * 0.36); g.closePath(); g.fill();
+    g.fillStyle = pasto; g.beginPath(); g.moveTo(x - h * 0.2, base - h * 0.06); g.lineTo(x + h * 1.7, base - h * 0.06); g.quadraticCurveTo(x + h * 1.95, base + h * 0.22, x + h * 1.45, base + h * 0.36); g.lineTo(x - h * 1.1, base + h * 0.36); g.closePath(); g.fill();
     g.fillStyle = arena; g.beginPath(); g.moveTo(x - h * 0.85, base + h * 0.36); g.quadraticCurveTo(x - h * 0.4, base + h * 0.05, x - h * 0.12, base - h * 0.06); g.lineTo(x + h * 0.0, base - h * 0.06); g.quadraticCurveTo(x + h * 0.0, base + h * 0.12, x + h * 0.45, base + h * 0.36); g.closePath(); g.fill();
     const P = u => [x - h * (1.05 - 0.9 * u) + h * 0.12 * u * u, base + h * (0.34 - 0.4 * u)], alto = u => h * 0.14 * (1 - u * 0.75);
     g.strokeStyle = blanco; g.lineWidth = Math.max(0.6, h * 0.018); g.beginPath(); for (let k = 0; k <= 14; k++) { const [px, py] = P(k / 14); k ? g.lineTo(px, py - alto(k / 14)) : g.moveTo(px, py - alto(0)); } g.stroke();
@@ -12170,7 +12182,8 @@
     for (let k = 0; k < 3; k++) rect(tx - h * 0.03, base - h * (0.62 - k * 0.12), h * 0.06, h * 0.08, vano);
     rect(tx - h * 0.05, yT + h * 0.04, h * 0.1, h * 0.08, vano); g.fillStyle = oro; g.beginPath(); g.arc(tx, yT + h * 0.09, h * 0.025, Math.PI, 0); g.fill();
     g.fillStyle = teja; g.beginPath(); g.moveTo(tx - tw / 2 - h * 0.03, yT); g.lineTo(tx, yT - h * 0.12); g.lineTo(tx + tw / 2 + h * 0.03, yT); g.closePath(); g.fill(); cruz(tx, yT - h * 0.12, yT - h * 0.26, h * 0.05, metal);
-    banderinesHito(g, tx, yT + h * 0.05, x + h * 1.6, base - h * 0.75, h * 0.06, h, noche, kNb, T, 2); banderinesHito(g, tx, yT + h * 0.15, x + h * 1.5, base - h * 0.55, h * 0.06, h, noche, kNb, T, 1);
+    rect(x + h * 1.6 - h * 0.008, base - h * 0.79, h * 0.016, h * 0.79, metal); rect(x + h * 1.6 - h * 0.02, base - h * 0.8, h * 0.04, h * 0.015, metal);   // el mástil que sostiene los banderines
+    banderinesHito(g, tx, yT + h * 0.05, x + h * 1.6, base - h * 0.75, h * 0.06, h, noche, kNb, T, 2); banderinesHito(g, tx, yT + h * 0.15, x + h * 1.6, base - h * 0.55, h * 0.06, h, noche, kNb, T, 1);
     // los faroles y la fuente
     for (const u of [-0.75, 1.15]) { rect(x + h * u, base - h * 0.4, h * 0.012, h * 0.4, metal); rect(x + h * u - h * 0.04, base - h * 0.44, h * 0.09, h * 0.05, noche > 0.3 ? luzHito(noche) : colHito('#e8e4d8', noche, kNb, T, 0.05, 0.35)); }
     rect(x + h * 0.82, base - h * 0.18, h * 0.04, h * 0.18, oro); rect(x + h * 0.74, base - h * 0.22, h * 0.2, h * 0.04, oro); rect(x + h * 0.7, base - h * 0.06, h * 0.28, h * 0.06, oro);
