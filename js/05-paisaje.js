@@ -4563,11 +4563,12 @@
     hitoPre('santarita', -eW * 0.03, y0, eW * 1.06, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
     const yS = s => yH + (yB - yH) * s, esc = y => (y - vy) / (yB - vy);
     // el tractor del camino de tierra, que va y viene levantando polvo, y el que trabaja el campo de trigo
-    { const y = yS(0.63), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
-      if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
-      tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
-    { // el que ara la chacra de tierra colorada, más al fondo: va y vuelve, y queda siempre por encima del techo del tractor del camino
-      const y = yS(0.21), k = h * 0.55 * esc(y), f = anim ? (t / 70000) % 2 : 0.5, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.56 - pos * 0.15);
+    // cada uno trabaja su propia parte del campo (el del camino a la derecha, el de la chacra a la izquierda): nunca se cruzan ni se tapan
+    { const y = yS(0.63), k = h * 0.55 * esc(y), f = anim ? (t / 60000 + 0.15) % 2 : 0.3, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.64 + pos * 0.3), d = ida ? 1 : -1;   // va y vuelve por el camino de tierra
+      if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - d * k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
+      tractorHito(px, y, k, d, '#c0392b', t, anim, noche, kNb, T, 0); }
+    { // el que ara la chacra de tierra colorada, más al fondo: va y vuelve en su parte, lejos del tractor del camino
+      const y = yS(0.21), k = h * 0.55 * esc(y), f = anim ? (t / 70000) % 2 : 0.5, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.5 - pos * 0.15);
       tractorHito(px, y, k, ida ? -1 : 1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
   }
   function armarSantaRita(g, G, noche, kNb, T, yAgua) {
