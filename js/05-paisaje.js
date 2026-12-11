@@ -2244,11 +2244,11 @@
     // el viajero de turno: sube por el camino hasta el hito o baja de él; después, un rato sin nadie
     let viaj = null;
     if (fauna && !llueve) {
-      const tipos = zona.fondo === 'chaco' ? ['caballo', 'moto', 'bici', 'caballo'] : zona.fondo === 'esteros' ? ['caballo', 'terere', 'bici'] : ['bici', 'moto', 'terere', 'carreta'];
+      const tipos = zona.fondo === 'chaco' ? ['caballo', 'bici', 'caballo'] : zona.fondo === 'esteros' ? ['caballo', 'terere', 'bici'] : ['bici', 'terere'];
       const DUR = { moto: 10000, bici: 16000, caballo: 18000, terere: 26000, carreta: 28000 }, SLOT = 32000, base = tt + (d.n0 % SLOT), vuelta = Math.floor(base / SLOT);
-      let tipo = tipos[(vuelta + d.n0) % tipos.length]; if (noche > 0.55) tipo = 'moto';
+      let tipo = tipos[(vuelta + d.n0) % tipos.length];   // sin el motociclista ni la carreta de bueyes (Douglas lo pidió): de noche no pasa nadie
       const u = (base % SLOT) / DUR[tipo];
-      if (u < 1 && !(noche > 0.55 && vuelta % 2)) {
+      if (u < 1 && !(noche > 0.55)) {
         const sube = vuelta % 2 === 0, v = sube ? 1.08 - u * 1.02 : 0.06 + u * 1.02, [cx, cy, w] = caminoPx(c, v, yAgua), [cx2] = caminoPx(c, v + 0.02, yAgua);
         const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = eH * (0.04 + 0.22 * v), x = cx + w * 0.06 * (sube ? 1 : -1);
         viaj = { x, v };
@@ -2294,7 +2294,7 @@
     const noche = 1 - kLuz, tt = anim ? t : 9000, yC = eH * 0.84;
     const carriles = [[yC - eH * 0.004, -1, 0.75], [yC + eH * 0.06, 1, 1]];
     for (let i = 0; i < 4; i++) {
-      const [y, sen, esc] = carriles[i % 2], tipo = i === 3 ? 0 : i === 2 ? 2 : 1, vel = eW / (tipo === 2 ? 14000 : 9000), span = eW * 1.6;
+      const [y, sen, esc] = carriles[i % 2], tipo = i === 2 ? 2 : 1, vel = eW / (tipo === 2 ? 14000 : 9000), span = eW * 1.6;
       let x = ((tt * vel + i * span * 0.37) % span) - eW * 0.3; if (sen < 0) x = eW - x;
       const largo = eW * [0.035, 0.055, 0.09][tipo] * esc, alto = eH * [0.05, 0.05, 0.075][tipo] * esc;
       vehiculoPuente(tipo, x, y, largo, alto, sen, colVida(COLORES_AUTOS[(i * 2 + 1) % COLORES_AUTOS.length], noche * 0.4, kNb), noche, kNb, T);
