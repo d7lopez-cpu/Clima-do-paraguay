@@ -2148,7 +2148,7 @@
     ex.strokeStyle = colVida('#1e1e20', noche, kNb); ex.lineWidth = Math.max(0.8, r * 0.22); ex.beginPath(); ex.arc(x, y - r, r, 0, 6.283); ex.stroke();
     ex.lineWidth = Math.max(0.4, r * 0.08); ex.beginPath(); for (let k = 0; k < 3; k++) { const a = giro + k * 1.047; ex.moveTo(x + Math.cos(a) * r, y - r + Math.sin(a) * r); ex.lineTo(x - Math.cos(a) * r, y - r - Math.sin(a) * r); } ex.stroke();
   }
-  function viajeroVida(tipo, x, y, s, d, t, noche, kNb) {         // s: la altura de una persona en ese punto del camino
+  function viajeroVida(tipo, x, y, s, d, t, noche, kNb, ad) {   // ad: dónde va la yunta de la carreta [x, y, tamaño], sobre el camino         // s: la altura de una persona en ese punto del camino
     const paso = t / 160;
     if (tipo === 'terere') { caminaVida(x, y, s, d, paso * 0.7, '#f2efe6', noche, kNb, 'piri', true); return; }
     if (tipo === 'bici') {
@@ -2184,17 +2184,17 @@
     if (tipo === 'carreta') {                                       // la carreta paraguaya: dos ruedas grandes, la caja larga con su techo de cuero, y la yunta de bueyes
       const madera = colVida('#7a5230', noche, kNb), toldo = colVida('#d8c8a4', noche, kNb), cuerno = colVida('#e8e0cc', noche, kNb);
       [[colVida('#5a3c26', noche, kNb), s * 0.05, -s * 0.035], [colVida('#e2d6c0', noche, kNb), 0, 0]].forEach(([cb, ox, oy]) => {
-        const bx = x + d * (s * 1.05 + ox), by = y - s * 0.42 + oy;
-        ex.strokeStyle = cb; ex.lineWidth = Math.max(1, s * 0.075); ex.lineCap = 'round'; ex.beginPath();
-        [[-0.24, 0], [-0.15, Math.PI], [0.16, Math.PI * 0.5], [0.25, Math.PI * 1.5]].forEach(([q, k]) => { const sw = Math.sin(paso * 0.45 + k) * s * 0.05; ex.moveTo(bx + d * s * q, by); ex.lineTo(bx + d * s * q + sw * d, y + oy); }); ex.stroke();
-        ex.fillStyle = cb; ex.beginPath(); ex.ellipse(bx, by - s * 0.02, s * 0.34, s * 0.16, 0, 0, 6.283); ex.fill();
-        ex.beginPath(); ex.ellipse(bx + d * s * 0.27, by - s * 0.12, s * 0.1, s * 0.12, 0, 0, 6.283); ex.fill();          // la giba
-        ex.beginPath(); ex.ellipse(bx + d * s * 0.42, by + s * 0.04, s * 0.1, s * 0.075, d * 0.6, 0, 6.283); ex.fill();      // la cabeza, gacha
-        ex.strokeStyle = cuerno; ex.lineWidth = Math.max(0.7, s * 0.03); ex.beginPath(); ex.moveTo(bx + d * s * 0.4, by - s * 0.02); ex.quadraticCurveTo(bx + d * s * 0.36, by - s * 0.14, bx + d * s * 0.46, by - s * 0.16); ex.stroke();
-        ex.strokeStyle = cb; ex.lineWidth = Math.max(0.6, s * 0.03); ex.beginPath(); ex.moveTo(bx - d * s * 0.33, by - s * 0.06); ex.lineTo(bx - d * s * 0.38, by + s * 0.2); ex.stroke();
+        const bs = ad ? ad[2] : s, bx = (ad ? ad[0] : x + d * s * 1.05) + d * ox * bs / s, by = (ad ? ad[1] : y) - bs * 0.42 + oy * bs / s;
+        ex.strokeStyle = cb; ex.lineWidth = Math.max(1, bs * 0.075); ex.lineCap = 'round'; ex.beginPath();
+        [[-0.24, 0], [-0.15, Math.PI], [0.16, Math.PI * 0.5], [0.25, Math.PI * 1.5]].forEach(([q, k]) => { const sw = Math.sin(paso * 0.45 + k) * bs * 0.05; ex.moveTo(bx + d * bs * q, by); ex.lineTo(bx + d * bs * q + sw * d, y + oy); }); ex.stroke();
+        ex.fillStyle = cb; ex.beginPath(); ex.ellipse(bx, by - bs * 0.02, bs * 0.34, bs * 0.16, 0, 0, 6.283); ex.fill();
+        ex.beginPath(); ex.ellipse(bx + d * bs * 0.27, by - bs * 0.12, bs * 0.1, bs * 0.12, 0, 0, 6.283); ex.fill();          // la giba
+        ex.beginPath(); ex.ellipse(bx + d * bs * 0.42, by + bs * 0.04, bs * 0.1, bs * 0.075, d * 0.6, 0, 6.283); ex.fill();      // la cabeza, gacha
+        ex.strokeStyle = cuerno; ex.lineWidth = Math.max(0.7, bs * 0.03); ex.beginPath(); ex.moveTo(bx + d * bs * 0.4, by - bs * 0.02); ex.quadraticCurveTo(bx + d * bs * 0.36, by - bs * 0.14, bx + d * bs * 0.46, by - bs * 0.16); ex.stroke();
+        ex.strokeStyle = cb; ex.lineWidth = Math.max(0.6, bs * 0.03); ex.beginPath(); ex.moveTo(bx - d * bs * 0.33, by - bs * 0.06); ex.lineTo(bx - d * bs * 0.38, by + bs * 0.2); ex.stroke();
       });
-      ex.strokeStyle = madera; ex.lineWidth = Math.max(1, s * 0.05); ex.beginPath(); ex.moveTo(x + d * s * 0.4, y - s * 0.5); ex.lineTo(x + d * s * 1.32, y - s * 0.5); ex.stroke();   // la lanza hasta el yugo
-      ex.fillStyle = madera; ex.fillRect(x + d * s * 1.28 - s * 0.03, y - s * 0.62, s * 0.06, s * 0.16);
+      ex.strokeStyle = madera; ex.lineWidth = Math.max(1, s * 0.05); ex.beginPath(); const lx = ad ? ad[0] - d * ad[2] * 0.3 : x + d * s * 1.32, ly = ad ? ad[1] - ad[2] * 0.5 : y - s * 0.5; ex.moveTo(x + d * s * 0.4, y - s * 0.5); ex.lineTo(lx, ly); ex.stroke();   // la lanza hasta el yugo
+      ex.fillStyle = madera; ex.fillRect(lx - s * 0.03, ly - s * 0.12, s * 0.06, s * 0.16);
       ex.fillRect(x - s * 0.62, y - s * 0.56, s * 1.1, s * 0.1);
       ex.fillStyle = toldo; ex.beginPath(); ex.moveTo(x - s * 0.6, y - s * 0.56); ex.lineTo(x - s * 0.6, y - s * 0.8); ex.quadraticCurveTo(x - s * 0.05, y - s * 1.02, x + s * 0.46, y - s * 0.8); ex.lineTo(x + s * 0.46, y - s * 0.56); ex.closePath(); ex.fill();
       ex.strokeStyle = madera; ex.lineWidth = Math.max(0.6, s * 0.025); ex.beginPath(); for (const q of [-0.35, -0.07, 0.21]) { ex.moveTo(x + s * q, y - s * 0.56); ex.lineTo(x + s * q, y - s * 0.9); } ex.stroke();
@@ -2242,23 +2242,35 @@
       }
     }
     // el viajero de turno: sube por el camino hasta el hito o baja de él; después, un rato sin nadie
-    let viaj = null;
+    let viaj = null; d.viajDibujar = null;
     if (fauna && !llueve) {
-      const tipos = zona.fondo === 'chaco' ? ['caballo', 'bici', 'caballo'] : zona.fondo === 'esteros' ? ['caballo', 'terere', 'bici'] : ['bici', 'terere'];
+      const tipos = zona.fondo === 'chaco' ? ['caballo', 'bici', 'caballo'] : zona.fondo === 'esteros' ? ['caballo', 'terere', 'bici'] : ['bici', 'terere', 'carreta'];
       const DUR = { moto: 10000, bici: 16000, caballo: 18000, terere: 26000, carreta: 28000 }, SLOT = 32000, base = tt + (d.n0 % SLOT), vuelta = Math.floor(base / SLOT);
-      let tipo = tipos[(vuelta + d.n0) % tipos.length];   // sin el motociclista ni la carreta de bueyes (Douglas lo pidió): de noche no pasa nadie
+      let tipo = tipos[(vuelta + d.n0) % tipos.length];   // sin el motociclista (Douglas lo pidió): de noche no pasa nadie
       const u = (base % SLOT) / DUR[tipo];
       if (u < 1 && !(noche > 0.55)) {
-        const sube = vuelta % 2 === 0, v = sube ? 1.08 - u * 1.02 : 0.06 + u * 1.02, [cx, cy, w] = caminoPx(c, v, yAgua), [cx2] = caminoPx(c, v + 0.02, yAgua);
-        const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = eH * (0.04 + 0.22 * v), x = cx + w * 0.06 * (sube ? 1 : -1);
-        viaj = { x, v };
-        ex.fillStyle = 'rgba(0,0,0,0.18)'; ex.beginPath(); ex.ellipse(x, cy, s * 0.4, s * 0.06, 0, 0, 6.283); ex.fill();
-        viajeroVida(tipo, x, cy, s, dir, tt, noche, kNb);
+        // recorre todo el camino, del borde de abajo al pie del hito, achicándose con la distancia
+        const sube = vuelta % 2 === 0, v = sube ? 1.12 - u * 1.12 : u * 1.12, [cx, cy, w] = caminoPx(c, v, yAgua), [cx2] = caminoPx(c, v + 0.02, yAgua);
+        const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = Math.max(eH * 0.012, w * 0.6), x = cx + (tipo === 'carreta' ? 0 : w * 0.18 * (sube ? 1 : -1));   // la carreta va por el medio; del tamaño justo para el ancho del camino, por su mano
+        const fade = limitar(v / 0.12, 0, 1) * limitar((1.1 - v) / 0.22, 0, 1);   // aparece y se va desvaneciéndose en los dos extremos: nunca camina fuera del camino
+        if (fade > 0.01) {
+          viaj = { x, v, cy };
+          let ad = null;
+          if (tipo === 'carreta') {   // la yunta va adelante por el mismo camino (no se sale en las curvas): se busca el punto del camino a un largo de carreta
+            let vv = v; for (let k = 0; k < 40; k++) { const v2 = vv + (sube ? -0.01 : 0.01), [ax2, ay2] = caminoPx(c, v2, yAgua); vv = v2; if (Math.hypot(ax2 - cx, ay2 - cy) >= s * 1.05) break; }
+            const [ax, ay, aw] = caminoPx(c, vv, yAgua); ad = [ax, ay + aw * 0.04, Math.max(eH * 0.012, aw * 0.6)];
+          }
+          ex.globalAlpha = fade; d.viajDibujar = () => { ex.globalAlpha = fade; ex.fillStyle = 'rgba(0,0,0,0.18)'; ex.beginPath(); ex.ellipse(x, cy, s * 0.4, s * 0.06, 0, 0, 6.283); ex.fill(); viajeroVida(tipo, x, cy, s, dir, tt, noche, kNb, ad); ex.globalAlpha = 1; };
+          ex.globalAlpha = 1;
+        }
       }
     }
     if (fauna) {
       // las vacas del campo, ahora vivas
-      for (const vc of c.vacas || []) vacaVida(vc.px, vc.py, vc.s, vc.col, vc.d, tt, vc.f, noche, kNb);
+      // (el viajero se dibuja entre las vacas según quién está más cerca: no se atraviesan)
+      const vacas = (c.vacas || []).slice().sort((p, q) => p.py - q.py); let hecho = !d.viajDibujar;
+      for (const vc of vacas) { if (!hecho && viaj && vc.py > viaj.cy) { d.viajDibujar(); hecho = true; } vacaVida(vc.px, vc.py, vc.s, vc.col, vc.d, tt, vc.f, noche, kNb); }
+      if (!hecho) d.viajDibujar(); d.viajDibujar = null;
       // los teros: caminan, picotean y se espantan si pasa alguien cerca
       if (!llueve || A.lluvia < 0.5) for (const te of d.teros) {
         const y = yAgua + (eH - yAgua) * te.v, s = eH * (0.018 + 0.05 * te.v), cerca = viaj && Math.abs(viaj.x - te.x0) < eW * 0.09 && Math.abs(viaj.v - te.v) < 0.18;
@@ -2294,7 +2306,7 @@
     const noche = 1 - kLuz, tt = anim ? t : 9000, yC = eH * 0.84;
     const carriles = [[yC - eH * 0.004, -1, 0.75], [yC + eH * 0.06, 1, 1]];
     for (let i = 0; i < 4; i++) {
-      const [y, sen, esc] = carriles[i % 2], tipo = i === 2 ? 2 : 1, vel = eW / (tipo === 2 ? 14000 : 9000), span = eW * 1.6;
+      const [y, sen, esc] = carriles[i % 2], tipo = i === 2 ? 2 : 1, vel = eW / 11000, span = eW * 1.6;   // todos a la misma velocidad en su carril: nunca se atraviesan
       let x = ((tt * vel + i * span * 0.37) % span) - eW * 0.3; if (sen < 0) x = eW - x;
       const largo = eW * [0.035, 0.055, 0.09][tipo] * esc, alto = eH * [0.05, 0.05, 0.075][tipo] * esc;
       vehiculoPuente(tipo, x, y, largo, alto, sen, colVida(COLORES_AUTOS[(i * 2 + 1) % COLORES_AUTOS.length], noche * 0.4, kNb), noche, kNb, T);
