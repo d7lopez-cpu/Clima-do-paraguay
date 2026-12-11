@@ -86,6 +86,14 @@ for (const [, ruta] of leer('css/estilos.css').matchAll(/url\("?([^")]+)"?\)/g))
 }
 console.log(`código: ${PARTES.length} archivos en js/, cargados en orden y guardados por el service worker`);
 
+// 9. Ninguna función de dibujo declarada dos veces con el mismo nombre en el mismo archivo (la segunda pisa a la primera sin avisar
+//    y la escena vieja termina dibujando otra cosa)
+for (const f of PARTES) {
+  const vistas = new Map();
+  leer(f).split('\n').forEach((l, i) => { const m = l.match(/^  function ([A-Za-z0-9_$]+)\s*\(/); if (!m) return;
+    if (vistas.has(m[1])) error(`${f}: la función "${m[1]}" está declarada dos veces (líneas ${vistas.get(m[1])} y ${i + 1})`); else vistas.set(m[1], i + 1); });
+}
+
 // Resultado
 if (errores.length) {
   console.error(`\n❌ ${errores.length} problema(s):\n- ` + errores.join('\n- '));

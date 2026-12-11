@@ -1466,7 +1466,7 @@
     'Juan E. O’Leary': olearyEsc,                         // la iglesia con el Cristo iluminado en la torre
     'Ñacunday': nacundayEsc,                               // el Salto Ñacunday
     'Naranjal': naranjalEsc,                               // la Municipalidad naranja y el fogón de la costilla
-    'Santa Rosa del Monday': mondayEsc,                    // el arco blanco de la entrada
+    'Santa Rosa del Monday': santaRosaMondayEsc,                    // el arco blanco de la entrada
     'San Alberto': sanAlbertoEsc,                          // el arco rojo con la cosechadora
     'Itakyry': itakyryEsc,                                 // las letras Rohayhu Itakyry y la guampa del tereré
     'Cambyretá': cambyretaEsc,                             // la costanera sobre el Paraná
@@ -6768,7 +6768,7 @@
     g.strokeStyle = claro(tronco, 0.2); g.lineWidth = Math.max(0.4, alto * 0.008); g.beginPath(); g.moveTo(px - alto * 0.008, base); g.quadraticCurveTo(px + alto * (inc * 0.3 + 0.012), base - alto * 0.55, tx - alto * 0.006, ty); g.stroke();
     palmaLlena(g, tx, ty, alto * 0.26, hoja);
   }
-  function banderinesHito(g, x1, y1, x2, y2, comba, n, h, noche, kNb, T) {   // una tira de banderines de fiesta (papales y paraguayos) colgada entre dos puntos
+  function banderinesTira(g, x1, y1, x2, y2, comba, n, h, noche, kNb, T) {   // una tira de banderines de fiesta (papales y paraguayos) colgada entre dos puntos
     const cols = ['#f2d23a', '#f4f2ea', '#d52b1e', '#2a5ab8', '#f4f2ea'];
     g.strokeStyle = colHito('#6a6a6a', noche, kNb, T, 0.05, 0.3); g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + comba * 2, x2, y2); g.stroke();
     for (let i = 1; i < n; i++) { const u = i / n, px = (1 - u) * (1 - u) * x1 + 2 * u * (1 - u) * (x1 + x2) / 2 + u * u * x2, py = (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * ((y1 + y2) / 2 + comba * 2) + u * u * y2, s = h * 0.03;
@@ -6805,9 +6805,9 @@
     // las palmeras altas, delante y detrás del frente
     for (const [dx, k, inc] of [[-0.58, 1.15, -0.04], [-0.36, 1.05, 0.02], [0.33, 1.1, 0.03], [0.55, 1.0, -0.02], [0.8, 0.85, 0.05]]) palmaAltaHito(g, x + h * dx, base + h * 0.01, h * k, tn.palma, tn.penacho, inc);
     // los banderines, del frente a las palmeras
-    banderinesHito(g, x - h * 0.36, base - h * 0.9, x - h * 0.02, yF + h * 0.02, h * 0.04, 8, h, noche, kNb, T);
-    banderinesHito(g, x + h * 0.02, yF + h * 0.02, x + h * 0.33, base - h * 0.95, h * 0.04, 8, h, noche, kNb, T);
-    banderinesHito(g, x - h * 0.58, base - h * 0.95, x + h * 0.55, base - h * 0.88, h * 0.08, 16, h, noche, kNb, T);
+    banderinesTira(g, x - h * 0.36, base - h * 0.9, x - h * 0.02, yF + h * 0.02, h * 0.04, 8, h, noche, kNb, T);
+    banderinesTira(g, x + h * 0.02, yF + h * 0.02, x + h * 0.33, base - h * 0.95, h * 0.04, 8, h, noche, kNb, T);
+    banderinesTira(g, x - h * 0.58, base - h * 0.95, x + h * 0.55, base - h * 0.88, h * 0.08, 16, h, noche, kNb, T);
     // el camino de ladrillo con los canteros de borde de ladrillo y flores
     for (const s of [-1, 1]) { rect(x + s * h * 0.14 - (s < 0 ? h * 0.3 : 0), base + h * 0.005, h * 0.3, h * 0.03, ladr);
       const R = semilla(s < 0 ? 473 : 474); for (let k = 0; k < 9; k++) { g.fillStyle = colHito(['#d8344a', '#f2c230', '#f07a2a', '#e8559f'][k % 4], noche, kNb, T, 0.1, 0.5); g.beginPath(); g.arc(x + s * h * (0.17 + R() * 0.25), base - h * 0.005, h * 0.012, 0, 6.283); g.fill(); } }
@@ -7338,7 +7338,7 @@
     for (let px = x1; px < x2; px += h * (0.05 + R() * 0.05)) { const r = h * (0.02 + R() * 0.02); g.fillStyle = R() < 0.5 ? hoja : claro(hoja, 0.1); g.beginPath(); g.ellipse(px, y + (R() - 0.5) * h * 0.02, r * 1.4, r * 0.7, 0, 0, 6.283); g.fill();
       if (R() < 0.25) { g.fillStyle = colHito('#b090d8', noche, kNb, T, 0.08, 0.45); g.beginPath(); g.arc(px, y - r * 0.6, h * 0.008, 0, 6.283); g.fill(); } }
   }
-  function canoaHito(g, px, py, L, h, madera, figura) {             // la canoa de madera, con el pescador sentado
+  function canoaPesca(g, px, py, L, h, madera, figura) {             // la canoa de madera, con el pescador sentado
     g.fillStyle = madera; g.beginPath(); g.moveTo(px - L / 2, py - L * 0.06); g.quadraticCurveTo(px, py + L * 0.1, px + L / 2, py - L * 0.06); g.lineTo(px + L * 0.44, py - L * 0.02); g.quadraticCurveTo(px, py + L * 0.04, px - L * 0.44, py - L * 0.02); g.closePath(); g.fill();
     if (figura) { g.fillStyle = figura; g.fillRect(px - L * 0.04, py - L * 0.2, L * 0.08, L * 0.16); g.beginPath(); g.arc(px, py - L * 0.24, L * 0.045, 0, 6.283); g.fill(); g.strokeStyle = figura; g.lineWidth = Math.max(0.4, L * 0.015); g.beginPath(); g.moveTo(px + L * 0.04, py - L * 0.14); g.lineTo(px + L * 0.3, py - L * 0.36); g.stroke(); }
   }
@@ -7387,7 +7387,7 @@
     const R = semilla(652), pasto = colHito('#6a9a4a', noche, kNb, T, 0.1, 0.45); g.strokeStyle = pasto; g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); for (let px = x + h * 1.05; px < x + h * 1.9; px += h * 0.02) { g.moveTo(px, yR); g.lineTo(px + (R() - 0.5) * h * 0.05, yR - h * (0.12 + R() * 0.12)); } g.stroke();
     montecitoHito(g, x + h * 1.3, x + h * 1.9, yR - h * 0.02, h, tn, 653, 0.45);
     camalotesHito(g, x + h * 0.55, x + h * 1.2, yR + h * 0.02, h, 654, noche, kNb, T); camalotesHito(g, x - h * 0.3, x + h * 0.05, yR + h * 0.05, h, 655, noche, kNb, T);
-    canoaHito(g, x + h * 0.3, yR + h * 0.04, h * 0.28, h, madera, figura);
+    canoaPesca(g, x + h * 0.3, yR + h * 0.04, h * 0.28, h, madera, figura);
   }
 
   // --- Mayor José J. Martínez: la iglesia amarilla de frente curvo con la cruz dorada de rayos, la puerta en arco y las ventanas, y el alto
@@ -7520,9 +7520,9 @@
     // el murete blanco del frente
     for (const s of [-1, 1]) rect(x + s * h * 0.12 - (s < 0 ? h * 0.48 : 0), base - h * 0.06, h * 0.48, h * 0.07, blanco);
     // las tiras de banderines
-    banderinesHito(g, x - h * 0.85, base - h * 0.55, x - h * 0.02, yT + h * 0.04, h * 0.04, 10, h, noche, kNb, T);
-    banderinesHito(g, x + h * 0.02, yT + h * 0.04, x + h * 0.85, base - h * 0.5, h * 0.04, 10, h, noche, kNb, T);
-    banderinesHito(g, x - h * 0.6, yF - h * 0.04, x + h * 0.6, yF - h * 0.04, h * 0.02, 14, h, noche, kNb, T);
+    banderinesTira(g, x - h * 0.85, base - h * 0.55, x - h * 0.02, yT + h * 0.04, h * 0.04, 10, h, noche, kNb, T);
+    banderinesTira(g, x + h * 0.02, yT + h * 0.04, x + h * 0.85, base - h * 0.5, h * 0.04, 10, h, noche, kNb, T);
+    banderinesTira(g, x - h * 0.6, yF - h * 0.04, x + h * 0.6, yF - h * 0.04, h * 0.02, 14, h, noche, kNb, T);
   }
 
   // --- San Juan Bautista de Ñeembucú: la iglesia amarilla con las pilastras, el arco de la puerta, el letrero y la torre de cúpula con su
@@ -8623,8 +8623,8 @@
 
   // --- Santa Rosa del Monday: la entrada sobre la ruta: el arco blanco de caños con los carteles verdes de bienvenida y de distancias,
   // la banquina de tierra colorada, el tanque de agua y, como los colonos gaúchos la hicieron «capital de la soja», sojales y silos ---
-  function mondayEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('monday', 1.1, 0.95, 1.9, t, anim, kLuz, kNb, T, yAgua, armarMonday); }
-  function armarMonday(g, x, base, h, noche, kNb, T, yAgua) {
+  function santaRosaMondayEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('srmonday', 1.1, 0.95, 1.9, t, anim, kLuz, kNb, T, yAgua, armarSantaRosaMonday); }
+  function armarSantaRosaMonday(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect } = herrHito(g, h);
     const blanco = colHito('#f2f2ee', noche, kNb, T, 0.05, 0.35), verdeC = colHito('#1f6a44', noche, kNb, T, 0.03, 0.2), tierra = colHito('#b8542a', noche, kNb, T, 0.08, 0.4), asf = colHito('#55585c', noche, kNb, T, 0.05, 0.3);
     const soja = colHito('#7aa84a', noche, kNb, T, 0.1, 0.45), sojaO = colHito('#56803a', noche, kNb, T, 0.1, 0.45), plata = lejosHito('#d0d4d6', noche, kNb, T, 0.3), poste = colHito('#6a6a66', noche, kNb, T, 0.08, 0.4), letra = noche > 0.3 ? '#fff6d8' : '#f4f6f2';
