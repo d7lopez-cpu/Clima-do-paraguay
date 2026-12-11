@@ -7651,8 +7651,8 @@
     const lx = x + h * 0.95, ly = base - h * 0.1;
     rect(lx - h * 0.6, ly, h * 1.2, h * 0.1, basL);
     textoHito(g, 'DESMOCHADOS', lx, ly - h * 0.08, h * 1.15, h * 0.17, letra, 900);
-    textoHito(g, 'YO', lx - h * 0.22, ly - h * 0.26, h * 0.18, h * 0.16, rojoL, 900);
-    g.fillStyle = rojoL; g.beginPath(); const hx = lx + h * 0.04, hy = ly - h * 0.3, r = h * 0.055; g.moveTo(hx, hy + r * 2.2); g.bezierCurveTo(hx - r * 2.4, hy + r * 0.6, hx - r * 1.4, hy - r * 1.4, hx, hy - r * 0.2); g.bezierCurveTo(hx + r * 1.4, hy - r * 1.4, hx + r * 2.4, hy + r * 0.6, hx, hy + r * 2.2); g.fill();
+    textoHito(g, 'YO', lx - h * 0.22, ly - h * 0.2, h * 0.18, h * 0.16, rojoL, 900);
+    g.fillStyle = rojoL; g.beginPath(); const hx = lx + h * 0.04, hy = ly - h * 0.262, r = h * 0.055; g.moveTo(hx, hy + r * 2.2); g.bezierCurveTo(hx - r * 2.4, hy + r * 0.6, hx - r * 1.4, hy - r * 1.4, hx, hy - r * 0.2); g.bezierCurveTo(hx + r * 1.4, hy - r * 1.4, hx + r * 2.4, hy + r * 0.6, hx, hy + r * 2.2); g.fill();
     g.fillStyle = colHito('#6a3a24', noche, kNb, T, 0.04, 0.3); g.beginPath(); g.ellipse(hx + r * 0.3, hy + r * 0.4, r * 0.9, r * 0.55, -0.15, 0, 6.283); g.fill(); g.beginPath(); g.arc(hx - r * 0.25, hy - r * 0.05, r * 0.18, 0, 6.283); g.fill();   // el carpincho
     if (noche > 0.3) { halo(g, lx, ly - h * 0.1, h * 0.4, 0.3 * noche, '120,210,255'); halo(g, hx, hy, h * 0.15, 0.35 * noche, '255,80,110'); }
     for (const s of [-1, 1]) { const bx = lx + s * h * 0.72, n = colHito('#2a2a2a', noche, kNb, T, 0.04, 0.25), m = colHito('#9a6a3a', noche, kNb, T, 0.06, 0.35); rect(bx - h * 0.08, base - h * 0.06, h * 0.16, h * 0.015, m); rect(bx - h * 0.08, base - h * 0.11, h * 0.16, h * 0.012, m); rect(bx - h * 0.07, base - h * 0.06, h * 0.01, h * 0.06, n); rect(bx + h * 0.06, base - h * 0.06, h * 0.01, h * 0.06, n); }
@@ -8451,10 +8451,13 @@
     textoHito(g, 'Tapeguahe   Porãite', x, base - h * 0.08, h * 1.0, h * 0.07, colHito('#f0e6d0', noche, kNb, T, 0.04, 0.25), 700, 'italic');
     for (const s of [-1, 1]) { const bx = x + s * h * 0.55; rect(bx - h * 0.18, base - h * 0.06, h * 0.36, h * 0.02, madera); rect(bx - h * 0.18, base - h * 0.12, h * 0.36, h * 0.015, madera); rect(bx - h * 0.17, base - h * 0.04, h * 0.015, h * 0.05, colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25)); rect(bx + h * 0.155, base - h * 0.04, h * 0.015, h * 0.05, colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25)); }
     // las letras y el corazón
+    rect(x - h * 0.52, base - h * 0.6, h * 0.018, h * 0.46, poste); rect(x + h * 0.53, base - h * 0.74, h * 0.018, h * 0.6, poste);   // los caños que sostienen el panel y la estrella
     const yL = base - h * 0.27; textoHito(g, 'DR B  TTRELL', x + h * 0.012, yL + h * 0.012, h * 1.6, h * 0.24, sombra, 900); textoHito(g, 'DR B  TTRELL', x, yL, h * 1.6, h * 0.24, blanco, 900);
-    corazonHito(g, x - h * 0.14, yL - h * 0.09, h * 0.065, rojo);
-    textoHito(g, '¡Ha', x - h * 0.35, yL - h * 0.24, h * 0.22, h * 0.13, rojo, 700, 'italic'); textoHito(g, 'che valle!', x + h * 0.08, yL - h * 0.26, h * 0.5, h * 0.13, azul, 700, 'italic');
-    g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); const sx = x + h * 0.55, sy = yL - h * 0.33, r1 = h * 0.15, r2 = h * 0.06; for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? r2 : r1; k ? g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r) : g.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.stroke();
+    corazonHito(g, x - h * 0.14, yL - h * 0.05, h * 0.065, rojo);
+    // «¡Ha che valle!» va en un panel atornillado a dos caños que bajan hasta la base (detrás de las letras)
+    rect(x - h * 0.56, yL - h * 0.33, h * 1.14, h * 0.15, blanco); g.strokeStyle = poste; g.lineWidth = Math.max(0.4, h * 0.008); g.strokeRect(x - h * 0.56, yL - h * 0.33, h * 1.14, h * 0.15);
+    textoHito(g, '¡Ha', x - h * 0.35, yL - h * 0.255, h * 0.22, h * 0.12, rojo, 700, 'italic'); textoHito(g, 'che valle!', x + h * 0.15, yL - h * 0.255, h * 0.6, h * 0.12, azul, 700, 'italic');
+    g.strokeStyle = blanco; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); const sx = x + h * 0.54, sy = yL - h * 0.47, r1 = h * 0.08, r2 = h * 0.033; for (let k = 0; k <= 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? r2 : r1; k ? g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r) : g.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.stroke();
     if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
   }
 
@@ -8542,7 +8545,7 @@
     rect(x + h * 0.1, base - h * 0.95, h * 0.022, h * 0.95, colHito('#8a7a6a', noche, kNb, T, 0.06, 0.35)); rect(x + h * 0.03, base - h * 0.9, h * 0.16, h * 0.012, colHito('#8a7a6a', noche, kNb, T, 0.06, 0.35));
     // las letras «YO ♥ ÑUMI»
     const yL = base - h * 0.12, L = [['Y', '#3a9ad0'], ['O', '#3a9ad0'], ['♥', '#e0342a'], ['Ñ', '#e88a2a'], ['U', '#3aa04a'], ['M', '#e0342a'], ['I', '#f2c230']];
-    L.forEach(([l, col], k) => { const px = x - h * 0.78 + k * h * 0.26; if (l === '♥') corazonHito(g, px, yL - h * 0.15, h * 0.08, c(col)); else { textoHito(g, l, px + h * 0.014, yL + h * 0.01, (l === "I" ? h * 0.07 : h * 0.23), h * 0.34, colHito('#5a5a60', noche, kNb, T, 0.05, 0.3), 900); textoHito(g, l, px, yL, (l === "I" ? h * 0.07 : h * 0.23), h * 0.34, c(col), 900); } });
+    L.forEach(([l, col], k) => { const px = x - h * 0.78 + k * h * 0.26; if (l === '♥') corazonPie(g, px, yL + h * 0.12, h * 0.075, c(col)); else { textoHito(g, l, px + h * 0.014, yL + h * 0.01, (l === "I" ? h * 0.07 : h * 0.23), h * 0.34, colHito('#5a5a60', noche, kNb, T, 0.05, 0.3), 900); textoHito(g, l, px, yL, (l === "I" ? h * 0.07 : h * 0.23), h * 0.34, c(col), 900); } });
     if (noche > 0.3) halo(g, x, yL, h * 0.5, 0.25 * noche, '255,240,220');
   }
 
@@ -9058,7 +9061,7 @@
 
   // ===== Tanda San Pedro (11 de diciembre, a partir de las fotos que mandó Douglas) =====
   function letrasSueltas(g, letras, x0, paso, yL, w, a, sombra, noche) {   // letras sueltas de colores con su sombra; '♥' dibuja un corazón
-    letras.forEach(([l, col], k) => { const px = x0 + k * paso; if (l === ' ') return; if (l === '♥') { corazonHito(g, px, yL - a * 0.42, a * 0.2, col); return; }
+    letras.forEach(([l, col], k) => { const px = x0 + k * paso; if (l === ' ') return; if (l === '♥') { corazonPie(g, px, yL + a * 0.36, a * 0.2, col); return; }
       const ww = 'IÍ1'.includes(l) ? w * 0.32 : w; textoHito(g, l, px + a * 0.04, yL + a * 0.03, ww, a, sombra, 900); textoHito(g, l, px, yL, ww, a, col, 900); });
   }
   function sesamoHito(g, x1, x2, base, h, noche, kNb, T, n) {   // el sesamal: matas altas y finas con las florcitas blancas
@@ -9113,8 +9116,8 @@
     for (const s of [-1, 1]) rect(mx + s * h * 0.15 - h * 0.03, base - h * 0.05, h * 0.06, h * 0.05, negro);
     // las letras con el corazón
     rect(x - h * 0.55, base - h * 0.03, h * 1.0, h * 0.03, colHito('#d8d4cc', noche, kNb, T, 0.08, 0.4));
-    letrasSueltas(g, [['L', blanco], ['I', blanco], ['M', blanco], ['A', blanco], ['♥', rojo]], x - h * 0.45, h * 0.21, base - h * 0.17, h * 0.19, h * 0.28, sombra, noche);
-    rect(x - h * 0.55, base - h * 0.4, h * 0.25, h * 0.06, colHito('#2a4aa0', noche, kNb, T, 0.05, 0.3)); textoHito(g, 'YO', x - h * 0.425, base - h * 0.37, h * 0.1, h * 0.04, blanco, 900);
+    letrasSueltas(g, [['L', blanco], ['I', blanco], ['M', blanco], ['A', blanco], ['♥', rojo]], x - h * 0.45, h * 0.21, base - h * 0.13, h * 0.19, h * 0.28, sombra, noche);
+    rect(x - h * 0.55, base - h * 0.29, h * 0.25, h * 0.06, colHito('#2a4aa0', noche, kNb, T, 0.05, 0.3)); textoHito(g, 'YO', x - h * 0.425, base - h * 0.26, h * 0.1, h * 0.04, blanco, 900);
     if (noche > 0.3) halo(g, x - h * 0.1, base - h * 0.17, h * 0.45, 0.25 * noche, '255,240,220');
   }
 
@@ -9163,9 +9166,10 @@
     g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 0.9, base + h * 0.06); g.lineTo(x - h * 0.2, base - h * 0.03); g.lineTo(x + h * 0.4, base - h * 0.03); g.lineTo(x + h * 1.3, base + h * 0.06); g.closePath(); g.fill();
     // las letras con el corazón y el «che táva»
     rect(x - h * 0.75, base - h * 0.04, h * 1.4, h * 0.04, colHito('#d8d4cc', noche, kNb, T, 0.08, 0.4));
-    corazonHito(g, x - h * 0.65, base - h * 0.24, h * 0.06, rojo);
+    corazonPie(g, x - h * 0.65, base - h * 0.064, h * 0.055, rojo);
     letrasSueltas(g, [...'TACUATÍ'].map(l => [l, blanco]), x - h * 0.45, h * 0.15, base - h * 0.15, h * 0.13, h * 0.24, sombra, noche);
-    textoHito(g, 'che táva', x + h * 0.15, base - h * 0.32, h * 0.3, h * 0.07, blanco, 700, 'italic');
+    for (const s of [-1, 1]) rect(x + h * (0.66 + s * 0.12) - h * 0.006, base - h * 0.08, h * 0.012, h * 0.08, sombra);
+    rect(x + h * 0.5, base - h * 0.15, h * 0.32, h * 0.08, colHito('#3a5a3a', noche, kNb, T, 0.05, 0.3)); textoHito(g, 'che táva', x + h * 0.66, base - h * 0.11, h * 0.26, h * 0.06, blanco, 700, 'italic');
     if (noche > 0.3) halo(g, x, base - h * 0.15, h * 0.5, 0.25 * noche, '255,240,220');
   }
 
@@ -9226,7 +9230,7 @@
     rect(x - h * 0.92, yM - h * 0.03, h * 1.84, h * 0.04, colHito('#6a5a48', noche, kNb, T, 0.08, 0.4));
     textoHito(g, 'CIUDAD DE LA PIÑA Y LA BANANA', x + h * 0.25, base - h * 0.1, h * 1.0, h * 0.045, amar, 800);
     // las letras sobresalientes
-    letrasSueltas(g, [['Y', azul], ['O', azul]], x - h * 0.78, h * 0.15, yM + h * 0.06, h * 0.14, h * 0.3, sombra, noche); corazonHito(g, x - h * 0.38, yM - h * 0.08, h * 0.07, rojo);
+    letrasSueltas(g, [['Y', azul], ['O', azul]], x - h * 0.78, h * 0.15, yM + h * 0.06, h * 0.14, h * 0.3, sombra, noche); corazonHito(g, x - h * 0.38, yM + h * 0.0, h * 0.07, rojo);
     letrasSueltas(g, [...'GUAJAYVI'].map(l => [l, blanco]), x - h * 0.2, h * 0.14, yM + h * 0.06, h * 0.13, h * 0.3, sombra, noche);
     // el cantero redondo con la bananerita y las piñas
     const cx = x - h * 1.2; g.fillStyle = blanco; g.beginPath(); g.ellipse(cx, base - h * 0.02, h * 0.16, h * 0.05, 0, 0, 6.283); g.fill(); bananera(cx, base - h * 0.04, h * 0.35); piña(cx - h * 0.09, base - h * 0.03); piña(cx + h * 0.09, base - h * 0.03);
@@ -9323,9 +9327,10 @@
     // los cántaros sobre las piedras
     for (const [d, r] of [[-1.3, 0.05], [-1.2, 0.04], [1.08, 0.045]]) { const cx = x + h * d; g.fillStyle = colHito('#5a5450', noche, kNb, T, 0.08, 0.4); g.beginPath(); g.ellipse(cx, base - h * 0.03, h * 0.07, h * 0.03, 0, 0, 6.283); g.fill(); g.fillStyle = barro; g.beginPath(); g.ellipse(cx, base - h * 0.03 - h * r * 1.2, h * r, h * r * 1.1, 0, 0, 6.283); g.fill(); rect(cx - h * r * 0.4, base - h * 0.03 - h * r * 2.5, h * r * 0.8, h * r * 0.4, barro); }
     // las letras
-    letrasSueltas(g, [['Y', blanco], ['O', blanco]], x - h * 0.62, h * 0.14, base - h * 0.15, h * 0.13, h * 0.28, sombra, noche); corazonHito(g, x - h * 0.25, base - h * 0.3, h * 0.08, rojo);
+    for (const s of [-1, 1]) rect(x + h * (0.35 + s * 0.13) - h * 0.007, base - h * 0.37, h * 0.014, h * 0.32, colHito('#8a8a90', noche, kNb, T, 0.06, 0.35));
+    rect(x + h * 0.17, base - h * 0.42, h * 0.36, h * 0.09, blanco); textoHito(g, 'General', x + h * 0.35, base - h * 0.375, h * 0.3, h * 0.07, rojo, 700, 'italic');
+    letrasSueltas(g, [['Y', blanco], ['O', blanco]], x - h * 0.62, h * 0.14, base - h * 0.15, h * 0.13, h * 0.28, sombra, noche); corazonPie(g, x - h * 0.25, base - h * 0.05, h * 0.06, rojo);
     letrasSueltas(g, [...'RESQUIN'].map(l => [l, rojo]), x - h * 0.02, h * 0.15, base - h * 0.15, h * 0.14, h * 0.28, sombra, noche);
-    textoHito(g, 'General', x + h * 0.35, base - h * 0.37, h * 0.3, h * 0.08, rojo, 700, 'italic');
     if (noche > 0.3) halo(g, x, base - h * 0.15, h * 0.5, 0.25 * noche, '255,240,220');
   }
 
@@ -9417,8 +9422,8 @@
     rect(x - h * 0.4, base - h * 0.95, h * 0.012, h * 0.95, poste);
     // la base roja y las letras
     rect(x - h * 0.85, base - h * 0.08, h * 1.7, h * 0.08, rojo); rect(x - h * 0.85, base - h * 0.08, h * 1.7, h * 0.015, claro(rojo, 0.2));
-    letrasSueltas(g, [['Y', blanco], ['O', blanco]], x - h * 0.8, h * 0.11, base - h * 0.2, h * 0.1, h * 0.22, sombra, noche); corazonHito(g, x - h * 0.47, base - h * 0.36, h * 0.075, rojo);
-    letrasSueltas(g, [...'SAN VICENTE'].map(l => [l, blanco]), x - h * 0.3, h * 0.11, base - h * 0.2, h * 0.1, h * 0.26, sombra, noche);
+    letrasSueltas(g, [['Y', blanco], ['O', blanco]], x - h * 0.8, h * 0.11, base - h * 0.159, h * 0.1, h * 0.22, sombra, noche); corazonPie(g, x - h * 0.47, base - h * 0.08, h * 0.055, rojo);
+    letrasSueltas(g, [...'SAN VICENTE'].map(l => [l, blanco]), x - h * 0.3, h * 0.11, base - h * 0.174, h * 0.1, h * 0.26, sombra, noche);
     // el cartel «PANCHOLO»
     const px = x + h * 0.45, py = base - h * 0.5; rect(px - h * 0.32, py - h * 0.07, h * 0.64, h * 0.14, rojo); g.strokeStyle = blanco; g.lineWidth = Math.max(0.4, h * 0.008); g.strokeRect(px - h * 0.3, py - h * 0.055, h * 0.6, h * 0.11); textoHito(g, 'PANCHOLO', px, py, h * 0.5, h * 0.09, blanco, 900);
     for (const s of [-1, 1]) rect(px + s * h * 0.25 - h * 0.008, py + h * 0.07, h * 0.016, base - h * 0.08 - py - h * 0.07, poste);
@@ -9638,9 +9643,9 @@
     const a = x - h * 1.2, b = x + h * 0.4;
     rect(a, base - h * 0.06, (b - a) * 0.6, h * 0.025, verde); rect(a + (b - a) * 0.6, base - h * 0.06, (b - a) * 0.4, h * 0.025, amarillo);
     for (const u of [0, 0.3, 0.6, 0.8, 1]) rect(a + (b - a) * u - h * 0.01, base - h * 0.06, h * 0.02, h * 0.06, u < 0.6 ? verde : amarillo);
-    textoHito(g, 'CHE', a + h * 0.22, base - h * 0.17, h * 0.4, h * 0.2, blanco, 800);
-    { const cx = a + h * 0.58, cy = base - h * 0.2, s = h * 0.09; g.fillStyle = rojo; g.beginPath(); g.moveTo(cx, cy + s); g.bezierCurveTo(cx - s * 1.6, cy - s * 0.2, cx - s * 0.6, cy - s * 1.4, cx, cy - s * 0.5); g.bezierCurveTo(cx + s * 0.6, cy - s * 1.4, cx + s * 1.6, cy - s * 0.2, cx, cy + s); g.fill(); }
-    textoHito(g, 'YATAITY', a + h * 1.15, base - h * 0.17, h * 0.85, h * 0.2, blanco, 800);
+    textoHito(g, 'CHE', a + h * 0.22, base - h * 0.132, h * 0.4, h * 0.2, blanco, 800);
+    { const cx = a + h * 0.58, cy = base - h * 0.15, s = h * 0.09; g.fillStyle = rojo; g.beginPath(); g.moveTo(cx, cy + s); g.bezierCurveTo(cx - s * 1.6, cy - s * 0.2, cx - s * 0.6, cy - s * 1.4, cx, cy - s * 0.5); g.bezierCurveTo(cx + s * 0.6, cy - s * 1.4, cx + s * 1.6, cy - s * 0.2, cx, cy + s); g.fill(); }
+    textoHito(g, 'YATAITY', a + h * 1.15, base - h * 0.132, h * 0.85, h * 0.2, blanco, 800);
     // el portal: los dos pilares de ladrillo y el letrero verde
     const p1 = x + h * 0.6, p2 = x + h * 1.25, yP = base - h * 0.55;
     for (const px of [p1, p2]) { rect(px - h * 0.05, yP, h * 0.1, base - yP, lad); g.fillStyle = oscuro(lad, 0.15); for (let yy = yP + h * 0.03; yy < base; yy += h * 0.03) g.fillRect(px - h * 0.05, yy, h * 0.1, Math.max(0.3, h * 0.003)); }
@@ -10811,6 +10816,9 @@
     g.beginPath(); g.moveTo(hx, hy + r * 2.1); g.bezierCurveTo(hx - r * 2.4, hy + r * 0.6, hx - r * 1.4, hy - r * 1.5, hx, hy - r * 0.2); g.bezierCurveTo(hx + r * 1.4, hy - r * 1.5, hx + r * 2.4, hy + r * 0.6, hx, hy + r * 2.1);
     if (hueco) { g.strokeStyle = col; g.lineWidth = Math.max(0.6, r * 0.35); g.stroke(); } else { g.fillStyle = col; g.fill(); }
   }
+  function corazonPie(g, hx, yPie, r, col) {                          // un corazón de letrero parado sobre su pie (nada flota): la punta apoya en un taco
+    g.fillStyle = oscuro(col, 0.3); g.fillRect(hx - r * 0.35, yPie - r * 0.4, r * 0.7, r * 0.4); corazonHito(g, hx, yPie - r * 2.45, r, col);
+  }
   function arbolesHito(g, x1, x2, base, h, T, n, alto = 0.5, filas = 7) { copasPerfil(g, x1, x2, px => base - h * (alto + 0.1 * Math.sin(px * 0.13) + 0.04 * Math.sin(px * 0.41)), h, T, n, base, filas); }
 
   // --- Edelira: la plaza Pioneros de Edelira, en el km 65 de la ruta: las letras de colores «EDELIRA 65» sobre la base de ladrillo con su
@@ -11181,11 +11189,12 @@
     rect(x - h * 0.11, base - h * 0.95, h * 0.18, h * 0.12, nar); rect(x + h * 0.61, base - h * 0.95, h * 0.18, h * 0.12, colHito('#f4f4f4', noche, kNb, T, 0.05, 0.35));
     // las letras
     rect(x - h * 0.05, base - h * 0.13, h * 0.95, h * 0.11, oscuroB); textoHito(g, 'del Aguaray', x + h * 0.45, base - h * 0.075, h * 0.8, h * 0.08, blanco, 700);
-    textoHito(g, 'YO', x - h * 0.72 + h * 0.012, base - h * 0.17 + h * 0.01, h * 0.3, h * 0.28, sombra, 900); textoHito(g, 'YO', x - h * 0.72, base - h * 0.17, h * 0.3, h * 0.28, blanco, 900);
-    corazonHito(g, x - h * 0.33, base - h * 0.3, h * 0.1, rojo); textoHito(g, 'amo', x - h * 0.33, base - h * 0.2, h * 0.14, h * 0.06, blanco, 700, 'italic');
-    textoHito(g, 'Santa Rosa', x + h * 0.43, base - h * 0.24, h * 0.9, h * 0.18, verde, 800);
-    // la paloma blanca sobre el corazón
-    g.fillStyle = blanco; g.beginPath(); g.ellipse(x - h * 0.33, base - h * 0.5, h * 0.05, h * 0.025, 0, 0, 6.283); g.fill(); g.beginPath(); g.moveTo(x - h * 0.35, base - h * 0.5); g.lineTo(x - h * 0.48, base - h * 0.6); g.lineTo(x - h * 0.3, base - h * 0.52); g.moveTo(x - h * 0.31, base - h * 0.5); g.lineTo(x - h * 0.18, base - h * 0.6); g.lineTo(x - h * 0.34, base - h * 0.52); g.fill();
+    textoHito(g, 'YO', x - h * 0.72 + h * 0.012, base - h * 0.12 + h * 0.01, h * 0.3, h * 0.28, sombra, 900); textoHito(g, 'YO', x - h * 0.72, base - h * 0.12, h * 0.3, h * 0.28, blanco, 900);
+    corazonPie(g, x - h * 0.33, base - h * 0.02, h * 0.1, rojo); textoHito(g, 'amo', x - h * 0.33, base - h * 0.17, h * 0.14, h * 0.06, blanco, 700, 'italic');
+    textoHito(g, 'Santa Rosa', x + h * 0.43, base - h * 0.195, h * 0.9, h * 0.18, verde, 800);
+    // la paloma blanca, posada arriba del corazón
+    g.save(); g.translate(0, h * 0.11);
+    g.fillStyle = blanco; g.beginPath(); g.ellipse(x - h * 0.33, base - h * 0.5, h * 0.05, h * 0.025, 0, 0, 6.283); g.fill(); g.beginPath(); g.moveTo(x - h * 0.35, base - h * 0.5); g.lineTo(x - h * 0.48, base - h * 0.6); g.lineTo(x - h * 0.3, base - h * 0.52); g.moveTo(x - h * 0.31, base - h * 0.5); g.lineTo(x - h * 0.18, base - h * 0.6); g.lineTo(x - h * 0.34, base - h * 0.52); g.fill(); g.restore();
   }
 
   // --- Choré: las letras grandes «CHORE», verdes con la base amarilla, el corazón rojo y «ROHAYHU», sobre la tierra colorada y entre los
@@ -11199,10 +11208,10 @@
     arbolesHito(g, x - h * 1.1, x + h * 1.9, base - h * 0.12, h, T, 851, 0.5, 4);
     g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 1.4, base + h * 0.2); g.quadraticCurveTo(x - h * 1.1, base - h * 0.04, x - h * 0.6, base - h * 0.06); g.lineTo(x + h * 1.2, base - h * 0.06); g.quadraticCurveTo(x + h * 1.6, base + h * 0.05, x + h * 1.8, base + h * 0.2); g.closePath(); g.fill();
     // CHORE: verde arriba, amarillo abajo
-    ['C', 'H', 'O', 'R', 'E'].forEach((l, i) => { const cx = x - h * 1.0 + i * h * 0.24, cy = base - h * 0.24;
+    ['C', 'H', 'O', 'R', 'E'].forEach((l, i) => { const cx = x - h * 1.0 + i * h * 0.24, cy = base - h * 0.21;
       textoHito(g, l, cx + h * 0.015, cy + h * 0.012, h * 0.22, h * 0.4, verdeO, 900); textoHito(g, l, cx, cy, h * 0.22, h * 0.4, verde, 900);
       g.save(); g.beginPath(); g.rect(cx - h * 0.15, cy + h * 0.06, h * 0.3, h * 0.2); g.clip(); textoHito(g, l, cx, cy, h * 0.22, h * 0.4, amar, 900); g.restore(); });
-    corazonHito(g, x + h * 0.32, base - h * 0.4, h * 0.08, rojo);
+    corazonPie(g, x + h * 0.165, base - h * 0.06, h * 0.06, rojo);
     ['R', 'O', 'H', 'A', 'Y', 'H', 'U'].forEach((l, i) => { const cx = x + h * 0.32 + i * h * 0.15, cy = base - h * 0.1; textoHito(g, l, cx + h * 0.01, cy + h * 0.008, h * 0.12, h * 0.2, oscuro(amar, 0.3), 900); textoHito(g, l, cx, cy, h * 0.12, h * 0.2, amar, 900); });
   }
 
