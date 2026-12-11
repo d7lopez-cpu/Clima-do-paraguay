@@ -10087,31 +10087,56 @@
   function irunaEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('iruna', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarIruna); }
   function armarIruna(g, x, base, h, noche, kNb, T, yAgua) {
     const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
-    const blanco = noche > 0.3 ? '#fff6e4' : colHito('#f6f6f2', noche, kNb, T, 0.04, 0.25), rojo = colHito('#d02a2a', noche, kNb, T, 0.04, 0.25), verde = colHito('#1e7a3a', noche, kNb, T, 0.04, 0.25), poste = colHito('#5a4a3a', noche, kNb, T, 0.06, 0.35), gris = colHito('#9a9aa0', noche, kNb, T, 0.06, 0.35), naranja = colHito('#f29a1e', noche, kNb, T, 0.04, 0.25), madera = colHito('#8a6a44', noche, kNb, T, 0.06, 0.35);
+    const blanco = noche > 0.3 ? '#fff6e4' : colHito('#f8f8f4', noche, kNb, T, 0.04, 0.25), rojo = colHito('#d42a2a', noche, kNb, T, 0.04, 0.25), verde = colHito('#1e7a3a', noche, kNb, T, 0.04, 0.25), metal = colHito('#7a7a80', noche, kNb, T, 0.06, 0.35), metalO = oscuro(metal, 0.25), gris = colHito('#9a9aa0', noche, kNb, T, 0.06, 0.35), naranja = colHito('#f29a1e', noche, kNb, T, 0.04, 0.25), madera = colHito('#8a6a44', noche, kNb, T, 0.06, 0.35), negro = colHito('#1e1e22', noche, kNb, T, 0.04, 0.25), piel = colHito('#b88060', noche, kNb, T, 0.05, 0.3);
     if (noche > 0.05) halo(g, x, base - h * 0.5, h * 0.7, 0.25 * noche);
     lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
-    canaveralHito(g, x - h * 1.9, x - h * 0.45, base - h * 0.03, h, noche, kNb, T, 1881, 0.3); canaveralHito(g, x + h * 0.95, x + h * 1.9, base - h * 0.03, h, noche, kNb, T, 1882, 0.32);
-    // la ruta de tierra con la fila de postes de luz que se aleja
-    g.fillStyle = colHito('#a8705a', noche, kNb, T, 0.1, 0.45); g.beginPath(); g.moveTo(x - h * 0.75, base + h * 0.06); g.lineTo(x - h * 0.1, base - h * 0.03); g.lineTo(x + h * 0.0, base - h * 0.03); g.lineTo(x + h * 0.25, base + h * 0.06); g.closePath(); g.fill();
-    g.strokeStyle = gris; for (let k = 0; k < 6; k++) { const u = Math.pow(0.72, k), px = x - h * 0.15 - u * h * 0.55, al = h * 0.7 * u + h * 0.08; g.lineWidth = Math.max(0.3, h * 0.012 * u + h * 0.002); g.beginPath(); g.moveTo(px, base - h * 0.03 + u * h * 0.06); g.lineTo(px, base - h * 0.03 + u * h * 0.06 - al); g.moveTo(px - h * 0.06 * u, base - h * 0.03 + u * h * 0.06 - al * 0.95); g.lineTo(px + h * 0.06 * u, base - h * 0.03 + u * h * 0.06 - al * 0.95); g.stroke(); }
-    // el cartel sobre sus dos postes
-    const cx = x + h * 0.55, y1 = base - h * 0.95, y2 = base - h * 0.4, w = h * 0.95;
-    for (const d of [-0.32, 0.32]) rect(cx + w * d - h * 0.02, y2, h * 0.04, base - y2, poste);
-    rect(cx - w / 2 - h * 0.015, y1 - h * 0.015, w + h * 0.03, y2 - y1 + h * 0.03, colHito('#3a3a3e', noche, kNb, T, 0.04, 0.25)); rect(cx - w / 2, y1, w, y2 - y1, blanco);
-    textoHito(g, 'BIENVENIDOS A IRUÑA', cx + h * 0.05, y1 + h * 0.045, w * 0.8, h * 0.06, rojo, 900, 'italic');
-    g.save(); g.translate(cx - w * 0.3, y1 + h * 0.16); g.rotate(-0.25); textoHito(g, 'CAPITAL DE LA', 0, 0, w * 0.3, h * 0.04, rojo, 900); textoHito(g, 'ADRENALINA', 0, h * 0.05, w * 0.32, h * 0.045, rojo, 900); g.restore();
-    // la foto del auto de carrera con la gente
-    const fx = cx + h * 0.12, fy = y1 + h * 0.32; g.fillStyle = colHito('#c8c8c8', noche, kNb, T, 0.05, 0.3); g.fillRect(cx - w * 0.15, y1 + h * 0.1, w * 0.6, h * 0.36);
-    g.fillStyle = colHito('#5a5a5e', noche, kNb, T, 0.04, 0.25); g.beginPath(); g.moveTo(fx - h * 0.2, fy + h * 0.05); g.lineTo(fx - h * 0.18, fy - h * 0.02); g.lineTo(fx - h * 0.05, fy - h * 0.05); g.lineTo(fx + h * 0.1, fy - h * 0.04); g.lineTo(fx + h * 0.2, fy + h * 0.01); g.lineTo(fx + h * 0.2, fy + h * 0.05); g.closePath(); g.fill();
-    g.fillStyle = colHito('#1a1a1e', noche, kNb, T, 0.04, 0.25); for (const d of [-0.12, 0.13]) { g.beginPath(); g.arc(fx + h * d, fy + h * 0.055, h * 0.035, 0, 6.283); g.fill(); }
-    for (const [d, c] of [[-0.25, '#e8603a'], [0.25, '#3a6ab0'], [0.0, '#e8e8e8']]) { const px = fx + h * d, py = fy - h * 0.02; rect(px - h * 0.015, py - h * 0.08, h * 0.03, h * 0.08, colHito(c, noche, kNb, T, 0.05, 0.3)); g.fillStyle = colHito('#c89070', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(px, py - h * 0.095, h * 0.015, 0, 6.283); g.fill(); }
-    rect(cx - w / 2, y2 - h * 0.07, w, h * 0.07, verde); textoHito(g, 'APOYA MUNICIPALIDAD DE IRUÑA', cx, y2 - h * 0.035, w * 0.85, h * 0.04, blanco, 800);
-    // el puestito de naranjas con la silla
-    const nx = x + h * 0.3, ny = base + h * 0.02; rect(nx - h * 0.14, ny - h * 0.1, h * 0.28, h * 0.02, madera); for (const d of [-0.12, 0.12]) rect(nx + h * d - h * 0.008, ny - h * 0.08, h * 0.016, h * 0.08, madera);
-    g.fillStyle = naranja; for (let k = 0; k < 14; k++) { const row = k < 6 ? 0 : k < 11 ? 1 : 2, i = row === 0 ? k : row === 1 ? k - 6 : k - 11, n = [6, 5, 3][row]; g.beginPath(); g.arc(nx - (n - 1) * h * 0.022 + i * h * 0.044, ny - h * 0.115 - row * h * 0.034, h * 0.021, 0, 6.283); g.fill(); }
-    const sx = x + h * 1.1, sy = base + h * 0.02, silla = colHito('#f0f0ec', noche, kNb, T, 0.05, 0.3); rect(sx - h * 0.05, sy - h * 0.06, h * 0.1, h * 0.015, silla); rect(sx + h * 0.035, sy - h * 0.13, h * 0.015, h * 0.13, silla); rect(sx - h * 0.05, sy - h * 0.06, h * 0.012, h * 0.06, silla);
-    if (noche > 0.3) halo(g, cx, (y1 + y2) / 2, h * 0.5, 0.25 * noche, '255,240,220');
+    // los cañaverales a los dos lados de la ruta
+    canaveralHito(g, x - h * 1.9, x - h * 0.02, base - h * 0.1, h, noche, kNb, T, 1883, 0.16); canaveralHito(g, x + h * 0.02, x + h * 1.9, base - h * 0.1, h, noche, kNb, T, 1884, 0.16);
+    canaveralHito(g, x - h * 1.9, x - h * 0.12, base - h * 0.01, h, noche, kNb, T, 1881, 0.3); canaveralHito(g, x + h * 0.12, x + h * 1.9, base - h * 0.01, h, noche, kNb, T, 1882, 0.32);
+    // la ruta recta, de asfalto rojizo con banquinas de tierra, que viene desde adelante y se pierde en el horizonte
+    { const yV = base - h * 0.11, tierra = colHito('#a9482a', noche, kNb, T, 0.12, 0.45), asf = colHito('#8a5a48', noche, kNb, T, 0.1, 0.45);   // sigue al camino de abajo, mismo color, y se pierde a lo lejos
+      g.fillStyle = tierra; g.beginPath(); g.moveTo(x - h * 0.07, base + h * 0.01); g.lineTo(x - h * 0.006, yV); g.lineTo(x + h * 0.006, yV); g.lineTo(x + h * 0.07, base + h * 0.01); g.closePath(); g.fill();
+      g.fillStyle = asf; g.beginPath(); g.moveTo(x - h * 0.045, base + h * 0.01); g.lineTo(x - h * 0.003, yV); g.lineTo(x + h * 0.003, yV); g.lineTo(x + h * 0.045, base + h * 0.01); g.closePath(); g.fill(); }
+    // la fila de postes de luz a la izquierda, que se achica hacia el fondo
+    for (let k = 0; k < 8; k++) { const u = 1 - Math.pow(0.68, k), px = x - h * 0.45 + (h * 0.45 - h * 0.012) * u, yb = base - h * 0.11 * u, al = h * 0.8 * (1 - u * 0.95); g.strokeStyle = gris; g.lineWidth = Math.max(0.3, h * 0.016 * (1 - u * 0.85)); g.beginPath(); g.moveTo(px, yb); g.lineTo(px, yb - al); g.moveTo(px - al * 0.08, yb - al * 0.95); g.lineTo(px + al * 0.08, yb - al * 0.95); g.stroke(); }
+    g.strokeStyle = colHito('#3a3a3a', noche, kNb, T, 0.04, 0.25); g.lineWidth = Math.max(0.3, h * 0.003); g.beginPath(); for (const dy of [-0.95, -0.9]) { for (let k = 0; k < 8; k++) { const u = 1 - Math.pow(0.68, k), px = x - h * 0.45 + (h * 0.45 - h * 0.012) * u, yb = base - h * 0.11 * u, al = h * 0.8 * (1 - u * 0.95); const py = yb + al * dy; k ? g.lineTo(px + (dy < -0.92 ? -1 : 1) * al * 0.07, py) : g.moveTo(px + (dy < -0.92 ? -1 : 1) * al * 0.07, py); } } g.stroke();
+    // el cartel grande, sobre dos perfiles de acero, a la derecha de la ruta
+    const cx = x + h * 0.95, y1 = base - h * 1.0, y2 = base - h * 0.42, w = h * 1.05;
+    for (const d of [-0.3, 0.3]) { rect(cx + w * d - h * 0.025, y2, h * 0.05, base - y2, metal); rect(cx + w * d + h * 0.008, y2, h * 0.017, base - y2, metalO); rect(cx + w * d - h * 0.05, base - h * 0.02, h * 0.1, h * 0.02, metalO); }
+    rect(cx - w / 2 - h * 0.02, y1 - h * 0.02, w + h * 0.04, y2 - y1 + h * 0.04, metalO); rect(cx - w / 2, y1, w, y2 - y1, blanco);
+    // arriba, «BIENVENIDOS A IRUÑA» en rojo cursiva sobre la franja de la bandera
+    rect(cx - w / 2, y1, w, h * 0.012, rojo); rect(cx - w / 2, y1 + h * 0.012, w, h * 0.008, colHito('#2a4aa0', noche, kNb, T, 0.04, 0.25));
+    textoHito(g, 'BIENVENIDOS A IRUÑA', cx + w * 0.08, y1 + h * 0.065, w * 0.78, h * 0.07, rojo, 900, 'italic');
+    // la foto de la picada: la pista, la gente atrás y el dragster de ruedas grandes que larga con humo
+    const fx1 = cx - w * 0.12, fx2 = cx + w * 0.48, fy1 = y1 + h * 0.11, fy2 = y2 - h * 0.085;
+    g.save(); g.beginPath(); g.rect(fx1, fy1, fx2 - fx1, fy2 - fy1); g.clip();
+    g.fillStyle = colHito('#a8c8e0', noche, kNb, T, 0.06, 0.35); g.fillRect(fx1, fy1, fx2 - fx1, fy2 - fy1);
+    g.fillStyle = colHito('#5a8a4a', noche, kNb, T, 0.06, 0.35); g.fillRect(fx1, fy1 + (fy2 - fy1) * 0.35, fx2 - fx1, (fy2 - fy1) * 0.2);
+    for (let k = 0; k < 14; k++) { const px = fx1 + (k + 0.5) * (fx2 - fx1) / 14, py = fy1 + (fy2 - fy1) * 0.52; g.fillStyle = colHito(['#c83a3a', '#3a5ab0', '#f2f2f2', '#2a2a2a', '#e8a030'][k % 5], noche, kNb, T, 0.05, 0.3); g.fillRect(px - h * 0.012, py - h * 0.05, h * 0.024, h * 0.05); g.fillStyle = piel; g.beginPath(); g.arc(px, py - h * 0.06, h * 0.011, 0, 6.283); g.fill(); }
+    g.fillStyle = colHito('#6a6a6e', noche, kNb, T, 0.06, 0.35); g.fillRect(fx1, fy1 + (fy2 - fy1) * 0.55, fx2 - fx1, (fy2 - fy1) * 0.45);
+    g.fillStyle = noche > 0.3 ? 'rgba(200,200,210,0.6)' : 'rgba(240,240,240,0.85)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(fx1 + h * (0.04 + k * 0.035), fy2 - h * (0.04 + (k % 2) * 0.02), h * (0.03 + k * 0.006), 0, 6.283); g.fill(); }
+    const dx = fx1 + (fx2 - fx1) * 0.55, dy = fy2 - h * 0.03;
+    g.fillStyle = rojo; g.beginPath(); g.moveTo(dx - h * 0.2, dy - h * 0.03); g.lineTo(dx - h * 0.1, dy - h * 0.06); g.lineTo(dx + h * 0.22, dy - h * 0.025); g.lineTo(dx + h * 0.22, dy - h * 0.005); g.lineTo(dx - h * 0.2, dy - h * 0.005); g.closePath(); g.fill();
+    rect(dx - h * 0.24, dy - h * 0.12, h * 0.1, h * 0.02, negro); rect(dx - h * 0.2, dy - h * 0.12, h * 0.012, h * 0.08, negro);
+    g.fillStyle = negro; g.beginPath(); g.arc(dx - h * 0.15, dy - h * 0.005, h * 0.05, 0, 6.283); g.fill(); g.beginPath(); g.arc(dx + h * 0.19, dy - h * 0.0, h * 0.02, 0, 6.283); g.fill();
+    g.fillStyle = gris; g.beginPath(); g.arc(dx - h * 0.15, dy - h * 0.005, h * 0.02, 0, 6.283); g.fill();
+    g.fillStyle = colHito('#f2f2f2', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.arc(dx - h * 0.04, dy - h * 0.065, h * 0.018, 0, 6.283); g.fill();
+    g.restore(); g.strokeStyle = metalO; g.lineWidth = Math.max(0.3, h * 0.004); g.strokeRect(fx1, fy1, fx2 - fx1, fy2 - fy1);
+    // a la izquierda, «CAPITAL DE LA ADRENALINA» en diagonal, roja con borde negro
+    g.save(); g.translate(cx - w * 0.31, y1 + h * 0.25); g.rotate(-0.22);
+    for (const [t2, yy, ww, aa] of [['CAPITAL DE LA', -h * 0.045, w * 0.3, h * 0.055], ['ADRENALINA', h * 0.03, w * 0.33, h * 0.07]]) { textoHito(g, t2, h * 0.005, yy + h * 0.005, ww, aa, negro, 900); textoHito(g, t2, 0, yy, ww, aa, rojo, 900); }
+    g.restore();
+    // abajo, la franja verde con el escudito
+    rect(cx - w / 2, y2 - h * 0.075, w, h * 0.075, verde); g.fillStyle = blanco; g.beginPath(); g.arc(cx - w * 0.42, y2 - h * 0.0375, h * 0.026, 0, 6.283); g.fill();
+    textoHito(g, 'APOYA MUNICIPALIDAD DE IRUÑA', cx + w * 0.05, y2 - h * 0.0375, w * 0.78, h * 0.042, blanco, 800);
+    // el puestito de naranjas al pie del cartel, con el vendedor sentado en su silla
+    const nx = cx - h * 0.1, ny = base + h * 0.03; rect(nx - h * 0.16, ny - h * 0.1, h * 0.32, h * 0.02, madera); for (const d of [-0.14, 0.14]) rect(nx + h * d - h * 0.008, ny - h * 0.08, h * 0.016, h * 0.08, madera);
+    g.fillStyle = naranja; for (let k = 0; k < 14; k++) { const row = k < 6 ? 0 : k < 11 ? 1 : 2, i = row === 0 ? k : row === 1 ? k - 6 : k - 11, n = [6, 5, 3][row]; g.beginPath(); g.arc(nx - (n - 1) * h * 0.025 + i * h * 0.05, ny - h * 0.12 - row * h * 0.038, h * 0.024, 0, 6.283); g.fill(); }
+    const sx = cx + h * 0.32, sy = base + h * 0.03, silla = colHito('#f0f0ec', noche, kNb, T, 0.05, 0.3); rect(sx - h * 0.06, sy - h * 0.07, h * 0.12, h * 0.015, silla); rect(sx + h * 0.045, sy - h * 0.16, h * 0.015, h * 0.16, silla); rect(sx - h * 0.06, sy - h * 0.07, h * 0.012, h * 0.07, silla);
+    rect(sx - h * 0.02, sy - h * 0.17, h * 0.06, h * 0.1, colHito('#3a4a6a', noche, kNb, T, 0.05, 0.3)); rect(sx - h * 0.06, sy - h * 0.085, h * 0.06, h * 0.025, colHito('#4a4a50', noche, kNb, T, 0.05, 0.3)); rect(sx - h * 0.065, sy - h * 0.08, h * 0.018, h * 0.08, colHito('#4a4a50', noche, kNb, T, 0.05, 0.3)); g.fillStyle = piel; g.beginPath(); g.arc(sx + h * 0.01, sy - h * 0.2, h * 0.025, 0, 6.283); g.fill();
+    if (noche > 0.3) halo(g, cx, (y1 + y2) / 2, h * 0.55, 0.28 * noche, '255,240,220');
   }
+
 
   // ===================== PRESIDENTE HAYES =====================
   function algarroboHito(g, px, base, alto, h, tn, n) {   // el algarrobo / samu'u del Chaco: tronco torcido, ramas abiertas y la copa ancha, rala y baja
