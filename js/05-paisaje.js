@@ -1667,13 +1667,14 @@
         g.fillStyle = mezcla(R() < 0.5 ? '#b04a30' : '#a89060', col, 0.15); g.beginPath(); g.moveTo(px - s * 0.12, py - s * 0.48); g.lineTo(px + s * 0.5, py - s * 0.85); g.lineTo(px + s * 1.12, py - s * 0.48); g.closePath(); g.fill();
         g.fillStyle = os > 0.3 ? `rgba(255,208,130,${0.5 + 0.45 * os})` : mezcla('#5a4030', pared, 0.2); g.fillRect(px + s * 0.18, py - s * 0.35, s * 0.18, s * 0.35); g.fillRect(px + s * 0.6, py - s * 0.38, s * 0.2, s * 0.14); };
       // lo de adelante, al azar pero siempre igual para cada ciudad: árboles, un rancho y algunas vacas (no en los cultivos)
-      const cosas = [];
+      const cosas = [], vacas = [];
       for (let k = 0, n = 2 + Math.floor(R() * 3); k < n; k++) { const u = R(); cosas.push(['a', u < 0.5 ? u * 0.5 : 0.75 + (u - 0.5) * 0.5, 0.1 + R() * 0.5]); }
       if (z.fondo !== 'esteros' && R() < 0.6) cosas.push(['r', 0.68 + R() * 0.27, 0.1 + R() * 0.2]);
       if (!z.cultivo || R() < 0.3) for (let k = 0, n = Math.floor(R() * 4); k < n; k++) cosas.push(['v', 0.62 + R() * 0.35, 0.12 + R() * 0.3]);
       cosas.sort((a, b) => a[2] - b[2]);
       for (const [tipo, u, v] of cosas) { const px = X(u), py = Y(v); if (enCamino(px, py)) continue; const esc = 0.35 + v * 0.9;
-        if (tipo === 'a') arbol(px, py, eH * 0.2 * esc); else if (tipo === 'r') rancho(px, py, eH * 0.09 * esc); else vaca(px, py, eH * 0.05 * esc, [mezcla('#f0ece4', col, 0.25 + os * 0.4), mezcla('#8a5a3a', col, 0.2 + os * 0.4), mezcla('#2a2622', col, 0.2 + os * 0.3)][Math.floor(R() * 3)], R() < 0.5 ? 1 : -1); }
+        if (tipo === 'a') arbol(px, py, eH * 0.2 * esc); else if (tipo === 'r') rancho(px, py, eH * 0.09 * esc); else { const ci = Math.floor(R() * 3), dv = R() < 0.5 ? 1 : -1; vacas.push({ px, py, s: eH * 0.05 * esc, col: ['#f0ece4', '#8a5a3a', '#2a2622'][ci], d: dv, f: px % 7 }); } }
+      if (eCaminos.has(nombre)) eCaminos.get(nombre).vacas = vacas;
     });
     ex.drawImage(c, -12, top, W, H);
   }
@@ -1919,6 +1920,247 @@
       }
     }
     ex.globalAlpha = 1;
+  }
+  // --- La vida de abajo: pasto alto que se mece con el viento real, gente que va y viene por el camino, vacas que pastan, teros,
+  // mariposas, sombras de nubes y, en la ciudad, autos y gente en la calle; en el río, una canoa. Todo apoyado en el suelo de la zona.
+  const eVida = new Map();
+  const colVida = (c, noche, kNb) => mezcla(mezcla(c, '#cfd6da', kNb * 0.4), NOCHE_HITO, noche * 0.55);
+  function datosVida(nombre, c, yAgua) {
+    const clave = [nombre, eW, eH, Math.round(yAgua)].join('|'); let d = eVida.get(clave); if (d) return d;
+    let n0 = 4271; for (const ch of nombre) n0 = (n0 * 31 + ch.charCodeAt(0)) % 2147483000;
+    const R = semilla(n0 + 3);
+    const fuera = (x, v) => { if (!c) return true; const [cx, , w] = caminoPx(c, v, yAgua); return Math.abs(x - cx) > w * 0.8 + eW * 0.012; };
+    const matas = [];
+    for (let i = 0; i < eW * 0.09; i++) { const v = 0.3 + R() * 0.7, x = R() * eW; if (fuera(x, v)) matas.push({ x, v, h: eH * (0.02 + 0.055 * v) * (0.7 + R() * 0.6), n: 3 + Math.floor(R() * 3), f: R() * 6.28, c: Math.floor(R() * 3) }); }
+    matas.sort((a, b) => a.v - b.v);
+    const teros = [];
+    for (let i = 0, n = 2 + Math.floor(R() * 2); i < n; i++) { let x = 0, v = 0, k = 0; do { x = eW * (0.1 + R() * 0.8); v = 0.12 + R() * 0.3; } while (!fuera(x, v) && ++k < 20); teros.push({ x0: x, v, f: R() * 100, vuelo: -1e9 }); }
+    const mariposas = Array.from({ length: 4 }, (_, i) => ({ f: R() * 100, x0: R(), y0: 0.25 + R() * 0.6, c: ['#f6d32a', '#ffffff', '#f08a24', '#f6d32a'][i], s: 0.8 + R() * 0.5 }));
+    d = { matas, teros, mariposas, n0 }; eVida.set(clave, d); if (eVida.size > 6) eVida.delete(eVida.keys().next().value);
+    return d;
+  }
+  function ikVida(ax, ay, bx, by, L, dir) {                         // la rodilla o el codo: dos segmentos de largo L entre a y b, doblados hacia dir
+    let dx = bx - ax, dy = by - ay, D = Math.hypot(dx, dy) || 0.001;
+    if (D > L * 1.98) { const k = L * 1.98 / D; dx *= k; dy *= k; D = L * 1.98; }
+    const h = Math.sqrt(Math.max(0, L * L - D * D / 4)); let px = -dy / D, py = dx / D; if (px * dir < 0) { px = -px; py = -py; }
+    return [ax + dx / 2 + px * h, ay + dy / 2 + py * h, ax + dx, ay + dy];
+  }
+  // Una persona de costado, con sus articulaciones: f = { hx, hy (cadera), sx, sy (hombros), pies: [lejos, cerca], manos: [lejos, cerca], d, s (altura), Lp, La,
+  // ropa, pant, gorro: 'piri' | 'casco' | null, manga (corta) }. Lo de atrás va más oscuro.
+  function figuraVida(f, noche, kNb) {
+    const { hx, hy, sx, sy, d, s } = f, piel = colVida(f.piel || '#a8754c', noche, kNb), ropa = colVida(f.ropa, noche, kNb), pant = colVida(f.pant || '#3a4250', noche, kNb), zap = colVida('#2a2220', noche, kNb);
+    ex.lineCap = 'round'; ex.lineJoin = 'round';
+    const pierna = (p, k) => { const [kx, ky, fx, fy] = ikVida(hx, hy, p[0], p[1], f.Lp, d), c = k ? pant : oscuro(pant, 0.25);
+      ex.strokeStyle = c; ex.lineWidth = s * 0.075; ex.beginPath(); ex.moveTo(hx, hy); ex.lineTo(kx, ky); ex.stroke(); ex.lineWidth = s * 0.058; ex.beginPath(); ex.moveTo(kx, ky); ex.lineTo(fx, fy); ex.stroke();
+      ex.fillStyle = k ? zap : oscuro(zap, 0.2); ex.beginPath(); ex.ellipse(fx + d * s * 0.025, fy - s * 0.012, s * 0.05, s * 0.022, 0, 0, 6.283); ex.fill(); };
+    const brazo = (m, k) => { const [ex2, ey2, mx, my] = ikVida(sx, sy, m[0], m[1], f.La, -d), c = k ? ropa : oscuro(ropa, 0.22), pc = k ? piel : oscuro(piel, 0.2);
+      ex.strokeStyle = c; ex.lineWidth = s * 0.05; ex.beginPath(); ex.moveTo(sx, sy); ex.lineTo(ex2, ey2); ex.stroke();
+      ex.strokeStyle = f.manga === false ? c : pc; ex.lineWidth = s * 0.042; ex.beginPath(); ex.moveTo(ex2, ey2); ex.lineTo(mx, my); ex.stroke();
+      ex.fillStyle = pc; ex.beginPath(); ex.arc(mx, my, s * 0.022, 0, 6.283); ex.fill(); return [mx, my]; };
+    pierna(f.pies[0], false); const m0 = brazo(f.manos[0], false);
+    ex.strokeStyle = ropa; ex.lineWidth = s * 0.15; ex.beginPath(); ex.moveTo(hx, hy - s * 0.03); ex.lineTo(sx, sy + s * 0.04); ex.stroke();   // el torso
+    ex.strokeStyle = oscuro(ropa, 0.15); ex.lineWidth = s * 0.03; ex.beginPath(); ex.moveTo(hx - d * s * 0.06, hy - s * 0.03); ex.lineTo(sx - d * s * 0.06, sy + s * 0.05); ex.stroke();   // la espalda en sombra
+    ex.strokeStyle = colVida('#4a3a2a', noche, kNb); ex.lineWidth = s * 0.02; ex.beginPath(); ex.moveTo(hx - s * 0.075, hy - s * 0.02); ex.lineTo(hx + s * 0.075, hy - s * 0.02); ex.stroke();   // el cinto
+    pierna(f.pies[1], true);
+    const cx = sx + d * s * 0.02, cy = sy - s * 0.1, r = s * 0.064;
+    ex.strokeStyle = piel; ex.lineWidth = s * 0.045; ex.beginPath(); ex.moveTo(sx, sy); ex.lineTo(cx, cy + r * 0.6); ex.stroke();   // el cuello
+    ex.fillStyle = piel; ex.beginPath(); ex.ellipse(cx, cy, r * 0.95, r, 0, 0, 6.283); ex.fill();
+    ex.beginPath(); ex.moveTo(cx + d * r * 0.85, cy - r * 0.1); ex.lineTo(cx + d * r * 1.15, cy + r * 0.2); ex.lineTo(cx + d * r * 0.85, cy + r * 0.3); ex.fill();   // la nariz
+    if (f.gorro === 'casco') { ex.fillStyle = colVida(f.casco || '#f2f2f0', noche, kNb); ex.beginPath(); ex.arc(cx, cy - r * 0.05, r * 1.18, Math.PI * 0.92, Math.PI * 2.08); ex.closePath(); ex.fill(); ex.fillStyle = colVida('#30404c', noche, kNb); ex.fillRect(cx + (d > 0 ? r * 0.2 : -r * 1.15), cy - r * 0.15, r * 0.95, r * 0.35); }
+    else { ex.fillStyle = colVida('#2a2018', noche, kNb); ex.beginPath(); ex.ellipse(cx - d * r * 0.12, cy - r * 0.25, r, r * 0.8, 0, Math.PI, Math.PI * 2); ex.fill(); ex.beginPath(); ex.ellipse(cx - d * r * 0.55, cy, r * 0.45, r * 0.6, 0, 0, 6.283); ex.fill();   // el pelo
+      if (f.gorro === 'piri') { const paja = colVida('#e2d2a0', noche, kNb); ex.fillStyle = paja; ex.beginPath(); ex.ellipse(cx, cy - r * 0.55, r * 1.75, r * 0.32, 0, 0, 6.283); ex.fill(); ex.fillRect(cx - r * 0.75, cy - r * 1.35, r * 1.5, r * 0.8); ex.fillStyle = colVida('#2a2a2a', noche, kNb); ex.fillRect(cx - r * 0.75, cy - r * 0.8, r * 1.5, r * 0.22); } }
+    const m1 = brazo(f.manos[1], true);
+    return [m0, m1];
+  }
+  function caminaVida(x, y, s, d, paso, ropa, noche, kNb, gorro, termo) {   // camina: los pies van y vienen, las rodillas se doblan, los brazos se balancean al revés
+    const hx = x, hy = y - s * 0.52 - Math.abs(Math.sin(paso)) * s * 0.01, sx = x + d * s * 0.015, sy = y - s * 0.82;
+    const pie = ph => [x + d * Math.sin(ph) * s * 0.15, y - Math.max(0, Math.cos(ph)) * s * 0.045];
+    const mano = ph => [sx - d * Math.sin(ph) * s * 0.1, sy + s * 0.3];
+    const manos = termo ? [[sx + d * s * 0.12, sy + s * 0.12], [sx + d * s * 0.14, sy + s * 0.24]] : [mano(paso), mano(paso + Math.PI)];
+    const [m0, m1] = figuraVida({ hx, hy, sx, sy, d, s, Lp: s * 0.272, La: s * 0.165, pies: [pie(paso + Math.PI), pie(paso)], manos, ropa, gorro }, noche, kNb);
+    if (termo) {                                                    // el termo con su funda de cuero en una mano y la guampa en la otra
+      ex.fillStyle = colVida('#8a5a2e', noche, kNb); ex.fillRect(m1[0] - s * 0.03, m1[1] - s * 0.04, s * 0.06, s * 0.17); ex.fillStyle = colVida('#d8d4cc', noche, kNb); ex.fillRect(m1[0] - s * 0.025, m1[1] - s * 0.06, s * 0.05, s * 0.025);
+      ex.fillStyle = colVida('#c9a46a', noche, kNb); ex.beginPath(); ex.moveTo(m0[0] - s * 0.025, m0[1] - s * 0.05); ex.lineTo(m0[0] + s * 0.025, m0[1] - s * 0.05); ex.lineTo(m0[0] + s * 0.018, m0[1] + s * 0.02); ex.lineTo(m0[0] - s * 0.018, m0[1] + s * 0.02); ex.fill();
+      ex.strokeStyle = colVida('#c8c8c8', noche, kNb); ex.lineWidth = s * 0.01; ex.beginPath(); ex.moveTo(m0[0] + s * 0.005, m0[1] - s * 0.04); ex.lineTo(m0[0] - d * s * 0.01, m0[1] - s * 0.09); ex.stroke();
+    }
+  }
+  function ruedaVida(x, y, r, noche, kNb, giro) {
+    ex.strokeStyle = colVida('#1e1e20', noche, kNb); ex.lineWidth = Math.max(0.8, r * 0.22); ex.beginPath(); ex.arc(x, y - r, r, 0, 6.283); ex.stroke();
+    ex.lineWidth = Math.max(0.4, r * 0.08); ex.beginPath(); for (let k = 0; k < 3; k++) { const a = giro + k * 1.047; ex.moveTo(x + Math.cos(a) * r, y - r + Math.sin(a) * r); ex.lineTo(x - Math.cos(a) * r, y - r - Math.sin(a) * r); } ex.stroke();
+  }
+  function viajeroVida(tipo, x, y, s, d, t, noche, kNb) {         // s: la altura de una persona en ese punto del camino
+    const paso = t / 160;
+    if (tipo === 'terere') { caminaVida(x, y, s, d, paso * 0.7, '#f2efe6', noche, kNb, 'piri', true); return; }
+    if (tipo === 'bici') {
+      const r = s * 0.2, cuadro = colVida('#2a6ab0', noche, kNb);
+      ruedaVida(x - d * s * 0.26, y, r, noche, kNb, -paso * 0.8 * d); ruedaVida(x + d * s * 0.26, y, r, noche, kNb, -paso * 0.8 * d);
+      ex.strokeStyle = cuadro; ex.lineWidth = Math.max(0.8, s * 0.04); ex.beginPath(); ex.moveTo(x - d * s * 0.26, y - r); ex.lineTo(x, y - r); ex.lineTo(x + d * s * 0.2, y - s * 0.5); ex.moveTo(x - d * s * 0.05, y - s * 0.46); ex.lineTo(x, y - r); ex.lineTo(x + d * s * 0.26, y - r); ex.stroke();
+      const hx = x - d * s * 0.09, hy = y - s * 0.55, cx0 = x, cy0 = y - r, pa = paso * 0.8, pedal = k => [cx0 + Math.cos(pa + k) * s * 0.085, cy0 + Math.sin(pa + k) * s * 0.085];
+      ex.strokeStyle = colVida('#1e1e20', noche, kNb); ex.lineWidth = Math.max(0.8, s * 0.025); ex.beginPath(); ex.moveTo(hx - d * s * 0.04, hy + s * 0.02); ex.lineTo(hx + d * s * 0.06, hy + s * 0.02); ex.stroke();   // el asiento
+      figuraVida({ hx, hy, sx: hx + d * s * 0.17, sy: hy - s * 0.27, d, s, Lp: s * 0.225, La: s * 0.17, pies: [pedal(Math.PI), pedal(0)], manos: [[x + d * s * 0.2, y - s * 0.52], [x + d * s * 0.2, y - s * 0.52]], ropa: '#e0b030', gorro: null }, noche, kNb);
+      return;
+    }
+    if (tipo === 'moto') {
+      const r = s * 0.23, cuerpo = colVida('#c0302a', noche, kNb);
+      ruedaVida(x - d * s * 0.34, y, r, noche, kNb, -paso * 1.5 * d); ruedaVida(x + d * s * 0.34, y, r, noche, kNb, -paso * 1.5 * d);
+      ex.fillStyle = cuerpo; ex.beginPath(); ex.ellipse(x, y - s * 0.36, s * 0.34, s * 0.12, 0, 0, 6.283); ex.fill(); ex.beginPath(); ex.ellipse(x + d * s * 0.12, y - s * 0.46, s * 0.12, s * 0.07, 0, 0, 6.283); ex.fill();
+      ex.fillStyle = colVida('#202022', noche, kNb); ex.fillRect(x - d * s * 0.2 - s * 0.08, y - s * 0.42, s * 0.18, s * 0.06);
+      const hx = x - d * s * 0.1, hy = y - s * 0.5;
+      figuraVida({ hx, hy, sx: hx + d * s * 0.1, sy: hy - s * 0.29, d, s, Lp: s * 0.2, La: s * 0.17, pies: [[x + d * s * 0.02, y - s * 0.2], [x + d * s * 0.04, y - s * 0.2]], manos: [[x + d * s * 0.22, y - s * 0.55], [x + d * s * 0.22, y - s * 0.55]], ropa: '#5a6a7a', pant: '#2a3040', gorro: 'casco', manga: false }, noche, kNb);
+      if (noche > 0.3) { const fx = x + d * s * 0.3, fy = y - s * 0.4, gl = ex.createRadialGradient(fx, fy, 0, fx, fy, s * 0.9); gl.addColorStop(0, `rgba(255,240,200,${0.6 * noche})`); gl.addColorStop(1, 'rgba(255,240,200,0)'); ex.fillStyle = gl; ex.fillRect(fx - s * 0.9, fy - s * 0.9, s * 1.8, s * 1.8); }
+      return;
+    }
+    if (tipo === 'caballo') {
+      const pelo = colVida('#7a4a2a', noche, kNb), osc = colVida('#3a2216', noche, kNb), L = s * 0.9, by = y - s * 0.62;
+      ex.strokeStyle = pelo; ex.lineWidth = Math.max(1, s * 0.07); ex.lineCap = 'round'; ex.beginPath();
+      [[-0.3, 0], [-0.2, Math.PI], [0.25, Math.PI * 0.5], [0.33, Math.PI * 1.5]].forEach(([u, k]) => { const sw = Math.sin(paso * 0.9 + k) * s * 0.08; ex.moveTo(x + d * L * u, by); ex.lineTo(x + d * L * u + sw * d, y); }); ex.stroke();
+      ex.fillStyle = pelo; ex.beginPath(); ex.ellipse(x, by, L * 0.42, s * 0.14, 0, 0, 6.283); ex.fill();
+      ex.beginPath(); ex.moveTo(x + d * L * 0.3, by - s * 0.05); ex.lineTo(x + d * L * 0.48, by - s * 0.32); ex.lineTo(x + d * L * 0.56, by - s * 0.28); ex.lineTo(x + d * L * 0.42, by + s * 0.04); ex.closePath(); ex.fill();
+      ex.beginPath(); ex.ellipse(x + d * L * 0.58, by - s * 0.26, s * 0.1, s * 0.05, d * 0.5, 0, 6.283); ex.fill();
+      ex.strokeStyle = osc; ex.lineWidth = Math.max(1, s * 0.05); ex.beginPath(); ex.moveTo(x - d * L * 0.4, by - s * 0.04); ex.quadraticCurveTo(x - d * L * 0.55, by + s * 0.05, x - d * L * 0.5, by + s * 0.26 + Math.sin(t / 400) * s * 0.03); ex.stroke();
+      { const sr = s * 0.72, hx = x - d * s * 0.03, hy = by - s * 0.16; figuraVida({ hx, hy, sx: hx + d * sr * 0.02, sy: hy - sr * 0.3, d, s: sr, Lp: sr * 0.21, La: sr * 0.16, pies: [[hx + d * sr * 0.06, hy + sr * 0.36], [hx + d * sr * 0.08, hy + sr * 0.38]], manos: [[hx + d * sr * 0.2, hy - sr * 0.06], [hx + d * sr * 0.22, hy - sr * 0.05]], ropa: '#f2efe6', gorro: 'piri' }, noche, kNb); }
+      return;
+    }
+    if (tipo === 'carreta') {                                       // la carreta paraguaya: dos ruedas grandes, la caja larga con su techo de cuero, y la yunta de bueyes
+      const madera = colVida('#7a5230', noche, kNb), toldo = colVida('#d8c8a4', noche, kNb), cuerno = colVida('#e8e0cc', noche, kNb);
+      [[colVida('#5a3c26', noche, kNb), s * 0.05, -s * 0.035], [colVida('#e2d6c0', noche, kNb), 0, 0]].forEach(([cb, ox, oy]) => {
+        const bx = x + d * (s * 1.05 + ox), by = y - s * 0.42 + oy;
+        ex.strokeStyle = cb; ex.lineWidth = Math.max(1, s * 0.075); ex.lineCap = 'round'; ex.beginPath();
+        [[-0.24, 0], [-0.15, Math.PI], [0.16, Math.PI * 0.5], [0.25, Math.PI * 1.5]].forEach(([q, k]) => { const sw = Math.sin(paso * 0.45 + k) * s * 0.05; ex.moveTo(bx + d * s * q, by); ex.lineTo(bx + d * s * q + sw * d, y + oy); }); ex.stroke();
+        ex.fillStyle = cb; ex.beginPath(); ex.ellipse(bx, by - s * 0.02, s * 0.34, s * 0.16, 0, 0, 6.283); ex.fill();
+        ex.beginPath(); ex.ellipse(bx + d * s * 0.27, by - s * 0.12, s * 0.1, s * 0.12, 0, 0, 6.283); ex.fill();          // la giba
+        ex.beginPath(); ex.ellipse(bx + d * s * 0.42, by + s * 0.04, s * 0.1, s * 0.075, d * 0.6, 0, 6.283); ex.fill();      // la cabeza, gacha
+        ex.strokeStyle = cuerno; ex.lineWidth = Math.max(0.7, s * 0.03); ex.beginPath(); ex.moveTo(bx + d * s * 0.4, by - s * 0.02); ex.quadraticCurveTo(bx + d * s * 0.36, by - s * 0.14, bx + d * s * 0.46, by - s * 0.16); ex.stroke();
+        ex.strokeStyle = cb; ex.lineWidth = Math.max(0.6, s * 0.03); ex.beginPath(); ex.moveTo(bx - d * s * 0.33, by - s * 0.06); ex.lineTo(bx - d * s * 0.38, by + s * 0.2); ex.stroke();
+      });
+      ex.strokeStyle = madera; ex.lineWidth = Math.max(1, s * 0.05); ex.beginPath(); ex.moveTo(x + d * s * 0.4, y - s * 0.5); ex.lineTo(x + d * s * 1.32, y - s * 0.5); ex.stroke();   // la lanza hasta el yugo
+      ex.fillStyle = madera; ex.fillRect(x + d * s * 1.28 - s * 0.03, y - s * 0.62, s * 0.06, s * 0.16);
+      ex.fillRect(x - s * 0.62, y - s * 0.56, s * 1.1, s * 0.1);
+      ex.fillStyle = toldo; ex.beginPath(); ex.moveTo(x - s * 0.6, y - s * 0.56); ex.lineTo(x - s * 0.6, y - s * 0.8); ex.quadraticCurveTo(x - s * 0.05, y - s * 1.02, x + s * 0.46, y - s * 0.8); ex.lineTo(x + s * 0.46, y - s * 0.56); ex.closePath(); ex.fill();
+      ex.strokeStyle = madera; ex.lineWidth = Math.max(0.6, s * 0.025); ex.beginPath(); for (const q of [-0.35, -0.07, 0.21]) { ex.moveTo(x + s * q, y - s * 0.56); ex.lineTo(x + s * q, y - s * 0.9); } ex.stroke();
+      ruedaVida(x - s * 0.08, y, s * 0.38, noche, kNb, -paso * 0.25 * d);
+      { const sr = s * 0.62, hx = x + d * s * 0.5, hy = y - s * 0.6; figuraVida({ hx, hy, sx: hx + d * sr * 0.04, sy: hy - sr * 0.3, d, s: sr, Lp: sr * 0.21, La: sr * 0.16, pies: [[hx + d * sr * 0.22, hy + sr * 0.3], [hx + d * sr * 0.26, hy + sr * 0.3]], manos: [[hx + d * sr * 0.22, hy - sr * 0.08], [hx + d * sr * 0.24, hy - sr * 0.06]], ropa: '#f2efe6', gorro: 'piri' }, noche, kNb);
+        ex.strokeStyle = colVida('#6a4a2a', noche, kNb); ex.lineWidth = Math.max(0.6, sr * 0.02); ex.beginPath(); ex.moveTo(hx + d * sr * 0.2, hy - sr * 0.04); ex.lineTo(hx + d * s * 0.9, hy - s * 0.55); ex.stroke(); }   // la picana
+    }
+  }
+  function vacaVida(px, py, s, col2, d, t, f, noche, kNb) {         // pasta: baja la cabeza, la levanta, mueve la cola
+    const c = colVida(col2, noche, kNb), baja = (Math.sin(t / 2600 + f) + 1) / 2;
+    ex.save(); ex.translate(px, py); ex.scale(d, 1); ex.fillStyle = c;
+    ex.fillStyle = 'rgba(0,0,0,0.15)'; ex.beginPath(); ex.ellipse(0, 0, s * 0.55, s * 0.08, 0, 0, 6.283); ex.fill(); ex.fillStyle = c;
+    ex.beginPath(); ex.ellipse(0, -s * 0.55, s * 0.5, s * 0.22, 0, 0, 6.283); ex.fill();
+    for (const u of [-0.42, -0.25, 0.18, 0.33]) ex.fillRect(s * u, -s * 0.5, s * 0.07, s * 0.5);
+    const hx = s * 0.6, hy = -s * (0.5 - 0.38 * baja);
+    ex.strokeStyle = c; ex.lineWidth = s * 0.16; ex.lineCap = 'round'; ex.beginPath(); ex.moveTo(s * 0.4, -s * 0.6); ex.lineTo(hx, hy); ex.stroke();
+    ex.beginPath(); ex.ellipse(hx + s * 0.04, hy + s * 0.02, s * 0.13, s * 0.09, 0.6 + baja * 0.6, 0, 6.283); ex.fill();
+    const cola = Math.sin(t / 380 + f) * 0.35; ex.lineWidth = s * 0.04; ex.beginPath(); ex.moveTo(-s * 0.48, -s * 0.66); ex.quadraticCurveTo(-s * 0.6, -s * 0.45, -s * 0.56 + Math.sin(cola) * s * 0.12, -s * 0.22); ex.stroke();
+    ex.restore();
+  }
+  function teroVida(x, y, s, d, picotea, noche, kNb) {             // el tero: gris pardo, pecho negro, panza blanca, copete y patas rojizas
+    ex.strokeStyle = colVida('#c86a5a', noche, kNb); ex.lineWidth = Math.max(0.6, s * 0.08); ex.beginPath(); ex.moveTo(x - s * 0.08, y - s * 0.45); ex.lineTo(x - s * 0.1, y); ex.moveTo(x + s * 0.06, y - s * 0.45); ex.lineTo(x + s * 0.06, y); ex.stroke();
+    ex.fillStyle = colVida('#8a8a7a', noche, kNb); ex.beginPath(); ex.ellipse(x, y - s * 0.6, s * 0.36, s * 0.17, -d * 0.15, 0, 6.283); ex.fill();
+    ex.fillStyle = colVida('#f2f2ee', noche, kNb); ex.beginPath(); ex.ellipse(x + d * s * 0.05, y - s * 0.5, s * 0.2, s * 0.08, 0, 0, 6.283); ex.fill();
+    const hx = x + d * s * (picotea ? 0.42 : 0.3), hy = y - s * (picotea ? 0.32 : 0.86);
+    ex.fillStyle = colVida('#1e1e1e', noche, kNb); ex.beginPath(); ex.ellipse(x + d * s * 0.22, y - s * 0.66, s * 0.1, s * 0.12, 0, 0, 6.283); ex.fill();
+    ex.fillStyle = colVida('#9a9a8a', noche, kNb); ex.beginPath(); ex.arc(hx, hy, s * 0.11, 0, 6.283); ex.fill();
+    ex.strokeStyle = colVida('#1e1e1e', noche, kNb); ex.lineWidth = Math.max(0.5, s * 0.05); ex.beginPath(); ex.moveTo(hx - d * s * 0.04, hy - s * 0.08); ex.lineTo(hx - d * s * 0.2, hy - s * 0.18); ex.stroke();
+    ex.strokeStyle = colVida('#d84a3a', noche, kNb); ex.beginPath(); ex.moveTo(hx + d * s * 0.08, hy); ex.lineTo(hx + d * s * 0.22, hy + s * 0.03); ex.stroke();
+  }
+  function avecitaVuelo(x, y, s, t, f, col2) {                     // el tero que se espanta y vuela (alas blancas y negras)
+    const a = Math.sin(t / 70 + f) * 0.8; ex.strokeStyle = col2; ex.lineWidth = Math.max(0.8, s * 0.12); ex.lineCap = 'round';
+    ex.beginPath(); ex.moveTo(x - s * 0.6, y - Math.sin(a) * s * 0.5); ex.quadraticCurveTo(x - s * 0.2, y - s * 0.2, x, y); ex.quadraticCurveTo(x + s * 0.2, y - s * 0.2, x + s * 0.6, y - Math.sin(a) * s * 0.5); ex.stroke();
+  }
+  function vidaSuelo(zona, yAgua, t, anim, kLuz, kNb, T) {
+    const nombre = ciudadPaisaje(), c = eCaminos.get(nombre); if (!c) return;
+    const d = datosVida(nombre, c, yAgua), noche = 1 - kLuz, A = amb, llueve = A.lluvia > 0 || A.tipo === 'lluvia' || A.tipo === 'tormenta';
+    const tt = anim ? t : 18000, fauna = efectoActivo('fauna'), viento = vientoVis();
+    // sombras de nubes que cruzan el campo (con el cielo parcialmente nublado, de día)
+    if (efectoActivo('nubes') && kLuz > 0.45 && (A.tipo === 'parcial' || A.tipo === 'nublado')) {
+      const k = (A.tipo === 'parcial' ? 0.2 : 0.1) * (kLuz - 0.45) / 0.55, vel = eW / 90000 * (1 + viento / 15);
+      for (let i = 0; i < 3; i++) {
+        const span = eW * 1.9, x = ((tt * vel + i * span / 3 + d.n0 % 1000) % span) - eW * 0.45, y = yAgua + (eH - yAgua) * (0.25 + 0.3 * ((i * 7 + d.n0) % 3) / 2), rx = eW * (0.16 + 0.06 * i), ry = (eH - yAgua) * 0.32;
+        ex.save(); ex.translate(x, y); ex.scale(1, ry / rx); const g = ex.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(10,30,20,${k})`); g.addColorStop(0.6, `rgba(10,30,20,${k * 0.7})`); g.addColorStop(1, 'rgba(10,30,20,0)'); ex.fillStyle = g; ex.fillRect(-rx, -rx, rx * 2, rx * 2); ex.restore();
+      }
+    }
+    // el viajero de turno: sube por el camino hasta el hito o baja de él; después, un rato sin nadie
+    let viaj = null;
+    if (fauna && !llueve) {
+      const tipos = zona.fondo === 'chaco' ? ['caballo', 'moto', 'bici', 'caballo'] : zona.fondo === 'esteros' ? ['caballo', 'terere', 'bici'] : ['bici', 'moto', 'terere', 'carreta'];
+      const DUR = { moto: 10000, bici: 16000, caballo: 18000, terere: 26000, carreta: 28000 }, SLOT = 32000, base = tt + (d.n0 % SLOT), vuelta = Math.floor(base / SLOT);
+      let tipo = tipos[(vuelta + d.n0) % tipos.length]; if (noche > 0.55) tipo = 'moto';
+      const u = (base % SLOT) / DUR[tipo];
+      if (u < 1 && !(noche > 0.55 && vuelta % 2)) {
+        const sube = vuelta % 2 === 0, v = sube ? 1.08 - u * 1.02 : 0.06 + u * 1.02, [cx, cy, w] = caminoPx(c, v, yAgua), [cx2] = caminoPx(c, v + 0.02, yAgua);
+        const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = eH * (0.04 + 0.22 * v), x = cx + w * 0.06 * (sube ? 1 : -1);
+        viaj = { x, v };
+        ex.fillStyle = 'rgba(0,0,0,0.18)'; ex.beginPath(); ex.ellipse(x, cy, s * 0.4, s * 0.06, 0, 0, 6.283); ex.fill();
+        viajeroVida(tipo, x, cy, s, dir, tt, noche, kNb);
+      }
+    }
+    if (fauna) {
+      // las vacas del campo, ahora vivas
+      for (const vc of c.vacas || []) vacaVida(vc.px, vc.py, vc.s, vc.col, vc.d, tt, vc.f, noche, kNb);
+      // los teros: caminan, picotean y se espantan si pasa alguien cerca
+      if (!llueve || A.lluvia < 0.5) for (const te of d.teros) {
+        const y = yAgua + (eH - yAgua) * te.v, s = eH * (0.018 + 0.05 * te.v), cerca = viaj && Math.abs(viaj.x - te.x0) < eW * 0.09 && Math.abs(viaj.v - te.v) < 0.18;
+        if (cerca && tt - te.vuelo > 9000) te.vuelo = tt;
+        const dv = tt - te.vuelo;
+        if (anim && dv < 7000) { const k = dv / 7000, x = te.x0 + (te.x0 > eW / 2 ? 1 : -1) * k * eW * 0.5, yy = y - Math.sin(Math.min(1, k * 2) * 1.57) * eH * 0.3; avecitaVuelo(x, yy, s * 1.2, tt, te.f, colVida('#3a3a36', noche, kNb)); continue; }
+        const pas = Math.sin(tt / 5000 + te.f), x = te.x0 + pas * eW * 0.015, dd = Math.cos(tt / 5000 + te.f) >= 0 ? 1 : -1, pic = Math.sin(tt / 900 + te.f * 3) > 0.7;
+        ex.fillStyle = 'rgba(0,0,0,0.14)'; ex.beginPath(); ex.ellipse(x, y, s * 0.3, s * 0.06, 0, 0, 6.283); ex.fill();
+        teroVida(x, y, s, dd, pic, noche, kNb);
+      }
+      // mariposas entre las flores, de día y sin lluvia ni mucho viento
+      if (kLuz > 0.55 && !llueve && viento < 28) for (const m of d.mariposas) {
+        const x = ((m.x0 * eW + tt * 0.006 * (m.f > 50 ? 1 : -1) + Math.sin(tt / 2700 + m.f) * eW * 0.06) % eW + eW) % eW, y = yAgua + (eH - yAgua) * m.y0 + Math.sin(tt / 640 + m.f) * eH * 0.035;
+        const s = eH * 0.013 * m.s * (0.6 + m.y0), ab = Math.abs(Math.sin(tt / 85 + m.f)) * 0.85 + 0.15;
+        ex.fillStyle = colVida(m.c, noche, kNb); ex.beginPath(); ex.ellipse(x - s * 0.5 * ab, y, s * 0.55 * ab, s * 0.75, -0.3, 0, 6.283); ex.ellipse(x + s * 0.5 * ab, y, s * 0.55 * ab, s * 0.75, 0.3, 0, 6.283); ex.fill();
+        ex.fillStyle = colVida('#2a2420', noche, kNb); ex.fillRect(x - s * 0.08, y - s * 0.5, s * 0.16, s);
+      }
+    }
+    // el pasto alto de adelante: se mece con el viento real (las ráfagas pasan como una ola)
+    const tonos = [oscuro(T[2], 0.28), claro(T[2], 0.08), mezcla(T[2], zona.fondo === 'chaco' ? '#d8c890' : '#b8c060', 0.35)].map(cc => colVida(zona.fondo === 'chaco' ? mezcla(cc, '#b8a868', 0.3) : cc, noche * 0.6, kNb));
+    const amp = 0.08 + Math.min(1, viento / 40) * 0.5, inc = Math.min(0.5, viento / 70), mece = anim && efectoActivo('viento');
+    const lineas = [new Path2D(), new Path2D(), new Path2D()];
+    for (const m of d.matas) {
+      const y = yAgua + (eH - yAgua) * m.v, ola = mece ? (Math.sin(tt / 1100 - m.x / eW * 6) * 0.5 + 0.5) : 0.5, a0 = inc + (mece ? Math.sin(tt / 520 + m.f) * 0.25 : 0) * amp + ola * amp * 0.8, L = lineas[m.c];
+      for (let k = 0; k < m.n; k++) { const ab = (k / (m.n - 1) - 0.5) * 0.9, a = ab + a0 * (0.6 + 0.4 * (k % 2)), h = m.h * (0.75 + 0.25 * ((k * 7) % 3) / 2), x0 = m.x + ab * m.h * 0.15;
+        L.moveTo(x0, y); L.quadraticCurveTo(x0 + Math.sin(a) * h * 0.3, y - h * 0.55, x0 + Math.sin(a) * h * 0.85, y - Math.cos(a) * h); }
+    }
+    ex.lineCap = 'round'; ex.lineWidth = Math.max(0.7, eH * 0.003); lineas.forEach((L, i) => { ex.strokeStyle = tonos[i]; ex.stroke(L); });
+    ex.globalAlpha = 1;
+  }
+  function vidaCiudad(yAgua, t, anim, kLuz, kNb, T) {               // en la ciudad: autos y motos que pasan por la calle y alguien que camina por la vereda
+    if (!efectoActivo('fauna')) return;
+    const noche = 1 - kLuz, tt = anim ? t : 9000, yC = eH * 0.84;
+    const carriles = [[yC - eH * 0.004, -1, 0.75], [yC + eH * 0.06, 1, 1]];
+    for (let i = 0; i < 4; i++) {
+      const [y, sen, esc] = carriles[i % 2], tipo = i === 3 ? 0 : i === 2 ? 2 : 1, vel = eW / (tipo === 2 ? 14000 : 9000), span = eW * 1.6;
+      let x = ((tt * vel + i * span * 0.37) % span) - eW * 0.3; if (sen < 0) x = eW - x;
+      const largo = eW * [0.035, 0.055, 0.09][tipo] * esc, alto = eH * [0.05, 0.05, 0.075][tipo] * esc;
+      vehiculoPuente(tipo, x, y, largo, alto, sen, colVida(COLORES_AUTOS[(i * 2 + 1) % COLORES_AUTOS.length], noche * 0.4, kNb), noche, kNb, T);
+      if (noche > 0.3) { const fx = x + sen * largo / 2, r = Math.max(1, alto * 0.12); ex.fillStyle = `rgba(255,236,180,${noche})`; ex.beginPath(); ex.arc(fx, y - alto * 0.4, r, 0, 6.283); ex.fill(); ex.fillStyle = `rgba(255,70,50,${noche})`; ex.beginPath(); ex.arc(x - sen * largo / 2, y - alto * 0.4, r * 0.8, 0, 6.283); ex.fill(); }
+    }
+    const span = eW * 1.3, x = ((tt * eW / 60000) % span) - eW * 0.15, y = eH * 0.955;
+    caminaVida(x, y, eH * 0.13, 1, tt / 220, '#2a8a6a', noche, kNb, null, false);
+    ex.globalAlpha = 1;
+  }
+  function vidaRio(yAgua, t, anim, kLuz, kNb) {                     // en el río: una canoa con su pescador que cruza despacio (de noche, con su farolito)
+    if (!efectoActivo('fauna') || amb.tipo === 'tormenta') return;
+    const noche = 1 - kLuz, tt = anim ? t : 30000, span = eW * 1.4, x = ((tt * eW / 80000) % span) - eW * 0.2, y = yAgua + (eH - yAgua) * 0.42 + Math.sin(tt / 900) * eH * 0.004, s = eH * 0.12;
+    const madera = colVida('#6a4a2a', noche, kNb);
+    ex.fillStyle = 'rgba(255,255,255,0.12)'; ex.fillRect(x - s * 1.2, y + s * 0.03, s * 1.6, Math.max(1, s * 0.025));
+    ex.fillStyle = madera; ex.beginPath(); ex.moveTo(x - s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y + s * 0.08, x + s * 0.7, y - s * 0.12); ex.lineTo(x + s * 0.55, y - s * 0.02); ex.quadraticCurveTo(x, y + s * 0.06, x - s * 0.55, y - s * 0.02); ex.closePath(); ex.fill();
+    ex.beginPath(); ex.moveTo(x - s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y - s * 0.02, x + s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y + s * 0.07, x - s * 0.7, y - s * 0.12); ex.fill();
+    { const sr = s * 0.6, hx = x - s * 0.18, hy = y - s * 0.1; figuraVida({ hx, hy, sx: hx + sr * 0.05, sy: hy - sr * 0.3, d: 1, s: sr, Lp: sr * 0.21, La: sr * 0.17, pies: [[hx + sr * 0.3, hy + sr * 0.06], [hx + sr * 0.32, hy + sr * 0.06]], manos: [[x + s * 0.02, y - s * 0.3], [x + s * 0.08, y - s * 0.2]], ropa: '#e8e0cc', gorro: 'piri' }, noche, kNb); }
+    const rem = Math.sin(tt / 700) * 0.4; ex.strokeStyle = madera; ex.lineWidth = Math.max(0.8, s * 0.025); ex.beginPath(); ex.moveTo(x - s * 0.05, y - s * 0.4); ex.lineTo(x + s * 0.25 + rem * s * 0.2, y + s * 0.05); ex.stroke();
+    if (noche > 0.3) { const lx = x + s * 0.5, ly = y - s * 0.3, g = ex.createRadialGradient(lx, ly, 0, lx, ly, s * 0.6); g.addColorStop(0, `rgba(255,214,140,${0.7 * noche})`); g.addColorStop(1, 'rgba(255,214,140,0)'); ex.fillStyle = g; ex.fillRect(lx - s * 0.6, ly - s * 0.6, s * 1.2, s * 1.2); ex.fillStyle = `rgba(255,236,180,${noche})`; ex.fillRect(lx - 1, ly - 1.5, 2, 3); }
+    ex.globalAlpha = 1;
+  }
+  function charcosCamino(yAgua) {                                   // con zona, los charcos quedan en los pozos del camino de tierra y a un costado
+    const c = eCaminos.get(ciudadPaisaje()), out = [];
+    for (const [v, dx] of [[0.42, 0.1], [0.7, -0.15], [0.88, 0.2]]) { const [x, y, w] = caminoPx(c, v, yAgua), rx = w * 0.32; out.push({ x: x + dx * w, y, rx, ry: rx * 0.22 }); }
+    const [x2, y2, w2] = caminoPx(c, 0.6, yAgua); out.push({ x: x2 + w2 * 1.4, y: y2, rx: w2 * 0.4, ry: w2 * 0.08 });
+    return out;
   }
   function hitoPre(nombre, x0, y0, an, al, noche, kNb, T, armar) {
     x0 = Math.floor(x0); y0 = Math.floor(y0); an = Math.ceil(an) + 1; al = Math.ceil(al) + 1;
@@ -8530,7 +8772,8 @@
       const gc = ex.createLinearGradient(0, y0, 0, y1); gc.addColorStop(0, 'rgba(255,214,160,0)'); gc.addColorStop(1, `rgba(255,214,160,${0.1 * kCalor})`); ex.fillStyle = gc; ex.fillRect(0, y0, eW, y1 - y0);
     }
     if (zona && !zona.rio) { sueloZona(zona, ciudadPaisaje(), T, kLuz, kNb, yAgua, !anim);
-    { const rz = document.documentElement.classList; if (esp && rz.contains('navidad') && !rz.contains('caacupe')) { if (!eSprGuir) eSprGuir = spritesGuirnalda(); (zona.fondo === 'ciudad' ? veredaNavidad : farolesNavidad)(zona, yAgua, t, !anim || rz.contains('navidad-quieta'), kLuz); } } }
+    { const rz = document.documentElement.classList; if (esp && rz.contains('navidad') && !rz.contains('caacupe')) { if (!eSprGuir) eSprGuir = spritesGuirnalda(); (zona.fondo === 'ciudad' ? veredaNavidad : farolesNavidad)(zona, yAgua, t, !anim || rz.contains('navidad-quieta'), kLuz); }
+      if (esp) { if (zona.fondo === 'ciudad') vidaCiudad(yAgua, t, anim, kLuz, kNb, T); else vidaSuelo(zona, yAgua, t, anim, kLuz, kNb, T); } } }
     else {                                                          // el río (con zona sin agua, el suelo de la zona)
     // río: toma el color del cielo, con destellos que se mueven
     const ga = ex.createLinearGradient(0, yAgua, 0, eH); ga.addColorStop(0, mezcla(P[2], '#0b1c2c', 0.18)); ga.addColorStop(1, mezcla(P[1], '#06101c', 0.55));
@@ -8587,25 +8830,27 @@
       });
     }
     }
+    if (esp && zona && zona.rio) vidaRio(yAgua, t, anim, kLuz, kNb);
     // orillas y palmeras (con zona no van: ni las islitas de adelante ni sus palmeras y el lapacho)
     const dxO = pX(1); ex.translate(dxO, 0);
     if (!zona) orillasEsc(T[2], kLuz, kNb, !anim);                   // pasto, borde mojado y camino de tierra colorada
-    if (!zona) {                                                               // charcos: reflejan el cielo; con lluvia, anillos que se abren; después se secan
+    const charcos = !zona ? eCharcos : (!zona.rio && zona.fondo !== 'ciudad' && eCaminos.has(ciudadPaisaje())) ? charcosCamino(yAgua) : [];
+    if (charcos.length) {                                                        // charcos: reflejan el cielo; con lluvia, anillos que se abren; después se secan
       const obj = efectoActivo('lluvia') ? Math.max(A.lluvia ? 0.6 + 0.4 * A.lluvia : 0, A.mojado || 0) : 0;
       eMoj = eMoj < 0 || !anim ? obj : eMoj + (obj - eMoj) * (1 - Math.exp(-dt / 2500));
-      if (eMoj > 0.02 && eCharcos.length) {
+      if (eMoj > 0.02 && charcos.length) {
         ex.fillStyle = 'rgba(10,20,15,0.22)'; ex.globalAlpha = eMoj; ex.beginPath();   // tierra mojada alrededor
-        for (const c of eCharcos) { ex.moveTo(c.x + c.rx * 1.35, c.y + c.ry * 0.2); ex.ellipse(c.x, c.y + c.ry * 0.2, c.rx * 1.35, c.ry * 1.6, 0, 0, 6.283); }
+        for (const c of charcos) { ex.moveTo(c.x + c.rx * 1.35, c.y + c.ry * 0.2); ex.ellipse(c.x, c.y + c.ry * 0.2, c.rx * 1.35, c.ry * 1.6, 0, 0, 6.283); }
         ex.fill();
         ex.fillStyle = mezcla(P[2], '#ffffff', 0.12 * kLuz); ex.globalAlpha = 0.55 * eMoj; ex.beginPath();
-        for (const c of eCharcos) { ex.moveTo(c.x + c.rx, c.y); ex.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, 6.283); }
+        for (const c of charcos) { ex.moveTo(c.x + c.rx, c.y); ex.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, 6.283); }
         ex.fill();
         ex.strokeStyle = `rgba(${vEsc.br},0.5)`; ex.lineWidth = 1; ex.beginPath();   // brillo en el borde de cada charco
-        for (const c of eCharcos) { ex.moveTo(c.x - c.rx * 0.7, c.y - c.ry * 0.55); ex.ellipse(c.x, c.y, c.rx, c.ry, 0, 3.6, 5.8); }
+        for (const c of charcos) { ex.moveTo(c.x - c.rx * 0.7, c.y - c.ry * 0.55); ex.ellipse(c.x, c.y, c.rx, c.ry, 0, 3.6, 5.8); }
         ex.stroke();
         if (anim && A.lluvia) {
           ex.strokeStyle = 'rgba(220,235,255,0.6)'; ex.beginPath();
-          eCharcos.forEach((c, j) => { for (let m = 0; m < 2; m++) { const ph = t / 650 + j * 0.37 + m * 0.5, u = ph % 1, n = Math.floor(ph), ox = ((n * 37 + j * 11) % 10 / 10 - 0.5) * c.rx * 1.1, rr = u * c.rx * 0.45; ex.moveTo(c.x + ox + rr, c.y); ex.ellipse(c.x + ox, c.y, rr, rr * 0.35, 0, 0, 6.283); } });
+          charcos.forEach((c, j) => { for (let m = 0; m < 2; m++) { const ph = t / 650 + j * 0.37 + m * 0.5, u = ph % 1, n = Math.floor(ph), ox = ((n * 37 + j * 11) % 10 / 10 - 0.5) * c.rx * 1.1, rr = u * c.rx * 0.45; ex.moveTo(c.x + ox + rr, c.y); ex.ellipse(c.x + ox, c.y, rr, rr * 0.35, 0, 0, 6.283); } });
           ex.globalAlpha = 0.5 * eMoj * A.lluvia; ex.stroke();
         }
         ex.globalAlpha = 1;
