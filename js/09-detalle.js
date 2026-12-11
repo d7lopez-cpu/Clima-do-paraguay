@@ -456,12 +456,15 @@
     const gf = g.createLinearGradient(0, 0, 0, H); gf.addColorStop(0, '#0a1433'); gf.addColorStop(0.45, '#14305c'); gf.addColorStop(1, '#0f3a33');
     g.fillStyle = gf; g.fillRect(0, 0, W, H);
     // el paisaje de ahora, abajo, de borde a borde (se recorta el cielo de arriba si sobra) y fundido con el fondo
-    const esc = $('escenaCv'), yE = 560;
+    // grande: ocupa todo el alto debajo de los datos y se recorta a los costados, centrado en el hito de la ciudad
+    const esc = $('escenaCv'), yE = 790;
     if (esc && esc.width && esc.height) {
-      const hE = H - yE, sw = esc.width, sh = Math.min(esc.height, sw * hE / W), sy = esc.height - sh;
-      g.drawImage(esc, 0, sy, sw, sh, 0, H - sh * W / sw, W, sh * W / sw);
-      const gv = g.createLinearGradient(0, H - sh * W / sw, 0, H - sh * W / sw + 260); gv.addColorStop(0, '#14305c'); gv.addColorStop(1, 'rgba(20,48,92,0)');
-      g.fillStyle = gv; g.fillRect(0, H - sh * W / sw - 2, W, 262);
+      const hE = H - yE, ew = esc.width, eh = esc.height;
+      let sh = eh, sw = sh * W / hE; if (sw > ew) { sw = ew; sh = Math.min(eh, sw * hE / W); }
+      const cxH = (typeof lomaAlta === 'function' && eW ? lomaAlta() / eW : 0.47) * ew, sx = limitar(cxH - sw / 2, 0, ew - sw), sy = eh - sh, hD = sh * W / sw;
+      g.drawImage(esc, sx, sy, sw, sh, 0, H - hD, W, hD);
+      const gv = g.createLinearGradient(0, H - hD, 0, H - hD + 200); gv.addColorStop(0, '#14305c'); gv.addColorStop(1, 'rgba(20,48,92,0)');
+      g.fillStyle = gv; g.fillRect(0, H - hD - 2, W, 202);
     }
     const sombra = (b, col = 'rgba(5,10,30,0.75)') => { g.shadowColor = col; g.shadowBlur = b; g.shadowOffsetY = b ? 2 : 0; };
     g.textAlign = 'center'; g.fillStyle = '#ffffff';
