@@ -1405,6 +1405,7 @@
     'Ypané': ypaneEsc,                                               // la iglesia con el campanario y la galería
     'Eusebio Ayala': eusebioAyalaEsc,                                // la iglesia de la cúpula naranja
     'Caraguatay': caraguatayEsc,                                     // la capillita amarilla y el barco varado
+    'San José Obrero': sanJoseObreroEsc,                            // la parroquia color crema con el campanario de la cruz
     'Capitán Bado': capitanBadoEsc,
     'Sapucaí': sapucaiEsc,
     'Pirayú': pirayuEsc,
@@ -1489,7 +1490,7 @@
     // Cordillera
     'Caacupé': Z('campo', false, CERROS), 'San Bernardino': Z('campo', true, CERROS), 'Emboscada': Z('campo', false, CERROS), 'Piribebuy': Z('campo', false, CERROS),
     'Atyrá': Z('campo', false, CERROS), 'Tobatí': Z('campo', false, CERROS), 'Altos': Z('campo', false, CERROS), 'Eusebio Ayala': Z('campo', false, CERROS),
-    'Caraguatay': Z('campo', false, CERROS), 'Isla Pucú': Z('campo'), 'Arroyos y Esteros': Z('esteros'),
+    'Caraguatay': Z('campo', false, CERROS), 'San José Obrero': Z('campo', false, CERROS), 'Isla Pucú': Z('campo'), 'Arroyos y Esteros': Z('esteros'),
     // Paraguarí
     'Paraguarí': Z('campo', false, CERROS), 'Yaguarón': Z('campo', false, CERROS), 'Ybycuí': Z('campo', false, CERROS), 'Quiindy': Z('campo'), 'Carapeguá': Z('campo', false, CERROS),
     'Sapucaí': Z('campo', false, CERROS), 'Pirayú': Z('campo', false, CERROS), 'Acahay': Z('campo', false, CERROS), 'Ybytymí': Z('campo', false, CERROS),
@@ -6687,6 +6688,51 @@
     const blanco = paredHito('#f2f0ea', noche, kNb, T);
     for (let px = x - h * 0.05; px < x + h * 1.6; px += h * 0.12) rect(px, base - h * 0.06, h * 0.05, h * 0.09, blanco);
     g.strokeStyle = blanco; g.lineWidth = Math.max(0.3, h * 0.004); g.beginPath(); g.moveTo(x - h * 0.05, base - h * 0.03); g.lineTo(x + h * 1.6, base - h * 0.03); g.stroke();
+  }
+
+  // --- San José Obrero: la parroquia San José Obrero: la nave color crema con el hastial de tejas, el porche bajo delante con el letrero en
+  // arco, y a la derecha el campanario cuadrado y alto, con la ranura de las campanas y la gran cruz en relieve; el farol de la calle y
+  // los árboles grandes que la rodean ---
+  function sanJoseObreroEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('sjobrero', 1.1, 1.0, 1.8, t, anim, kLuz, kNb, T, yAgua, armarSanJoseObrero); }
+  function armarSanJoseObrero(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect, arcoV } = herrHito(g, h);
+    const crema = paredHito('#ecd9ae', noche, kNb, T), lado = oscuro(crema, 0.14), teja = colHito('#9a4a32', noche, kNb, T, 0.08, 0.4), tejaC = claro(teja, 0.15);
+    const vano = noche > 0.3 ? luzHito(noche) : colHito('#5a3e2c', noche, kNb, T, 0.06, 0.3), relieve = colHito('#a9a69c', noche, kNb, T, 0.08, 0.45), letra = colHito('#9a6a2a', noche, kNb, T, 0.05, 0.4);
+    const cx = x - h * 0.2, yN = base - h * 0.42, yP = base - h * 0.62, tx = cx + h * 0.42, yT = base - h * 0.98;
+    if (noche > 0.05) halo(g, cx + h * 0.1, base - h * 0.35, h * 0.62, 0.26 * noche);
+    lomaHito(g, x, base, h * 1.7, h, yAgua, oscuro(T[1], 0.06));
+    const hojaA = colHito('#3f7034', noche, kNb, T, 0.12, 0.5), troncoA = colHito('#4a3a2e', noche, kNb, T, 0.06, 0.3);
+    lapachoHito(g, cx - h * 0.78, base + h * 0.01, h * 0.62, oscuro(hojaA, 0.1), troncoA, h, 467); lapachoHito(g, cx - h * 0.78, base + h * 0.01, h * 0.6, oscuro(hojaA, 0.03), troncoA, h, 463); lapachoHito(g, cx - h * 0.98, base + h * 0.02, h * 0.5, hojaA, troncoA, h, 464);
+    // el campanario: cuadrado, alto, con el remate de tejas, la ranura larga de las campanas en el costado y la cruz latina en relieve
+    rect(tx - h * 0.13, yT, h * 0.26, base - yT, crema); rect(tx + h * 0.08, yT, h * 0.05, base - yT, lado);
+    rect(tx + h * 0.095, yT + h * 0.08, h * 0.02, h * 0.3, vano);
+    g.fillStyle = teja; g.beginPath(); g.moveTo(tx - h * 0.15, yT + h * 0.015); g.lineTo(tx - h * 0.11, yT - h * 0.035); g.lineTo(tx + h * 0.15, yT - h * 0.035); g.lineTo(tx + h * 0.16, yT + h * 0.015); g.closePath(); g.fill();
+    rect(tx - h * 0.15, yT + h * 0.012, h * 0.31, h * 0.012, tejaC);
+    rect(tx - h * 0.04 - h * 0.006, yT + h * 0.22, h * 0.014, h * 0.42, relieve); rect(tx - h * 0.11, yT + h * 0.31, h * 0.14, h * 0.014, relieve);
+    // la nave: el hastial alto con su borde de tejas
+    rect(cx - h * 0.36, yN, h * 0.72, base - yN, crema);
+    g.fillStyle = crema; g.beginPath(); g.moveTo(cx - h * 0.36, yN); g.lineTo(cx, yP); g.lineTo(cx + h * 0.36, yN); g.closePath(); g.fill();
+    g.fillStyle = teja; g.beginPath(); g.moveTo(cx - h * 0.42, yN + h * 0.03); g.lineTo(cx, yP - h * 0.03); g.lineTo(cx + h * 0.42, yN + h * 0.03); g.lineTo(cx + h * 0.42, yN + h * 0.06); g.lineTo(cx, yP + h * 0.005); g.lineTo(cx - h * 0.42, yN + h * 0.06); g.closePath(); g.fill();
+    g.fillStyle = vano; g.beginPath(); g.arc(cx, yN - h * 0.06, h * 0.03, 0, 6.283); g.fill();
+    // el porche bajo de adelante, con su hastial de tejas y el letrero en arco sobre la entrada
+    const yQ = base - h * 0.26, yQp = base - h * 0.38;
+    rect(cx - h * 0.27, yQ, h * 0.54, base - yQ, claro(crema, 0.03));
+    g.fillStyle = claro(crema, 0.03); g.beginPath(); g.moveTo(cx - h * 0.27, yQ); g.lineTo(cx, yQp); g.lineTo(cx + h * 0.27, yQ); g.closePath(); g.fill();
+    g.fillStyle = teja; g.beginPath(); g.moveTo(cx - h * 0.32, yQ + h * 0.025); g.lineTo(cx, yQp - h * 0.025); g.lineTo(cx + h * 0.32, yQ + h * 0.025); g.lineTo(cx + h * 0.32, yQ + h * 0.05); g.lineTo(cx, yQp + h * 0.005); g.lineTo(cx - h * 0.32, yQ + h * 0.05); g.closePath(); g.fill();
+    g.save(); g.font = `800 ${Math.max(3, h * 0.04)}px system-ui, sans-serif`; g.fillStyle = letra; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const txt = 'PARROQUIA SAN JOSÉ OBRERO', R0 = h * 0.19, cyA = base - h * 0.04, ang = 1.5; for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 - ang / 2 + ang * (i + 0.5) / txt.length; g.save(); g.translate(cx + Math.cos(a) * R0, cyA + Math.sin(a) * R0); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore(); }
+    g.restore();
+    g.fillStyle = vano; arcoV(cx, base, h * 0.2, h * 0.15);
+    // la escalinata
+    for (let k = 0; k < 2; k++) rect(cx - h * 0.2 - k * h * 0.03, base + k * h * 0.014, h * 0.4 + k * h * 0.06, h * 0.015, k % 2 ? oscuro(crema, 0.2) : oscuro(crema, 0.1));
+    // el farol de la calle, a la izquierda, con su brazo curvo
+    const fx = cx - h * 0.5, poste = colHito('#5a5a58', noche, kNb, T, 0.05, 0.3);
+    rect(fx - h * 0.008, base - h * 0.5, h * 0.016, h * 0.5, poste);
+    g.strokeStyle = poste; g.lineWidth = Math.max(0.5, h * 0.01); g.beginPath(); g.moveTo(fx, base - h * 0.48); g.quadraticCurveTo(fx + h * 0.02, base - h * 0.55, fx + h * 0.1, base - h * 0.53); g.stroke();
+    g.fillStyle = noche > 0.3 ? luzHito(noche, 1) : colHito('#e8e6dc', noche, kNb, T, 0.05, 0.3); g.beginPath(); g.ellipse(fx + h * 0.11, base - h * 0.515, h * 0.03, h * 0.02, 0, 0, 6.283); g.fill();
+    if (noche > 0.3) halo(g, fx + h * 0.11, base - h * 0.5, h * 0.12, 0.35 * noche);
+    // el árbol grande de la derecha, que asoma sobre el campanario
+    lapachoHito(g, tx + h * 0.55, base + h * 0.01, h * 1.05, oscuro(hojaA, 0.08), troncoA, h, 466); lapachoHito(g, tx + h * 0.56, base + h * 0.01, h * 1.02, hojaA, troncoA, h, 462); lapachoHito(g, tx + h * 0.3, base + h * 0.02, h * 0.55, claro(hojaA, 0.04), troncoA, h, 465);
   }
 
   // --- Capitán Bado: la capilla colonial: el gran techo de paja a cuatro aguas que baja hasta la galería, los horcones de madera oscura,
