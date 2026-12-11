@@ -1594,7 +1594,7 @@
       let n0 = 9137; for (const ch of nombre) n0 = (n0 * 31 + ch.charCodeAt(0)) % 2147483000;
       const R = semilla(n0 + 1); g.translate(12, -top);
       const kc = limitar(lumZ(T[2]) / 0.3, 0.1, 1), col = z.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45 * kc) : z.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15 * kc) : T[2];
-      const gr = g.createLinearGradient(0, yAgua - eH * 0.02, 0, eH); gr.addColorStop(0, oscuro(col, 0.05)); gr.addColorStop(0.4, col); gr.addColorStop(1, oscuro(col, 0.22));
+      const gr = g.createLinearGradient(0, yAgua - eH * 0.02, 0, eH); const colG = mezcla(col, z.fondo === 'chaco' ? '#6a6a50' : '#4a6656', 0.4 * os); gr.addColorStop(0, colG); gr.addColorStop(0.5, claro(colG, 0.03)); gr.addColorStop(1, oscuro(colG, 0.05));   // adelante, con la misma luz que el campo de atrás (de noche, la luz de la luna): no más oscuro
       g.fillStyle = gr; g.fillRect(-12, yAgua - eH * 0.02, eW + 24, eH);
       if (z.fondo === 'ciudad') {                                       // en la ciudad sin río: la cuadra de enfrente, la calle y la vereda de este lado
         const yC = eH * 0.84, yV = eH * 0.8, luzV = `rgba(255,214,140,${0.45 + 0.5 * os})`;
@@ -1625,7 +1625,7 @@
       // de qué lado viene el camino (o si no hay), y la distancia: v = 0 en el fondo (yAgua) y 1 abajo de todo
       const lado = R() < 0.5 ? 1 : -1, X = u => lado > 0 ? eW * u : eW * (0.94 - u), Y = v => yAgua + (eH - yAgua) * v, hayCamino = true;
       const cam = z.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
-      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, an = v => 0.008 + 0.075 * v; eCaminos.set(nombre, { lado, u0, u1 });   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
+      const uh = lomaAlta() / eW, u0 = lado > 0 ? uh : 0.94 - uh, u1 = u0 + 0.12 + R() * 0.07, cx = v => u0 + (u1 - u0) * v * v, an = v => 0.007 + 0.078 * Math.pow(Math.max(0, v), 1.6); eCaminos.set(nombre, { lado, u0, u1 });   // el camino sale del pie del hito y baja en curva hacia uno: lleva la vista al hito
       const enCamino = (x, y) => { if (!hayCamino) return false; const v = (y - yAgua) / (eH - yAgua), xc = X(cx(v)); return Math.abs(x - xc) < eW * an(v) * 0.6; };
       // adelante, pasto natural (los cultivos quedan atrás, en la loma); al fondo, la isleta de monte a lo largo
       const verde = oscuro(T[1], z.fondo === 'chaco' ? 0.22 : 0.15), monte = z.fondo === 'chaco' ? mezcla(verde, '#6a6a3a', 0.3) : verde;
@@ -1638,7 +1638,7 @@
       for (let x = -12; x < eW + 12; x += eW * 0.045) { if (enCamino(x, yP(x))) continue; g.moveTo(x, yP(x)); g.lineTo(x, yP(x) - eH * 0.045); } g.stroke();
       g.lineWidth = 0.6; g.beginPath(); for (const k of [0.015, 0.03]) { let dentro = false; for (let x = -12; x < eW + 12; x += eW * 0.01) { const fuera = !enCamino(x, yP(x)); if (fuera) g[dentro ? 'lineTo' : 'moveTo'](x, yP(x) - eH * k); dentro = fuera; } } g.stroke();
       // matas de pasto, más grandes cuanto más cerca
-      const tonos = [oscuro(col, 0.3), claro(col, 0.1), mezcla(col, z.fondo === 'chaco' ? '#d8c890' : '#a9b85a', 0.25 * kLuz)], lineas = [new Path2D(), new Path2D(), new Path2D()];
+      const tonos = [oscuro(col, 0.14), claro(col, 0.12), mezcla(col, z.fondo === 'chaco' ? '#d8c890' : '#a9b85a', 0.25 * kLuz)], lineas = [new Path2D(), new Path2D(), new Path2D()];
       for (let i = 0; i < eW * 1.2; i++) {
         const x = R() * eW, y = yAgua + R() * (eH - yAgua); if (enCamino(x, y)) continue;
         const h = eH * (0.006 + 0.02 * (y - yAgua) / (eH - yAgua)) * (0.6 + R() * 0.6), n = 3 + Math.floor(R() * 3), L = lineas[Math.floor(R() * 3)];
@@ -1875,26 +1875,14 @@
   // Están pensados para leerse por la silueta y el color: en el celular, cada unidad de dibujo es más o menos un píxel.
   const eHitoGeo = {};
   const eCaminos = new Map();                                       // por ciudad: de qué lado y por dónde baja el camino del suelo (lo usan los faroles de Navidad)
-  const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * (0.008 + 0.075 * v)]; };
-  function caminoAlHito(zona, yAgua, kLuz, kNb, T) {               // el tramo del camino que sube por la loma hasta el pie del hito (el resto va en el suelo): no queda cortado
+  const caminoPx = (c, v, yAgua) => { const u = c.u0 + (c.u1 - c.u0) * v * v; return [c.lado > 0 ? eW * u : eW * (0.94 - u), yAgua + (eH - yAgua) * v, eW * (0.007 + 0.078 * Math.pow(Math.max(0, v), 1.6))]; };
+  function caminoAlHito(zona, yAgua, kLuz, kNb, T, dxH) {               // el tramo del camino que sube por la loma hasta el pie del hito: mismo color y mismo ancho que el del suelo, encima de su borde, sin cortes
     if (!zona || zona.rio || zona.fondo === 'ciudad' || !eCaminos.has(ciudadPaisaje())) return;
-    const xh = lomaAlta(), bh = altColina(xh) + eH * 0.03, y1 = yAgua - eH * 0.015; if (bh >= y1) return;
-    const os = 1 - kLuz, cam = zona.fondo === 'chaco' ? '#d8cca8' : '#a9482a', col = zona.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45) : T[2];
-    ex.fillStyle = mezcla(mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4), NOCHE_HITO, os * 0.25);
-    const w0 = eW * 0.004, w1 = eW * 0.0085;
-    ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(xh + w1, y1 + eH * 0.02); ex.lineTo(xh - w1, y1 + eH * 0.02); ex.closePath(); ex.fill();
-  }
-  function veredaNavidad(zona, yAgua, t, fija, kLuz) {             // Navidad en la ciudad: guirnaldas entre los faroles de la vereda y un moño rojo en cada poste
-    const noche = 1 - kLuz, y1 = eH * 0.93, cable = 'rgba(30,36,30,0.85)', g = Math.max(1, eH * 0.006);
-    const top = k => [eW * (0.05 + k * 0.19) + g * 0.5, y1 - eH * 0.17];
-    for (let k = 0; k < 6; k++) {
-      const [px, py] = top(k), by = py + eH * 0.035;
-      ex.fillStyle = mezcla('#d02a2a', NOCHE_HITO, noche * 0.3);
-      ex.beginPath(); ex.moveTo(px, by); ex.lineTo(px - g * 3, by - g * 1.8); ex.lineTo(px - g * 3, by + g * 1.8); ex.closePath(); ex.moveTo(px, by); ex.lineTo(px + g * 3, by - g * 1.8); ex.lineTo(px + g * 3, by + g * 1.8); ex.closePath(); ex.fill();
-      ex.fillRect(px - g * 0.5, by, g, g * 3.5);
-      if (k < 5) { const a = top(k), b = top(k + 1); guirnalda(() => a, () => b, 0, 0, t + k * 500, noche, cable, k * 3, fija, kLuz, k % 2 === 0); }
-    }
-    ex.globalAlpha = 1;
+    const c = eCaminos.get(ciudadPaisaje()), xh = lomaAlta() + (dxH || 0), bh = altColina(xh) + eH * 0.03, [x1] = caminoPx(c, 0, yAgua), y1 = yAgua + 1; if (bh >= y1 - 1) return;
+    const os = 1 - kLuz, kc = limitar(lumZ(T[2]) / 0.3, 0.1, 1), col = zona.fondo === 'chaco' ? mezcla(T[2], '#b8a868', 0.45 * kc) : zona.fondo === 'esteros' ? mezcla(T[2], '#6aa070', 0.15 * kc) : T[2];
+    const cam = zona.fondo === 'chaco' ? '#d8cca8' : '#a9482a', tierra = mezcla(mezcla(cam, col, 0.15 + os * 0.5), '#cfd6da', kNb * 0.4);
+    const w0 = eW * 0.0022, w1 = eW * 0.0035;
+    ex.fillStyle = tierra; ex.beginPath(); ex.moveTo(xh - w0, bh); ex.lineTo(xh + w0, bh); ex.lineTo(x1 + w1, y1); ex.lineTo(x1 - w1, y1); ex.closePath(); ex.fill();
   }
   function farolesNavidad(zona, yAgua, t, fija, kLuz) {            // Navidad en el campo: faroles plantados a los dos lados del camino, con moño rojo y guirnaldas entre poste y poste
     const c = eCaminos.get(ciudadPaisaje()); if (!c) return;
@@ -2040,7 +2028,7 @@
       ex.strokeStyle = madera; ex.lineWidth = Math.max(0.6, s * 0.025); ex.beginPath(); for (const q of [-0.35, -0.07, 0.21]) { ex.moveTo(x + s * q, y - s * 0.56); ex.lineTo(x + s * q, y - s * 0.9); } ex.stroke();
       ruedaVida(x - s * 0.08, y, s * 0.38, noche, kNb, -paso * 0.25 * d);
       { const sr = s * 0.62, hx = x + d * s * 0.5, hy = y - s * 0.6; figuraVida({ hx, hy, sx: hx + d * sr * 0.04, sy: hy - sr * 0.3, d, s: sr, Lp: sr * 0.21, La: sr * 0.16, pies: [[hx + d * sr * 0.22, hy + sr * 0.3], [hx + d * sr * 0.26, hy + sr * 0.3]], manos: [[hx + d * sr * 0.22, hy - sr * 0.08], [hx + d * sr * 0.24, hy - sr * 0.06]], ropa: '#f2efe6', gorro: 'piri' }, noche, kNb);
-        ex.strokeStyle = colVida('#6a4a2a', noche, kNb); ex.lineWidth = Math.max(0.6, sr * 0.02); ex.beginPath(); ex.moveTo(hx + d * sr * 0.2, hy - sr * 0.04); ex.lineTo(hx + d * s * 0.9, hy - s * 0.55); ex.stroke(); }   // la picana
+        ex.strokeStyle = colVida('#6a4a2a', noche, kNb); ex.lineWidth = Math.max(0.6, sr * 0.02); ex.beginPath(); ex.moveTo(hx + d * sr * 0.2, hy - sr * 0.04); ex.lineTo(x + d * s * 0.85, y - s * 0.74); ex.stroke(); }   // la picana
     }
   }
   function vacaVida(px, py, s, col2, d, t, f, noche, kNb) {         // pasta: baja la cabeza, la levanta, mueve la cola
@@ -2118,7 +2106,7 @@
       }
     }
     // el pasto alto de adelante: se mece con el viento real (las ráfagas pasan como una ola)
-    const tonos = [oscuro(T[2], 0.28), claro(T[2], 0.08), mezcla(T[2], zona.fondo === 'chaco' ? '#d8c890' : '#b8c060', 0.35)].map(cc => colVida(zona.fondo === 'chaco' ? mezcla(cc, '#b8a868', 0.3) : cc, noche * 0.6, kNb));
+    const tonos = [oscuro(T[2], 0.12), claro(T[2], 0.12), mezcla(T[2], zona.fondo === 'chaco' ? '#d8c890' : '#b8c060', 0.35)].map(cc => colVida(zona.fondo === 'chaco' ? mezcla(cc, '#b8a868', 0.3) : cc, noche * 0.12, kNb));
     const amp = 0.08 + Math.min(1, viento / 40) * 0.5, inc = Math.min(0.5, viento / 70), mece = anim && efectoActivo('viento');
     const lineas = [new Path2D(), new Path2D(), new Path2D()];
     for (const m of d.matas) {
@@ -8755,7 +8743,6 @@
       if (dibujo && zona && esp && raiz.contains('navidad') && !raiz.contains('caacupe')) {   // con zona: el hito queda, y el pesebre y el pino van a los costados
         ex.translate(pX(0.45), 0); hito(t, anim, kLuz, kNb, T, yAgua);
         if (!eSprGuir) eSprGuir = spritesGuirnalda();
-        caminoAlHito(zona, yAgua, kLuz, kNb, T);
         const ang = eW < 700;                                       // en el celular no hay lugar: más chicos y bien a los costados
         pesebreEsc(t, anim, kLuz, kNb, T, yAgua, eW * (ang ? 0.1 : 0.17), ang ? 0.42 : 0.72);
         const kP = Math.min(eH / 215, eW / 385) * (ang ? 0.42 : 0.62), xP = eW * (ang ? 0.92 : 0.8), yP = altColina(xP) + eH * 0.04;
@@ -8763,7 +8750,7 @@
         ex.fillStyle = 'rgba(0,0,0,0.16)'; ex.beginPath(); ex.ellipse(xP, yP + kP * 2, kP * 48, kP * 6, 0, 0, 6.283); ex.fill();
         pinoNavidad(xP, yP, kP, t, !anim || raiz.contains('navidad-quieta'), kLuz, 1 - kLuz);
         ex.translate(-pX(0.45), 0);
-      } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); if (hito && dibujo !== null && !(esp && (raiz.contains('navidad') || raiz.contains('caacupe')))) caminoAlHito(zona, yAgua, kLuz, kNb, T); ex.translate(-pX(0.45), 0); }
+      } else if (dibujo) { ex.translate(pX(0.45), 0); dibujo(); ex.translate(-pX(0.45), 0); }
     }
     // ondas de calor: el aire sobre las colinas tiembla (se corre en franjas finas, como un espejismo)
     if (esp && anim && kCalor > 0.02) {
@@ -8772,6 +8759,7 @@
       const gc = ex.createLinearGradient(0, y0, 0, y1); gc.addColorStop(0, 'rgba(255,214,160,0)'); gc.addColorStop(1, `rgba(255,214,160,${0.1 * kCalor})`); ex.fillStyle = gc; ex.fillRect(0, y0, eW, y1 - y0);
     }
     if (zona && !zona.rio) { sueloZona(zona, ciudadPaisaje(), T, kLuz, kNb, yAgua, !anim);
+    if (!document.documentElement.classList.contains('caacupe') || !esp) caminoAlHito(zona, yAgua, kLuz, kNb, T, pX(0.45));
     { const rz = document.documentElement.classList; if (esp && rz.contains('navidad') && !rz.contains('caacupe')) { if (!eSprGuir) eSprGuir = spritesGuirnalda(); (zona.fondo === 'ciudad' ? veredaNavidad : farolesNavidad)(zona, yAgua, t, !anim || rz.contains('navidad-quieta'), kLuz); }
       if (esp) { if (zona.fondo === 'ciudad') vidaCiudad(yAgua, t, anim, kLuz, kNb, T); else vidaSuelo(zona, yAgua, t, anim, kLuz, kNb, T); } } }
     else {                                                          // el río (con zona sin agua, el suelo de la zona)
