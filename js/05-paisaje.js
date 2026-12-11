@@ -3310,7 +3310,7 @@
   // --- Paraguarí, la ciudad de los cerros: el cerrito de roca colorada con la gran cruz blanca en la cima, la escalera blanca que sube
   // en zigzag sobre sus pilares, con barandas, la casita del pie con su mural de colores y, detrás, la cordillera; a la izquierda, la
   // vieja estación del tren, crema con zócalo bordó, ventanas con su arco y el alero de chapa sobre ménsulas de hierro ---
-  const geoParaguari = () => { const h = tamHito() * 1.1, pie = eH * 0.705; return { h, x: eW * 0.45, pie, cima: pie - h * 0.8 }; };
+  const geoParaguari = () => { const h = tamHito() * 1.1, pie = eH * 0.705; return { h, x: lomaAlta(), pie, cima: pie - h * 0.8 }; };
   function paraguariEsc(t, anim, kLuz, kNb, T, yAgua) {
     const noche = 1 - kLuz, G = geoParaguari(), y0 = G.cima - G.h * 0.9;
     hitoPre('paraguari', eW * 0.02, y0, eW * 0.96, yAgua + 4 - y0, noche, kNb, T, g => armarParaguari(g, G, noche, kNb, T, yAgua));
@@ -3361,7 +3361,8 @@
       for (let k = 0; k < 8; k++) rect(mx - mw / 2 + h * 0.01 + k * mw * 0.115, mt + h * 0.012 + (k % 3) * h * 0.012, mw * 0.1, h * 0.05 - (k % 2) * h * 0.012, mezcla(M[k % M.length], NOCHE_HITO, noche * 0.5)); }
     // la estación del tren, a la izquierda
     {
-      const ex1 = eW * 0.06, ew = h * 0.95, eb = pie + h * 0.04, et = eb - h * 0.3, crema = paredHito('#f1e6b4', noche, kNb, T), bordo = mezcla(mezcla('#6c3530', T[1], 0.08), NOCHE_HITO, noche * 0.35);
+      const ex1 = Math.max(eW * 0.06, x - h * 1.85), ew = h * 0.95, eb = pie + h * 0.04,   // cerca del cerro: en Navidad el pesebre no la tapa
+      et = eb - h * 0.3, crema = paredHito('#f1e6b4', noche, kNb, T), bordo = mezcla(mezcla('#6c3530', T[1], 0.08), NOCHE_HITO, noche * 0.35);
       const marco = claro(crema, 0.15), hueco = noche > 0.3 ? luzHito(noche, 0.9) : mezcla('#2c2a28', T[1], 0.1), chapa = mezcla(mezcla('#5a3e30', T[1], 0.1), NOCHE_HITO, noche * 0.35);
       rect(ex1, et, ew, eb - et, crema); rect(ex1 + ew * 0.88, et, ew * 0.12, eb - et, oscuro(crema, 0.12));
       rect(ex1, eb - h * 0.09, ew, h * 0.09, bordo);
@@ -4563,11 +4564,12 @@
     hitoPre('santarita', -eW * 0.03, y0, eW * 1.06, yAgua + 4 - y0, noche, kNb, T, g => armarSantaRita(g, G, noche, kNb, T, yAgua));
     const yS = s => yH + (yB - yH) * s, esc = y => (y - vy) / (yB - vy);
     // el tractor del camino de tierra, que va y viene levantando polvo, y el que trabaja el campo de trigo
-    { const y = yS(0.63), k = h * 0.55 * esc(y), u = anim ? (t / 80000 + 0.15) % 1 : 0.3, px = -k * 0.6 + u * (eW + k * 1.2);   // sale por un lado y enseguida entra por el otro
-      if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
-      tractorHito(px, y, k, 1, '#c0392b', t, anim, noche, kNb, T, 0); }
-    { // el que ara la chacra de tierra colorada, más al fondo: va y vuelve, y queda siempre por encima del techo del tractor del camino
-      const y = yS(0.21), k = h * 0.55 * esc(y), f = anim ? (t / 70000) % 2 : 0.5, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.56 - pos * 0.15);
+    // cada uno trabaja su propia parte del campo (el del camino a la derecha, el de la chacra a la izquierda): nunca se cruzan ni se tapan
+    { const y = yS(0.63), k = h * 0.55 * esc(y), f = anim ? (t / 60000 + 0.15) % 2 : 0.3, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.58 + pos * 0.12), d = ida ? 1 : -1;   // va y vuelve por el camino de tierra (lejos del pino de Navidad, que está en 0.8)
+      if (anim) for (let j = 0; j < 5; j++) { const v = (t / 1300 + j / 5) % 1; ex.fillStyle = `rgba(196,120,80,${0.3 * (1 - v) * (1 - noche * 0.6)})`; ex.beginPath(); ex.arc(px - d * k * (0.4 + v * 0.6), y - k * (0.08 + v * 0.18), k * (0.06 + v * 0.12), 0, 6.283); ex.fill(); }
+      tractorHito(px, y, k, d, '#c0392b', t, anim, noche, kNb, T, 0); }
+    { // el que ara la chacra de tierra colorada, más al fondo: va y vuelve en su parte, lejos del tractor del camino
+      const y = yS(0.21), k = h * 0.55 * esc(y), f = anim ? (t / 70000) % 2 : 0.5, ida = f < 1, pos = ida ? f : 2 - f, px = eW * (0.5 - pos * 0.15);
       tractorHito(px, y, k, ida ? -1 : 1, '#e07a2a', t, anim, noche, kNb, T, 0.5); }
   }
   function armarSantaRita(g, G, noche, kNb, T, yAgua) {
@@ -10114,7 +10116,7 @@
     g.strokeStyle = azul; g.lineWidth = Math.max(0.4, h * 0.01); g.beginPath(); g.moveTo(ex - er * 0.8, ey + er * 0.2); g.lineTo(ex - er * 0.55, ey + er * 0.62); g.moveTo(ex + er * 0.8, ey + er * 0.2); g.lineTo(ex + er * 0.55, ey + er * 0.62); g.stroke();
     // las letras
     textoHito(g, 'Irala Fernandez', x + h * 0.32 + h * 0.008, base - h * 0.23 + h * 0.008, h * 1.25, h * 0.2, oscuro(muro, 0.3), 700); textoHito(g, 'Irala Fernandez', x + h * 0.32, base - h * 0.23, h * 1.25, h * 0.2, blanco, 700);
-    letrasSueltas(g, [...'Tte. 1º Manuel'].map(l => [l, blanco]), x - h * 0.33, h * 0.1, base - h * 0.5, h * 0.09, h * 0.22, sombra, noche);
+    letrasSueltas(g, [...'Tte. 1º Manuel'].map(l => [l, blanco]), x - h * 0.33, h * 0.1, base - h * 0.47, h * 0.09, h * 0.22, sombra, noche);   // apoyadas en el borde del muro (sin aire debajo)
     // los reflectores al pie
     for (const d of [-0.1, 0.55]) { const px = x + h * d; rect(px - h * 0.03, base - h * 0.045, h * 0.06, h * 0.035, negro); rect(px - h * 0.004, base - h * 0.012, h * 0.008, h * 0.012, negro); if (noche > 0.3) halo(g, px, base - h * 0.15, h * 0.15, 0.5 * noche, '255,250,230'); }
     if (noche > 0.3) halo(g, x + h * 0.3, base - h * 0.3, h * 0.5, 0.25 * noche, '255,240,220');
@@ -10766,13 +10768,13 @@
     if (noche > 0.05) halo(g, x, base - h * 0.25, h * 1.2, 0.3 * noche);
     lomaHito(g, x, base, h * 1.6, h, yAgua, oscuro(T[1], 0.06));
     copasPerfil(g, x - h * 1.5, x + h * 1.5, px => base - h * (0.62 + 0.1 * Math.sin(px * 0.15)), h, T, 551, base - h * 0.1, 7);
-    // la base de colores y las letras
+    // la base de colores y las letras, apoyadas encima (sin aire debajo)
     const a = x - h * 1.2, b = x + h * 0.4;
     rect(a, base - h * 0.06, (b - a) * 0.6, h * 0.025, verde); rect(a + (b - a) * 0.6, base - h * 0.06, (b - a) * 0.4, h * 0.025, amarillo);
     for (const u of [0, 0.3, 0.6, 0.8, 1]) rect(a + (b - a) * u - h * 0.01, base - h * 0.06, h * 0.02, h * 0.06, u < 0.6 ? verde : amarillo);
-    textoHito(g, 'CHE', a + h * 0.22, base - h * 0.132, h * 0.4, h * 0.2, blanco, 800);
-    { const cx = a + h * 0.58, cy = base - h * 0.15, s = h * 0.09; g.fillStyle = rojo; g.beginPath(); g.moveTo(cx, cy + s); g.bezierCurveTo(cx - s * 1.6, cy - s * 0.2, cx - s * 0.6, cy - s * 1.4, cx, cy - s * 0.5); g.bezierCurveTo(cx + s * 0.6, cy - s * 1.4, cx + s * 1.6, cy - s * 0.2, cx, cy + s); g.fill(); }
-    textoHito(g, 'YATAITY', a + h * 1.15, base - h * 0.132, h * 0.85, h * 0.2, blanco, 800);
+    textoHito(g, 'CHE', a + h * 0.22, base - h * 0.118, h * 0.4, h * 0.2, blanco, 800);
+    { const cx = a + h * 0.58, cy = base - h * 0.136, s = h * 0.09; g.fillStyle = rojo; g.beginPath(); g.moveTo(cx, cy + s); g.bezierCurveTo(cx - s * 1.6, cy - s * 0.2, cx - s * 0.6, cy - s * 1.4, cx, cy - s * 0.5); g.bezierCurveTo(cx + s * 0.6, cy - s * 1.4, cx + s * 1.6, cy - s * 0.2, cx, cy + s); g.fill(); }
+    textoHito(g, 'YATAITY', a + h * 1.15, base - h * 0.118, h * 0.85, h * 0.2, blanco, 800);
     // el portal: los dos pilares de ladrillo y el letrero verde
     const p1 = x + h * 0.6, p2 = x + h * 1.25, yP = base - h * 0.55;
     for (const px of [p1, p2]) { rect(px - h * 0.05, yP, h * 0.1, base - yP, lad); g.fillStyle = oscuro(lad, 0.15); for (let yy = yP + h * 0.03; yy < base; yy += h * 0.03) g.fillRect(px - h * 0.05, yy, h * 0.1, Math.max(0.3, h * 0.003)); }
@@ -12856,6 +12858,14 @@
     if (zona && !(navidad && eW < 700)) {                           // (en el celular, en Navidad, el lugar es del pino y el pesebre) el árbol de la zona enmarca la escena desde un costado de adelante (no tapa el hito)
       const os = 1 - kLuz, nom = ciudadPaisaje(); let hs = 7; for (const ch of nom) hs = (hs * 31 + ch.charCodeAt(0)) % 9973;
       const der = hs % 2 === 1, cel = eW < 700, sL = Math.min(eH * 0.46, eW * (cel ? 0.36 : 0.3)), xL = der ? eW * (cel ? 1.0 : 0.96) : eW * (cel ? 0.0 : 0.04), yL = eH * 0.975;
+      if (zona.rio) {                                               // sobre el río, el árbol no queda en el agua: crece en una punta de la orilla, con barranca de tierra y pasto
+        const bx = der ? eW : 0, rx = eW * (cel ? 0.34 : 0.19), ry = eH * 0.1, cy = eH * 1.0;
+        ex.fillStyle = mezcla(mezcla('#7a5a3a', '#241a14', os * 0.7), '#dfe6ea', kNb * 0.3); ex.beginPath(); ex.ellipse(bx, cy + eH * 0.008, rx * 1.04, ry * 1.08, 0, 0, 6.283); ex.fill();
+        ex.fillStyle = mezcla(mezcla('#4f8a38', '#152a1a', os * 0.72), '#dfe6ea', kNb * 0.3); ex.beginPath(); ex.ellipse(bx, cy, rx, ry, 0, 0, 6.283); ex.fill();
+        const Rb = semilla(hs + 41); ex.strokeStyle = mezcla(mezcla('#6aa64a', '#1e3a22', os * 0.72), '#dfe6ea', kNb * 0.3); ex.lineWidth = Math.max(1, eH * 0.003); ex.beginPath();
+        for (let k = 0; k < 26; k++) { const a = Math.PI * (der ? 1 + Rb() * 0.5 : 1.5 + Rb() * 0.5), r = 0.55 + Rb() * 0.42, px = bx + Math.cos(a) * rx * r, py = cy + Math.sin(a) * ry * r, lg = eH * (0.012 + Rb() * 0.014); ex.moveTo(px, py); ex.lineTo(px + (Rb() - 0.5) * lg * 0.6, py - lg); }
+        ex.stroke();
+      }
       if (zona.fondo === 'esteros') {                               // en los esteros, los karanday
         const pb = palmaEsc(xL + (der ? -1 : 1) * eW * 0.05, yL - eH * 0.02, eH * 0.42, t + 600, T[3], vp, !anim, T[1]), pa = palmaEsc(xL, yL, eH * 0.62, t, T[3], vp, !anim, T[1]);
         if (navidad) { lucesEspiral(pa, t, fija, noche, eH * 0.02); lucesEspiral(pb, t + 900, fija, noche, eH * 0.016); guirnalda(pa, pb, 0.55, 0.8, t + 700, noche, cab, 2, fija, kLuz, true); }
