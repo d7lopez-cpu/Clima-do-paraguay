@@ -1939,17 +1939,50 @@
     d = { matas, teros, mariposas, n0 }; eVida.set(clave, d); if (eVida.size > 6) eVida.delete(eVida.keys().next().value);
     return d;
   }
-  function personaVida(x, y, s, d, paso, ropa, noche, kNb, sombrero, termo) {   // de costado, mirando hacia d (1 derecha, -1 izquierda): s es su altura
-    const piel = colVida('#b07a52', noche, kNb), pant = colVida('#3a3e48', noche, kNb), cam = colVida(ropa, noche, kNb), lw = Math.max(1, s * 0.09);
-    ex.lineCap = 'round'; ex.strokeStyle = pant; ex.lineWidth = lw;
-    const sw = Math.sin(paso) * s * 0.12;
-    ex.beginPath(); ex.moveTo(x, y - s * 0.46); ex.lineTo(x + sw * d, y); ex.moveTo(x, y - s * 0.46); ex.lineTo(x - sw * d, y); ex.stroke();
-    ex.fillStyle = cam; ex.fillRect(x - s * 0.08, y - s * 0.8, s * 0.16, s * 0.36);
-    ex.strokeStyle = cam; ex.lineWidth = lw * 0.8; ex.beginPath(); ex.moveTo(x, y - s * 0.74);
-    if (termo) { ex.lineTo(x + d * s * 0.12, y - s * 0.6); ex.stroke(); ex.fillStyle = colVida('#c8302a', noche, kNb); ex.fillRect(x + d * s * 0.1, y - s * 0.66, s * 0.07, s * 0.16); ex.fillStyle = colVida('#8a5a2a', noche, kNb); ex.fillRect(x + d * s * 0.16, y - s * 0.62, s * 0.05, s * 0.08); }
-    else { ex.lineTo(x - sw * d * 0.8, y - s * 0.48); ex.stroke(); }
-    ex.fillStyle = piel; ex.beginPath(); ex.arc(x + d * s * 0.01, y - s * 0.9, s * 0.085, 0, 6.283); ex.fill();
-    if (sombrero) { ex.fillStyle = colVida('#e8dcb0', noche, kNb); ex.beginPath(); ex.ellipse(x, y - s * 0.96, s * 0.15, s * 0.03, 0, 0, 6.283); ex.fill(); ex.fillRect(x - s * 0.07, y - s * 1.04, s * 0.14, s * 0.08); }
+  function ikVida(ax, ay, bx, by, L, dir) {                         // la rodilla o el codo: dos segmentos de largo L entre a y b, doblados hacia dir
+    let dx = bx - ax, dy = by - ay, D = Math.hypot(dx, dy) || 0.001;
+    if (D > L * 1.98) { const k = L * 1.98 / D; dx *= k; dy *= k; D = L * 1.98; }
+    const h = Math.sqrt(Math.max(0, L * L - D * D / 4)); let px = -dy / D, py = dx / D; if (px * dir < 0) { px = -px; py = -py; }
+    return [ax + dx / 2 + px * h, ay + dy / 2 + py * h, ax + dx, ay + dy];
+  }
+  // Una persona de costado, con sus articulaciones: f = { hx, hy (cadera), sx, sy (hombros), pies: [lejos, cerca], manos: [lejos, cerca], d, s (altura), Lp, La,
+  // ropa, pant, gorro: 'piri' | 'casco' | null, manga (corta) }. Lo de atrás va más oscuro.
+  function figuraVida(f, noche, kNb) {
+    const { hx, hy, sx, sy, d, s } = f, piel = colVida(f.piel || '#a8754c', noche, kNb), ropa = colVida(f.ropa, noche, kNb), pant = colVida(f.pant || '#3a4250', noche, kNb), zap = colVida('#2a2220', noche, kNb);
+    ex.lineCap = 'round'; ex.lineJoin = 'round';
+    const pierna = (p, k) => { const [kx, ky, fx, fy] = ikVida(hx, hy, p[0], p[1], f.Lp, d), c = k ? pant : oscuro(pant, 0.25);
+      ex.strokeStyle = c; ex.lineWidth = s * 0.075; ex.beginPath(); ex.moveTo(hx, hy); ex.lineTo(kx, ky); ex.stroke(); ex.lineWidth = s * 0.058; ex.beginPath(); ex.moveTo(kx, ky); ex.lineTo(fx, fy); ex.stroke();
+      ex.fillStyle = k ? zap : oscuro(zap, 0.2); ex.beginPath(); ex.ellipse(fx + d * s * 0.025, fy - s * 0.012, s * 0.05, s * 0.022, 0, 0, 6.283); ex.fill(); };
+    const brazo = (m, k) => { const [ex2, ey2, mx, my] = ikVida(sx, sy, m[0], m[1], f.La, -d), c = k ? ropa : oscuro(ropa, 0.22), pc = k ? piel : oscuro(piel, 0.2);
+      ex.strokeStyle = c; ex.lineWidth = s * 0.05; ex.beginPath(); ex.moveTo(sx, sy); ex.lineTo(ex2, ey2); ex.stroke();
+      ex.strokeStyle = f.manga === false ? c : pc; ex.lineWidth = s * 0.042; ex.beginPath(); ex.moveTo(ex2, ey2); ex.lineTo(mx, my); ex.stroke();
+      ex.fillStyle = pc; ex.beginPath(); ex.arc(mx, my, s * 0.022, 0, 6.283); ex.fill(); return [mx, my]; };
+    pierna(f.pies[0], false); const m0 = brazo(f.manos[0], false);
+    ex.strokeStyle = ropa; ex.lineWidth = s * 0.15; ex.beginPath(); ex.moveTo(hx, hy - s * 0.03); ex.lineTo(sx, sy + s * 0.04); ex.stroke();   // el torso
+    ex.strokeStyle = oscuro(ropa, 0.15); ex.lineWidth = s * 0.03; ex.beginPath(); ex.moveTo(hx - d * s * 0.06, hy - s * 0.03); ex.lineTo(sx - d * s * 0.06, sy + s * 0.05); ex.stroke();   // la espalda en sombra
+    ex.strokeStyle = colVida('#4a3a2a', noche, kNb); ex.lineWidth = s * 0.02; ex.beginPath(); ex.moveTo(hx - s * 0.075, hy - s * 0.02); ex.lineTo(hx + s * 0.075, hy - s * 0.02); ex.stroke();   // el cinto
+    pierna(f.pies[1], true);
+    const cx = sx + d * s * 0.02, cy = sy - s * 0.1, r = s * 0.064;
+    ex.strokeStyle = piel; ex.lineWidth = s * 0.045; ex.beginPath(); ex.moveTo(sx, sy); ex.lineTo(cx, cy + r * 0.6); ex.stroke();   // el cuello
+    ex.fillStyle = piel; ex.beginPath(); ex.ellipse(cx, cy, r * 0.95, r, 0, 0, 6.283); ex.fill();
+    ex.beginPath(); ex.moveTo(cx + d * r * 0.85, cy - r * 0.1); ex.lineTo(cx + d * r * 1.15, cy + r * 0.2); ex.lineTo(cx + d * r * 0.85, cy + r * 0.3); ex.fill();   // la nariz
+    if (f.gorro === 'casco') { ex.fillStyle = colVida(f.casco || '#f2f2f0', noche, kNb); ex.beginPath(); ex.arc(cx, cy - r * 0.05, r * 1.18, Math.PI * 0.92, Math.PI * 2.08); ex.closePath(); ex.fill(); ex.fillStyle = colVida('#30404c', noche, kNb); ex.fillRect(cx + (d > 0 ? r * 0.2 : -r * 1.15), cy - r * 0.15, r * 0.95, r * 0.35); }
+    else { ex.fillStyle = colVida('#2a2018', noche, kNb); ex.beginPath(); ex.ellipse(cx - d * r * 0.12, cy - r * 0.25, r, r * 0.8, 0, Math.PI, Math.PI * 2); ex.fill(); ex.beginPath(); ex.ellipse(cx - d * r * 0.55, cy, r * 0.45, r * 0.6, 0, 0, 6.283); ex.fill();   // el pelo
+      if (f.gorro === 'piri') { const paja = colVida('#e2d2a0', noche, kNb); ex.fillStyle = paja; ex.beginPath(); ex.ellipse(cx, cy - r * 0.55, r * 1.75, r * 0.32, 0, 0, 6.283); ex.fill(); ex.fillRect(cx - r * 0.75, cy - r * 1.35, r * 1.5, r * 0.8); ex.fillStyle = colVida('#2a2a2a', noche, kNb); ex.fillRect(cx - r * 0.75, cy - r * 0.8, r * 1.5, r * 0.22); } }
+    const m1 = brazo(f.manos[1], true);
+    return [m0, m1];
+  }
+  function caminaVida(x, y, s, d, paso, ropa, noche, kNb, gorro, termo) {   // camina: los pies van y vienen, las rodillas se doblan, los brazos se balancean al revés
+    const hx = x, hy = y - s * 0.52 - Math.abs(Math.sin(paso)) * s * 0.01, sx = x + d * s * 0.015, sy = y - s * 0.82;
+    const pie = ph => [x + d * Math.sin(ph) * s * 0.15, y - Math.max(0, Math.cos(ph)) * s * 0.045];
+    const mano = ph => [sx - d * Math.sin(ph) * s * 0.1, sy + s * 0.3];
+    const manos = termo ? [[sx + d * s * 0.12, sy + s * 0.12], [sx + d * s * 0.14, sy + s * 0.24]] : [mano(paso), mano(paso + Math.PI)];
+    const [m0, m1] = figuraVida({ hx, hy, sx, sy, d, s, Lp: s * 0.272, La: s * 0.165, pies: [pie(paso + Math.PI), pie(paso)], manos, ropa, gorro }, noche, kNb);
+    if (termo) {                                                    // el termo con su funda de cuero en una mano y la guampa en la otra
+      ex.fillStyle = colVida('#8a5a2e', noche, kNb); ex.fillRect(m1[0] - s * 0.03, m1[1] - s * 0.04, s * 0.06, s * 0.17); ex.fillStyle = colVida('#d8d4cc', noche, kNb); ex.fillRect(m1[0] - s * 0.025, m1[1] - s * 0.06, s * 0.05, s * 0.025);
+      ex.fillStyle = colVida('#c9a46a', noche, kNb); ex.beginPath(); ex.moveTo(m0[0] - s * 0.025, m0[1] - s * 0.05); ex.lineTo(m0[0] + s * 0.025, m0[1] - s * 0.05); ex.lineTo(m0[0] + s * 0.018, m0[1] + s * 0.02); ex.lineTo(m0[0] - s * 0.018, m0[1] + s * 0.02); ex.fill();
+      ex.strokeStyle = colVida('#c8c8c8', noche, kNb); ex.lineWidth = s * 0.01; ex.beginPath(); ex.moveTo(m0[0] + s * 0.005, m0[1] - s * 0.04); ex.lineTo(m0[0] - d * s * 0.01, m0[1] - s * 0.09); ex.stroke();
+    }
   }
   function ruedaVida(x, y, r, noche, kNb, giro) {
     ex.strokeStyle = colVida('#1e1e20', noche, kNb); ex.lineWidth = Math.max(0.8, r * 0.22); ex.beginPath(); ex.arc(x, y - r, r, 0, 6.283); ex.stroke();
@@ -1957,17 +1990,14 @@
   }
   function viajeroVida(tipo, x, y, s, d, t, noche, kNb) {         // s: la altura de una persona en ese punto del camino
     const paso = t / 160;
-    if (tipo === 'terere') { personaVida(x, y, s, d, paso, '#f2efe6', noche, kNb, true, true); return; }
+    if (tipo === 'terere') { caminaVida(x, y, s, d, paso * 0.7, '#f2efe6', noche, kNb, 'piri', true); return; }
     if (tipo === 'bici') {
       const r = s * 0.2, cuadro = colVida('#2a6ab0', noche, kNb);
       ruedaVida(x - d * s * 0.26, y, r, noche, kNb, -paso * 0.8 * d); ruedaVida(x + d * s * 0.26, y, r, noche, kNb, -paso * 0.8 * d);
       ex.strokeStyle = cuadro; ex.lineWidth = Math.max(0.8, s * 0.04); ex.beginPath(); ex.moveTo(x - d * s * 0.26, y - r); ex.lineTo(x, y - r); ex.lineTo(x + d * s * 0.2, y - s * 0.5); ex.moveTo(x - d * s * 0.05, y - s * 0.46); ex.lineTo(x, y - r); ex.lineTo(x + d * s * 0.26, y - r); ex.stroke();
-      const cam = colVida('#e0b030', noche, kNb), pant = colVida('#3a3e48', noche, kNb), piel = colVida('#b07a52', noche, kNb), px = x - d * s * 0.05, py = y - s * 0.5;
-      ex.strokeStyle = pant; ex.lineWidth = Math.max(1, s * 0.08); ex.lineCap = 'round'; ex.beginPath();
-      for (const k of [0, Math.PI]) { const pa = paso * 0.8 + k; ex.moveTo(px, py); ex.lineTo(x + Math.cos(pa) * s * 0.08, y - r + Math.sin(pa) * s * 0.08); } ex.stroke();
-      ex.strokeStyle = cam; ex.lineWidth = Math.max(1.2, s * 0.13); ex.beginPath(); ex.moveTo(px, py); ex.lineTo(px + d * s * 0.12, py - s * 0.3); ex.stroke();
-      ex.lineWidth = Math.max(0.8, s * 0.06); ex.beginPath(); ex.moveTo(px + d * s * 0.12, py - s * 0.26); ex.lineTo(x + d * s * 0.2, y - s * 0.5); ex.stroke();
-      ex.fillStyle = piel; ex.beginPath(); ex.arc(px + d * s * 0.16, py - s * 0.38, s * 0.08, 0, 6.283); ex.fill();
+      const hx = x - d * s * 0.09, hy = y - s * 0.55, cx0 = x, cy0 = y - r, pa = paso * 0.8, pedal = k => [cx0 + Math.cos(pa + k) * s * 0.085, cy0 + Math.sin(pa + k) * s * 0.085];
+      ex.strokeStyle = colVida('#1e1e20', noche, kNb); ex.lineWidth = Math.max(0.8, s * 0.025); ex.beginPath(); ex.moveTo(hx - d * s * 0.04, hy + s * 0.02); ex.lineTo(hx + d * s * 0.06, hy + s * 0.02); ex.stroke();   // el asiento
+      figuraVida({ hx, hy, sx: hx + d * s * 0.17, sy: hy - s * 0.27, d, s, Lp: s * 0.225, La: s * 0.17, pies: [pedal(Math.PI), pedal(0)], manos: [[x + d * s * 0.2, y - s * 0.52], [x + d * s * 0.2, y - s * 0.52]], ropa: '#e0b030', gorro: null }, noche, kNb);
       return;
     }
     if (tipo === 'moto') {
@@ -1975,11 +2005,8 @@
       ruedaVida(x - d * s * 0.34, y, r, noche, kNb, -paso * 1.5 * d); ruedaVida(x + d * s * 0.34, y, r, noche, kNb, -paso * 1.5 * d);
       ex.fillStyle = cuerpo; ex.beginPath(); ex.ellipse(x, y - s * 0.36, s * 0.34, s * 0.12, 0, 0, 6.283); ex.fill(); ex.beginPath(); ex.ellipse(x + d * s * 0.12, y - s * 0.46, s * 0.12, s * 0.07, 0, 0, 6.283); ex.fill();
       ex.fillStyle = colVida('#202022', noche, kNb); ex.fillRect(x - d * s * 0.2 - s * 0.08, y - s * 0.42, s * 0.18, s * 0.06);
-      const pant = colVida('#2a3040', noche, kNb), cam = colVida('#5a6a7a', noche, kNb);
-      ex.strokeStyle = pant; ex.lineWidth = Math.max(1, s * 0.09); ex.lineCap = 'round'; ex.beginPath(); ex.moveTo(x - d * s * 0.1, y - s * 0.42); ex.lineTo(x + d * s * 0.06, y - s * 0.28); ex.lineTo(x + d * s * 0.04, y - s * 0.12); ex.stroke();
-      ex.strokeStyle = cam; ex.lineWidth = Math.max(1.2, s * 0.14); ex.beginPath(); ex.moveTo(x - d * s * 0.1, y - s * 0.42); ex.lineTo(x - d * s * 0.02, y - s * 0.74); ex.stroke();
-      ex.lineWidth = Math.max(0.8, s * 0.06); ex.beginPath(); ex.moveTo(x - d * s * 0.02, y - s * 0.68); ex.lineTo(x + d * s * 0.2, y - s * 0.5); ex.stroke();
-      ex.fillStyle = colVida('#f2f2f0', noche, kNb); ex.beginPath(); ex.arc(x, y - s * 0.84, s * 0.1, 0, 6.283); ex.fill();
+      const hx = x - d * s * 0.1, hy = y - s * 0.5;
+      figuraVida({ hx, hy, sx: hx + d * s * 0.1, sy: hy - s * 0.29, d, s, Lp: s * 0.2, La: s * 0.17, pies: [[x + d * s * 0.02, y - s * 0.2], [x + d * s * 0.04, y - s * 0.2]], manos: [[x + d * s * 0.22, y - s * 0.55], [x + d * s * 0.22, y - s * 0.55]], ropa: '#5a6a7a', pant: '#2a3040', gorro: 'casco', manga: false }, noche, kNb);
       if (noche > 0.3) { const fx = x + d * s * 0.3, fy = y - s * 0.4, gl = ex.createRadialGradient(fx, fy, 0, fx, fy, s * 0.9); gl.addColorStop(0, `rgba(255,240,200,${0.6 * noche})`); gl.addColorStop(1, 'rgba(255,240,200,0)'); ex.fillStyle = gl; ex.fillRect(fx - s * 0.9, fy - s * 0.9, s * 1.8, s * 1.8); }
       return;
     }
@@ -1991,7 +2018,7 @@
       ex.beginPath(); ex.moveTo(x + d * L * 0.3, by - s * 0.05); ex.lineTo(x + d * L * 0.48, by - s * 0.32); ex.lineTo(x + d * L * 0.56, by - s * 0.28); ex.lineTo(x + d * L * 0.42, by + s * 0.04); ex.closePath(); ex.fill();
       ex.beginPath(); ex.ellipse(x + d * L * 0.58, by - s * 0.26, s * 0.1, s * 0.05, d * 0.5, 0, 6.283); ex.fill();
       ex.strokeStyle = osc; ex.lineWidth = Math.max(1, s * 0.05); ex.beginPath(); ex.moveTo(x - d * L * 0.4, by - s * 0.04); ex.quadraticCurveTo(x - d * L * 0.55, by + s * 0.05, x - d * L * 0.5, by + s * 0.26 + Math.sin(t / 400) * s * 0.03); ex.stroke();
-      personaVida(x - d * s * 0.02, by - s * 0.02, s * 0.7, d, 0.6, '#f2efe6', noche, kNb, true, false);
+      { const sr = s * 0.72, hx = x - d * s * 0.03, hy = by - s * 0.16; figuraVida({ hx, hy, sx: hx + d * sr * 0.02, sy: hy - sr * 0.3, d, s: sr, Lp: sr * 0.21, La: sr * 0.16, pies: [[hx + d * sr * 0.06, hy + sr * 0.36], [hx + d * sr * 0.08, hy + sr * 0.38]], manos: [[hx + d * sr * 0.2, hy - sr * 0.06], [hx + d * sr * 0.22, hy - sr * 0.05]], ropa: '#f2efe6', gorro: 'piri' }, noche, kNb); }
       return;
     }
     if (tipo === 'carreta') {                                       // la carreta paraguaya: dos ruedas grandes, la caja larga con su techo de cuero, y la yunta de bueyes
@@ -2012,7 +2039,8 @@
       ex.fillStyle = toldo; ex.beginPath(); ex.moveTo(x - s * 0.6, y - s * 0.56); ex.lineTo(x - s * 0.6, y - s * 0.8); ex.quadraticCurveTo(x - s * 0.05, y - s * 1.02, x + s * 0.46, y - s * 0.8); ex.lineTo(x + s * 0.46, y - s * 0.56); ex.closePath(); ex.fill();
       ex.strokeStyle = madera; ex.lineWidth = Math.max(0.6, s * 0.025); ex.beginPath(); for (const q of [-0.35, -0.07, 0.21]) { ex.moveTo(x + s * q, y - s * 0.56); ex.lineTo(x + s * q, y - s * 0.9); } ex.stroke();
       ruedaVida(x - s * 0.08, y, s * 0.38, noche, kNb, -paso * 0.25 * d);
-      personaVida(x + d * s * 0.5, y - s * 0.5, s * 0.55, d, 0.4, '#f2efe6', noche, kNb, true, false);
+      { const sr = s * 0.62, hx = x + d * s * 0.5, hy = y - s * 0.6; figuraVida({ hx, hy, sx: hx + d * sr * 0.04, sy: hy - sr * 0.3, d, s: sr, Lp: sr * 0.21, La: sr * 0.16, pies: [[hx + d * sr * 0.22, hy + sr * 0.3], [hx + d * sr * 0.26, hy + sr * 0.3]], manos: [[hx + d * sr * 0.22, hy - sr * 0.08], [hx + d * sr * 0.24, hy - sr * 0.06]], ropa: '#f2efe6', gorro: 'piri' }, noche, kNb);
+        ex.strokeStyle = colVida('#6a4a2a', noche, kNb); ex.lineWidth = Math.max(0.6, sr * 0.02); ex.beginPath(); ex.moveTo(hx + d * sr * 0.2, hy - sr * 0.04); ex.lineTo(hx + d * s * 0.9, hy - s * 0.55); ex.stroke(); }   // la picana
     }
   }
   function vacaVida(px, py, s, col2, d, t, f, noche, kNb) {         // pasta: baja la cabeza, la levanta, mueve la cola
@@ -2062,7 +2090,7 @@
       const u = (base % SLOT) / DUR[tipo];
       if (u < 1 && !(noche > 0.55 && vuelta % 2)) {
         const sube = vuelta % 2 === 0, v = sube ? 1.08 - u * 1.02 : 0.06 + u * 1.02, [cx, cy, w] = caminoPx(c, v, yAgua), [cx2] = caminoPx(c, v + 0.02, yAgua);
-        const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = eH * (0.04 + 0.22 * v), x = cx + w * 0.18 * (sube ? 1 : -1);
+        const dir = (cx2 - cx) * (sube ? -1 : 1) >= 0 ? 1 : -1, s = eH * (0.04 + 0.22 * v), x = cx + w * 0.06 * (sube ? 1 : -1);
         viaj = { x, v };
         ex.fillStyle = 'rgba(0,0,0,0.18)'; ex.beginPath(); ex.ellipse(x, cy, s * 0.4, s * 0.06, 0, 0, 6.283); ex.fill();
         viajeroVida(tipo, x, cy, s, dir, tt, noche, kNb);
@@ -2113,7 +2141,7 @@
       if (noche > 0.3) { const fx = x + sen * largo / 2, r = Math.max(1, alto * 0.12); ex.fillStyle = `rgba(255,236,180,${noche})`; ex.beginPath(); ex.arc(fx, y - alto * 0.4, r, 0, 6.283); ex.fill(); ex.fillStyle = `rgba(255,70,50,${noche})`; ex.beginPath(); ex.arc(x - sen * largo / 2, y - alto * 0.4, r * 0.8, 0, 6.283); ex.fill(); }
     }
     const span = eW * 1.3, x = ((tt * eW / 60000) % span) - eW * 0.15, y = eH * 0.955;
-    personaVida(x, y, eH * 0.13, 1, tt / 170, '#2a8a6a', noche, kNb, false, false);
+    caminaVida(x, y, eH * 0.13, 1, tt / 220, '#2a8a6a', noche, kNb, null, false);
     ex.globalAlpha = 1;
   }
   function vidaRio(yAgua, t, anim, kLuz, kNb) {                     // en el río: una canoa con su pescador que cruza despacio (de noche, con su farolito)
@@ -2123,7 +2151,7 @@
     ex.fillStyle = 'rgba(255,255,255,0.12)'; ex.fillRect(x - s * 1.2, y + s * 0.03, s * 1.6, Math.max(1, s * 0.025));
     ex.fillStyle = madera; ex.beginPath(); ex.moveTo(x - s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y + s * 0.08, x + s * 0.7, y - s * 0.12); ex.lineTo(x + s * 0.55, y - s * 0.02); ex.quadraticCurveTo(x, y + s * 0.06, x - s * 0.55, y - s * 0.02); ex.closePath(); ex.fill();
     ex.beginPath(); ex.moveTo(x - s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y - s * 0.02, x + s * 0.7, y - s * 0.12); ex.quadraticCurveTo(x, y + s * 0.07, x - s * 0.7, y - s * 0.12); ex.fill();
-    personaVida(x - s * 0.15, y - s * 0.06, s * 0.6, 1, 0.3, '#e8e0cc', noche, kNb, true, false);
+    { const sr = s * 0.6, hx = x - s * 0.18, hy = y - s * 0.1; figuraVida({ hx, hy, sx: hx + sr * 0.05, sy: hy - sr * 0.3, d: 1, s: sr, Lp: sr * 0.21, La: sr * 0.17, pies: [[hx + sr * 0.3, hy + sr * 0.06], [hx + sr * 0.32, hy + sr * 0.06]], manos: [[x + s * 0.02, y - s * 0.3], [x + s * 0.08, y - s * 0.2]], ropa: '#e8e0cc', gorro: 'piri' }, noche, kNb); }
     const rem = Math.sin(tt / 700) * 0.4; ex.strokeStyle = madera; ex.lineWidth = Math.max(0.8, s * 0.025); ex.beginPath(); ex.moveTo(x - s * 0.05, y - s * 0.4); ex.lineTo(x + s * 0.25 + rem * s * 0.2, y + s * 0.05); ex.stroke();
     if (noche > 0.3) { const lx = x + s * 0.5, ly = y - s * 0.3, g = ex.createRadialGradient(lx, ly, 0, lx, ly, s * 0.6); g.addColorStop(0, `rgba(255,214,140,${0.7 * noche})`); g.addColorStop(1, 'rgba(255,214,140,0)'); ex.fillStyle = g; ex.fillRect(lx - s * 0.6, ly - s * 0.6, s * 1.2, s * 1.2); ex.fillStyle = `rgba(255,236,180,${noche})`; ex.fillRect(lx - 1, ly - 1.5, 2, 3); }
     ex.globalAlpha = 1;
