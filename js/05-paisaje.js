@@ -1532,6 +1532,8 @@
     'San Alfredo': sanAlfredoEsc,                          // el puertito sobre el río Paraguay
     'Paso Horqueta': pasoHorquetaEsc,                      // «YO ♥ PASO HORQUETA» y la municipalidad
     'Itacuá': itacuaEsc,                                   // el camino inundado entre los pajonales
+    'Zanja Pytá': zanjaPytaEsc,                            // el Salto Kañy entre la selva
+    'Karapaí': karapaiEsc,                                 // las letras YO ♥ KARAPAÍ junto a la ruta
     'Capitán Bado': capitanBadoEsc,
     'Sapucaí': sapucaiEsc,
     'Pirayú': pirayuEsc,
@@ -1621,6 +1623,7 @@
     'Los Cedrales': Z('campo'), 'Minga Porá': Z('campo', false, { ...CULTIVO, ...ASF }), 'Mbaracayú': Z('campo', true), 'Domingo Martínez de Irala': Z('campo', true), 'San Cristóbal': Z('campo'), 'Tavapy': Z('campo', false, { ...CULTIVO, ...ASF }), 'Santa Fe del Paraná': Z('campo', false, { ...CULTIVO, ...ASF }), 'Doctor Raúl Peña': Z('campo'), 'Iruña': Z('campo', false, { ...CULTIVO, ...ASF }),
     'Teniente Irala Fernández': Z('chaco', false, ASF), 'José Falcón': Z('esteros', true), 'General José María Bruguez': Z('esteros'), 'Teniente Esteban Martínez': Z('chaco'), 'Campo Aceval': Z('chaco'), 'Nueva Asunción': Z('chaco'),
     'Arroyito': Z('campo'), 'Loreto': Z('campo'), 'Sargento José Félix López': Z('campo', true), 'Paso Barreto': Z('campo', true), 'San Carlos del Apa': Z('campo', true), 'Azotey': Z('campo'), 'San Alfredo': Z('campo', true), 'Paso Horqueta': Z('campo'), 'Itacuá': Z('campo'),
+    'Zanja Pytá': Z('campo', false, CERROS), 'Karapaí': Z('campo', false, ASF),
     // Paraguarí
     'Paraguarí': Z('campo', false, CERROS), 'Yaguarón': Z('campo', false, CERROS), 'Ybycuí': Z('campo', false, CERROS), 'Quiindy': Z('campo'), 'Carapeguá': Z('campo', false, CERROS),
     'Sapucaí': Z('campo', false, CERROS), 'Pirayú': Z('campo', false, CERROS), 'Acahay': Z('campo', false, CERROS), 'Ybytymí': Z('campo', false, { ...CERROS, ...ASF }),
@@ -10584,6 +10587,70 @@
     const cx = x + h * 0.005, cy = yV + h * 0.025; rect(cx - h * 0.022, cy - h * 0.025, h * 0.044, h * 0.02, colHito('#e8e8ea', noche, kNb, T, 0.05, 0.3)); rect(cx - h * 0.014, cy - h * 0.036, h * 0.028, h * 0.012, colHito('#3a4a5a', noche, kNb, T, 0.05, 0.3)); if (noche > 0.3) for (const s of [-1, 1]) halo(g, cx + s * h * 0.012, cy - h * 0.012, h * 0.02, 0.8 * noche, '255,250,220');
     // el cartel de madera del pueblo, a la derecha del camino
     const sx = x + h * 0.55; for (const d of [-0.15, 0.15]) rect(sx + h * d - h * 0.012, base - h * 0.3, h * 0.024, h * 0.3, madera); rect(sx - h * 0.25, base - h * 0.34, h * 0.5, h * 0.12, madera); textoHito(g, 'ITACUÁ', sx, base - h * 0.28, h * 0.38, h * 0.08, letra, 800);
+  }
+
+  // ===================== AMAMBAY =====================
+
+  // --- Zanja Pytã: el Salto Kañy, escondido en el monte de la cordillera del Amambay: el agua cae alta y se abre en velo blanco sobre el
+  // paredón oscuro de piedra arenisca con musgo, la olla de agua color té, las rocas de la orilla, los helechos y el visitante en la piedra ---
+  function zanjaPytaEsc(t, anim, kLuz, kNb, T, yAgua) { hitoSimple('zanjapyta', 1.1, 1.05, 1.95, t, anim, kLuz, kNb, T, yAgua, armarZanjaPyta); }
+  function armarZanjaPyta(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T), R = semilla(2101);
+    const roca = colHito('#4a4238', noche, kNb, T, 0.08, 0.4), rocaO = oscuro(roca, 0.2), rocaC = claro(roca, 0.15), musgo = colHito('#4a6a2a', noche, kNb, T, 0.1, 0.45), olla = colHito('#b8783a', noche, kNb, T, 0.1, 0.45), helecho = colHito('#5a9a3a', noche, kNb, T, 0.1, 0.45);
+    const espuma = noche > 0.3 ? 'rgba(215,228,245,0.9)' : 'rgba(250,252,255,0.94)', velo = noche > 0.3 ? 'rgba(170,195,225,0.5)' : 'rgba(205,225,240,0.65)';
+    if (noche > 0.05) halo(g, x, base - h * 0.4, h * 0.7, 0.2 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    // el monte alto a los dos lados, más alto junto al salto
+    selvaHito(g, x - h * 1.8, x + h * 1.8, base - h * 0.02, h * 0.55, h, noche, kNb, T, 2102, 0.4);
+    // el paredón de piedra
+    g.fillStyle = roca; g.beginPath(); g.moveTo(x - h * 0.55, base - h * 0.05); for (let u = -0.55; u <= 0.551; u += 0.05) g.lineTo(x + u * h, base - h * (0.95 - Math.abs(u) * 0.35 + (R() - 0.5) * 0.05)); g.lineTo(x + h * 0.55, base - h * 0.05); g.closePath(); g.fill();
+    g.strokeStyle = rocaO; g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); for (let k = 0; k < 10; k++) { const y = base - h * (0.12 + k * 0.08); g.moveTo(x - h * 0.5 + R() * h * 0.1, y); g.lineTo(x + h * 0.5 - R() * h * 0.1, y + (R() - 0.5) * h * 0.02); } g.stroke();
+    g.fillStyle = musgo; for (let k = 0; k < 22; k++) { g.beginPath(); g.ellipse(x + (R() - 0.5) * h * 1.0, base - h * (0.1 + R() * 0.75), h * (0.02 + R() * 0.03), h * 0.012, 0, 0, 6.283); g.fill(); }
+    // el agua: un chorro que sale del borde y se abre en velo hasta la olla
+    const yA = base - h * 0.9, yB = base - h * 0.1, lado = (sg, v) => x + h * 0.02 + sg * (h * 0.05 + h * 0.2 * Math.pow(v, 1.1)) + sg * Math.sin(v * 19 + sg) * h * 0.012;
+    g.fillStyle = espuma; g.beginPath(); g.moveTo(lado(-1, 0), yA); for (let v = 0.05; v <= 1.001; v += 0.05) g.lineTo(lado(-1, v), yA + (yB - yA) * v); for (let v = 1; v >= -0.001; v -= 0.05) g.lineTo(lado(1, v), yA + (yB - yA) * v); g.closePath(); g.fill();
+    g.strokeStyle = velo; g.lineWidth = Math.max(0.3, h * 0.005); g.beginPath(); for (let k = 0; k < 22; k++) { const u = R(), v0 = R() * 0.5, v1 = Math.min(1, v0 + 0.3 + R() * 0.3); g.moveTo(lado(-1, v0) + (lado(1, v0) - lado(-1, v0)) * u, yA + (yB - yA) * v0); g.lineTo(lado(-1, v1) + (lado(1, v1) - lado(-1, v1)) * u, yA + (yB - yA) * v1); } g.stroke();
+    g.fillStyle = espuma; g.beginPath(); g.ellipse(x + h * 0.02, yA, h * 0.06, h * 0.012, 0, 0, 6.283); g.fill();
+    // la olla color té, con la espuma y la bruma
+    g.fillStyle = olla; g.beginPath(); g.ellipse(x, base - h * 0.03, h * 0.75, h * 0.08, 0, 0, 6.283); g.fill();
+    g.fillStyle = espuma; g.beginPath(); g.ellipse(x + h * 0.02, base - h * 0.08, h * 0.3, h * 0.025, 0, 0, 6.283); g.fill();
+    g.fillStyle = noche > 0.3 ? 'rgba(200,210,230,0.3)' : 'rgba(255,255,255,0.45)'; for (let k = 0; k < 8; k++) { g.beginPath(); g.arc(x + (R() - 0.5) * h * 0.6, base - h * (0.1 + R() * 0.08), h * (0.04 + R() * 0.04), 0, 6.283); g.fill(); }
+    // las rocas de la orilla y el visitante con los brazos en alto
+    for (const [d, y, r] of [[-0.5, 0.0, 0.12], [-0.3, 0.02, 0.08], [0.45, 0.01, 0.1], [0.62, 0.0, 0.07]]) { g.fillStyle = r > 0.09 ? rocaC : roca; g.beginPath(); g.ellipse(x + h * d, base - h * y, h * r, h * r * 0.5, 0, Math.PI, 0); g.fill(); }
+    { const px = x - h * 0.5, py = base - h * 0.06, piel = colHito('#b88060', noche, kNb, T, 0.05, 0.3); rect(px - h * 0.012, py - h * 0.07, h * 0.024, h * 0.045, colHito('#3a6ab0', noche, kNb, T, 0.05, 0.3)); rect(px - h * 0.012, py - h * 0.025, h * 0.01, h * 0.025, colHito('#2a2a2e', noche, kNb, T, 0.04, 0.25)); rect(px + h * 0.002, py - h * 0.025, h * 0.01, h * 0.025, colHito('#2a2a2e', noche, kNb, T, 0.04, 0.25));
+      g.fillStyle = piel; g.beginPath(); g.arc(px, py - h * 0.085, h * 0.013, 0, 6.283); g.fill(); g.strokeStyle = piel; g.lineWidth = Math.max(0.4, h * 0.007); g.beginPath(); g.moveTo(px - h * 0.01, py - h * 0.065); g.lineTo(px - h * 0.035, py - h * 0.11); g.moveTo(px + h * 0.01, py - h * 0.065); g.lineTo(px + h * 0.035, py - h * 0.11); g.stroke(); }
+    // los helechos de adelante
+    g.strokeStyle = helecho; g.lineWidth = Math.max(0.4, h * 0.006); g.beginPath(); for (const cx of [x - h * 0.95, x - h * 0.75, x + h * 0.8, x + h * 1.0]) for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.35; g.moveTo(cx, base + h * 0.01); g.quadraticCurveTo(cx + Math.cos(a) * h * 0.1, base + Math.sin(a) * h * 0.12, cx + Math.cos(a) * h * 0.16, base + Math.sin(a) * h * 0.1); } g.stroke();
+  }
+
+  // --- Karapaí, «el joven distrito de Amambay»: las letras grandes «KARAPAI» en rojo, blanco y azul sobre la base colorada, el «YO» y el
+  // corazón rojo parados encima de las primeras letras, los tres mástiles con sus banderas, la baranda de la ruta y los árboles ---
+  function karapaiEsc(t, anim, kLuz, kNb, T, yAgua) {
+    hitoSimple('karapai', 1.1, 1.0, 1.95, t, anim, kLuz, kNb, T, yAgua, armarKarapai, (x, base, h, t2, anim2, noche, kNb2) => banderaHito(x + h * 0.15 + h * 0.008, base - h * 1.0, h * 0.2, h * 0.13, t2, anim2, noche, kNb2, 0.5));
+  }
+  function armarKarapai(g, x, base, h, noche, kNb, T, yAgua) {
+    const { rect } = herrHito(g, h), tn = tonosHito(noche, kNb, T);
+    const rojo = colHito('#d42a2a', noche, kNb, T, 0.04, 0.25), blanco = noche > 0.3 ? '#fffaf0' : colHito('#f6f6f2', noche, kNb, T, 0.04, 0.25), azul = colHito('#1e3aa8', noche, kNb, T, 0.04, 0.25), base0 = paredHito('#d0603e', noche, kNb, T), sombra = colHito('#6a6a70', noche, kNb, T, 0.05, 0.3), poste = colHito('#d0d0d4', noche, kNb, T, 0.06, 0.35), metal = colHito('#a8acb0', noche, kNb, T, 0.06, 0.35);
+    if (noche > 0.05) halo(g, x, base - h * 0.3, h * 0.75, 0.28 * noche);
+    lomaHito(g, x, base, h * 1.8, h, yAgua, oscuro(T[1], 0.06));
+    montecitoHito(g, x - h * 1.9, x - h * 1.1, base - h * 0.06, h, tn, 2111, 0.5); montecitoHito(g, x + h * 0.9, x + h * 1.9, base - h * 0.06, h, tn, 2112, 0.6);
+    // la baranda de la ruta detrás
+    g.strokeStyle = metal; g.lineWidth = Math.max(0.5, h * 0.014); g.beginPath(); g.moveTo(x - h * 1.6, base - h * 0.16); g.lineTo(x + h * 1.6, base - h * 0.16); g.stroke(); g.lineWidth = Math.max(0.3, h * 0.008); g.beginPath(); for (let px = x - h * 1.55; px < x + h * 1.6; px += h * 0.2) { g.moveTo(px, base - h * 0.16); g.lineTo(px, base - h * 0.06); } g.stroke();
+    // los tres mástiles: el del medio con la bandera paraguaya que flamea, y las del departamento y del distrito
+    rect(x - h * 0.5, base - h * 0.95, h * 0.014, h * 0.85, poste); rect(x + h * 0.143, base - h * 1.0, h * 0.014, h * 0.9, poste); rect(x + h * 0.8, base - h * 0.95, h * 0.014, h * 0.85, poste);
+    banderaFija(g, x - h * 0.486, base - h * 0.95, h * 0.18, h * 0.12, ['#f4f4f0', '#2a8a3a', '#f4f4f0'], noche, kNb, T);
+    banderaFija(g, x + h * 0.814, base - h * 0.95, h * 0.18, h * 0.12, ['#2a4aa0', '#f4f4f0', '#d42a2a'], noche, kNb, T);
+    // la base colorada
+    rect(x - h * 1.05, base - h * 0.1, h * 2.1, h * 0.1, base0); rect(x - h * 1.05, base - h * 0.1, h * 2.1, h * 0.012, claro(base0, 0.15));
+    // las letras, la primera K adelantada con su punto
+    const L = [['K', rojo], ['A', rojo], ['R', blanco], ['A', blanco], ['P', blanco], ['A', azul], ['I', azul]], x0 = x - h * 0.78, paso = h * 0.25, yL = base - h * 0.24, a = h * 0.4;
+    letrasSueltas(g, L, x0, paso, yL, h * 0.23, a, sombra, noche);
+    g.fillStyle = rojo; g.beginPath(); g.arc(x0 - h * 0.17, base - h * 0.15, h * 0.035, 0, 6.283); g.fill(); g.fillStyle = azul; g.beginPath(); g.arc(x0 + 6 * paso + h * 0.1, base - h * 0.15, h * 0.035, 0, 6.283); g.fill();
+    // el «YO» parado encima de la K y el corazón parado encima de la primera A
+    const topL = yL - a * 0.36;
+    letrasSueltas(g, [['Y', blanco], ['O', blanco]], x0 - h * 0.05, h * 0.08, topL - h * 0.06, h * 0.07, h * 0.16, sombra, noche);
+    corazonPie(g, x0 + paso, topL, h * 0.045, rojo);
+    if (noche > 0.3) halo(g, x, base - h * 0.25, h * 0.6, 0.25 * noche, '255,240,220');
   }
 
   // --- Capitán Bado: la capilla colonial: el gran techo de paja a cuatro aguas que baja hasta la galería, los horcones de madera oscura,
