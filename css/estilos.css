@@ -388,12 +388,12 @@ html.navidad { --nd-trama: #4ade80; --nd-anillo: #f87171; --nd-petalo: #86efac; 
 /* ============ 8. ESCENA: la franja de paisaje animado (el canvas lo dibuja app.js) ============ */
 /* Debajo de la temperatura, de borde a borde en el celular: arriba se funde con el cielo de la página (y pasa apenas por detrás de la
    sensación térmica, donde solo hay cielo) y abajo se ve entero, río y orillas incluidos; el pronóstico empieza después. */
-.escena { position: relative; z-index: 0; margin: -36px calc(-1 * var(--relleno-pagina)) 0; height: clamp(240px, 66vw, 330px); flex: none;
+.escena { position: relative; z-index: 0; margin: -36px calc(-1 * var(--relleno-pagina)) 0; height: clamp(280px, 88vw, 400px); flex: none;
   overflow: hidden; isolation: isolate; background: transparent;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%, #000 95%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26%, #000 95%, transparent 100%); }
 .detalle-cab { order: 0; } .escena { order: 1; }
 @media (min-width: 901px) {
-  .escena { margin: -24px 0 0; height: 320px; border-radius: var(--r-xl);
+  .escena { margin: -24px 0 0; height: clamp(380px, 34vw, 460px); border-radius: var(--r-xl);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 94%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 94%, transparent 100%); }
 }
 .escena canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
