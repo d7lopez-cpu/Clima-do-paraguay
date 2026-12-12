@@ -2064,6 +2064,18 @@
   }
   // ciudades cuyo hito tiene agua al pie (un río o la olla de un salto): el camino llega hasta la orilla y no se mete en el agua (en alturas del hito)
   const PIE_AGUA = { 'Ñacunday': 0.22, 'Tacuaras': 0.06, 'Yatytay': 0.04, 'Arroyos y Esteros': 0.2, 'Villa Ygatimí': 0.09, 'Itanará': 0.05, 'Laurel': 0.06, 'Zanja Pytá': 0.06, 'Domingo Martínez de Irala': 0.05 };
+  function veredaNavidad(zona, yAgua, t, fija, kLuz) {             // Navidad en la ciudad: guirnaldas entre los faroles de la vereda y un moño rojo en cada poste
+    const noche = 1 - kLuz, y1 = eH * 0.93, cable = 'rgba(30,36,30,0.85)', g = Math.max(1, eH * 0.006);
+    const top = k => [eW * (0.05 + k * 0.19) + g * 0.5, y1 - eH * 0.17];
+    for (let k = 0; k < 6; k++) {
+      const [px, py] = top(k), by = py + eH * 0.035;
+      ex.fillStyle = mezcla('#d02a2a', NOCHE_HITO, noche * 0.3);
+      ex.beginPath(); ex.moveTo(px, by); ex.lineTo(px - g * 3, by - g * 1.8); ex.lineTo(px - g * 3, by + g * 1.8); ex.closePath(); ex.moveTo(px, by); ex.lineTo(px + g * 3, by - g * 1.8); ex.lineTo(px + g * 3, by + g * 1.8); ex.closePath(); ex.fill();
+      ex.fillRect(px - g * 0.5, by, g, g * 3.5);
+      if (k < 5) { const a = top(k), b = top(k + 1); guirnalda(() => a, () => b, 0, 0, t + k * 500, noche, cable, k * 3, fija, kLuz, k % 2 === 0); }
+    }
+    ex.globalAlpha = 1;
+  }
   function farolesNavidad(zona, yAgua, t, fija, kLuz) {            // Navidad en el campo: faroles plantados a los dos lados del camino, con moño rojo y guirnaldas entre poste y poste
     const c = eCaminos.get(ciudadPaisaje()); if (!c) return;
     const noche = 1 - kLuz, cable = 'rgba(30,36,30,0.85)', poste = mezcla('#2a2e30', NOCHE_HITO, noche * 0.3), vs = eW < 700 ? [0.3, 0.75] : [0.22, 0.48, 0.82];
