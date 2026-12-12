@@ -413,6 +413,17 @@ html.navidad { --nd-trama: #4ade80; --nd-anillo: #f87171; --nd-petalo: #86efac; 
 .escena.en-previa { outline: 2px dashed var(--acento); outline-offset: -2px; }
 
 /* ============ 9. CUERPO: pronóstico, avisos, tarjetas y 7 días ============ */
+/* Consejos para hoy: tarjeta arriba del pronóstico, una frase por consejo con el ícono del tema en su color */
+.consejos { background: var(--tarjeta-fondo); border: 1px solid var(--borde); border-radius: var(--r-xl); padding: var(--e-3) var(--e-4); box-shadow: var(--tarjeta-sombra); min-width: 0; }
+.consejos h4 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; color: var(--texto); margin-bottom: var(--e-2); }
+.consejos h4 .ic { width: 20px; height: 20px; color: var(--acento); }
+.consejos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.consejos li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.92rem; line-height: 1.45; }
+.consejos li .ic { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--c, var(--c-dato)); }
+.consejos li + li { padding-top: var(--e-2); border-top: 1px solid var(--borde); }
+.consejos [data-c=calor] { --c: var(--c-calor); } .consejos [data-c=frio] { --c: var(--c-frio); } .consejos [data-c=tormenta] { --c: var(--c-tormenta); }
+.consejos [data-c=viento] { --c: var(--c-viento); } .consejos [data-c=humedad] { --c: var(--c-hum); } .consejos [data-c=paraguas], .consejos [data-c=lluvia] { --c: var(--c-llu); }
+.consejos [data-c=despejado] { --c: var(--c-uv); }
 .alertas { display: flex; flex-direction: column; gap: var(--e-2); }
 .alerta { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r); background: var(--vidrio); border: 1px solid var(--borde); font-size: 0.86rem; font-weight: 500; }
 .alerta .ic { width: 18px; height: 18px; color: var(--c-dato); }

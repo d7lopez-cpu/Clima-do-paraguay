@@ -292,9 +292,7 @@
     const calorExtremo = esNumero(a.apparent_temperature) && a.apparent_temperature >= UMBRAL_CALOR_EXTREMO;
     const frioIntenso = esNumero(a.temperature_2m) && a.temperature_2m <= UMBRAL_FRIO_INTENSO;
     if (calorExtremo) r.push({ ic: 'calor', fuerte: 1, t: 'Calor extremo: hidrátate y evita el sol en las horas centrales del día' });
-    else if (esNumero(a.apparent_temperature) && a.apparent_temperature >= 35) r.push({ ic: 'calor', t: 'Sensación térmica muy alta: hidrátate y evita el sol del mediodía' });
     if (frioIntenso) r.push({ ic: 'frio', fuerte: 1, t: 'Frío intenso: abrígate bien' });
-    else if (esNumero(a.apparent_temperature) && a.apparent_temperature <= 5) r.push({ ic: 'frio', t: 'Sensación de frío intenso: abrígate bien' });
     const px = d.proxh;
     if (px && Date.now() - px.t < 20 * 60000) {                    // solo si el dato es reciente (20 min)
       if (px.k === 0) r.push({ ic: 'lluvia', t: `Está lloviendo ahora (unos ${conComa(px.mm)} mm en la próxima hora)` });
@@ -319,6 +317,61 @@
     const prox = d.hourly.precipitation_probability.slice(i, i + 4).filter(esNumero);
     if (prox.length && Math.max(...prox) >= 70) r.push({ ic: 'lluvia', t: 'Alta probabilidad de lluvia en las próximas horas' });
     return r;
+  }
+
+  // ---- Consejos para hoy (pedido en la encuesta de la prueba cerrada: «avisos como "hace bastante calor, beba agua"») ----
+  // Frases cortas y cercanas, en voseo, con lo que conviene hacer según el clima de ahora y de las próximas horas.
+  // Solo usa datos que ya trajo el pronóstico (no pide nada a internet). Se muestran como mucho 3, de la más a la menos
+  // importante. No repite lo que ya dicen los avisos fuertes de arriba (calor extremo, frío intenso, UV, viento fuerte).
+  const MAX_CONSEJOS = 3;
+  function consejos(a, d) {
+    if (!a || !d || !d.hourly || !d.daily || !esNumero(a.temperature_2m)) return [];
+    const r = [], pon = (p, ic, t) => r.push({ p, ic, t });
+    const T = a.temperature_2m, S = esNumero(a.apparent_temperature) ? a.apparent_temperature : T, H = a.relative_humidity_2m;
+    const V = esNumero(a.wind_speed_10m) ? a.wind_speed_10m : 0, cod = Number(a.weather_code) || 0, noche = a.is_day === 0;
+    const i = horaInicio(d), prox = (k, n) => (d.hourly[k] || []).slice(i + 1, i + 1 + n);
+    const max = d.daily.temperature_2m_max[0], min = d.daily.temperature_2m_min[0], minManana = d.daily.temperature_2m_min[1];
+    const hora = typeof a.time === 'string' ? +a.time.slice(11, 13) : +horaAsuncion().slice(11, 13);
+    const tormentaYa = cod >= 95, lloviendo = (cod >= 51 && cod <= 67) || (cod >= 80 && cod <= 82);
+    const tormentaLuego = !tormentaYa && prox('weather_code', 6).some(c => c >= 95);
+    const probLuego = Math.max(0, ...prox('precipitation_probability', 6).filter(esNumero));
+    // Tormenta: lo que de verdad cuida (rayos y aparatos)
+    if (tormentaYa) pon(10, 'tormenta', 'Hay tormenta: quedate bajo techo, lejos de árboles y postes, y desenchufá la tele y los aparatos.');
+    else if (tormentaLuego) pon(9, 'tormenta', 'Se viene tormenta en las próximas horas: guardá lo que está en el patio o en el tendedero y cargá el celular.');
+    // Calor
+    if (S >= 38) pon(8, 'calor', 'Con este calor buscá la sombra, usá ropa liviana y nunca dejes a nadie (ni a tu mascota) dentro del auto.');
+    else if (S >= 32) pon(7, 'calor', 'Hace bastante calor: tomá agua seguido para mantenerte hidratado, y el tereré bien frío también ayuda.');
+    else if (!noche && hora < 12 && esNumero(max) && max >= 33) pon(6, 'calor', `Hoy va a llegar a ${grados(max)}: llevá tu botella de agua y ropa liviana de color claro.`);
+    // Humedad pesada o aire muy seco
+    if (esNumero(H) && H >= 80 && T >= 27) pon(5, 'humedad', 'Mucha humedad: el calor se siente más pesado. Bajá el ritmo y descansá a la sombra.');
+    else if (esNumero(H) && H <= 30 && T >= 25) pon(5, 'humedad', 'Aire muy seco: tomá más agua, y no quemes basura ni pasto, que el fuego se escapa fácil.');
+    // Viento norte caliente (típico antes de los cambios de tiempo)
+    if (V >= 20 && V < 40 && T >= 28 && esNumero(a.wind_direction_10m) && (a.wind_direction_10m >= 315 || a.wind_direction_10m <= 45))
+      pon(4, 'viento', 'Sopla viento norte caliente: cuidá los ojos del polvo. Suele anunciar un cambio de tiempo.');
+    else if (V >= 25 && V < 40) pon(3, 'viento', 'Hay bastante viento: asegurá lo que está suelto en el patio y la ropa del tendedero.');
+    // Frío y fresco
+    if (T > 5 && T <= 10) pon(8, 'frio', 'Hace frío: abrigate bien. Si prendés el brasero, que sea con la ventana abierta.');
+    else if (T > 10 && S <= 15) pon(6, 'frio', 'Está fresco: salí con un abrigo.');
+    else if (!noche && esNumero(minManana) && T - minManana >= 10 && minManana <= 16) pon(5, 'frio', `Esta noche baja a ${grados(minManana)}: si volvés tarde, llevá un abrigo.`);
+    // Lluvia y niebla (cómo moverse)
+    if (lloviendo) pon(8, 'lluvia', 'Está lloviendo: manejá despacio y con luces, y no cruces raudales ni calles inundadas.');
+    else if (!tormentaLuego && probLuego >= 50) pon(6, 'paraguas', `Puede llover más tarde (${probLuego} %): llevá paraguas.`);
+    if (cod === 45 || cod === 48) pon(7, 'niebla', 'Hay niebla: manejá despacio, con luces bajas y más distancia.');
+    // Si no hay nada que cuidar: un empujoncito para aprovechar
+    if (!r.length) {
+      if (noche) pon(1, 'noche-clara', T >= 22 ? 'Noche agradable: ideal para un tereré en la vereda.' : 'Noche tranquila: ideal para un mate.');
+      else if (cod <= 2) pon(1, 'despejado', 'Lindo día para salir: aprovechá, y no te olvides del protector solar si vas a estar al sol.');
+      else pon(1, 'nublado', 'Día tranquilo, sin sobresaltos en el clima.');
+    }
+    return r.sort((x, y) => y.p - x.p).slice(0, MAX_CONSEJOS);
+  }
+  function htmlConsejos(a, d) {
+    const lista = consejos(a, d);
+    if (!lista.length) return '';
+    return `<div class="consejos" id="consejos">
+      <h4>${icono('bombilla')}<span>Consejos para hoy</span></h4>
+      <ul>${lista.map(x => `<li data-c="${x.ic}">${icono(x.ic)}<span>${x.t}</span></li>`).join('')}</ul>
+    </div>`;
   }
 
   function pintarPrevio(c) {
@@ -365,7 +418,7 @@
   function pintarDetalle() {
     const { c, d } = detalleActual;
     // Orden: pronóstico por horas (lo más consultado) → avisos y tarjetas → próximos 7 días
-    pintarPartes(htmlCabecera(c, d.current, d), `
+    pintarPartes(htmlCabecera(c, d.current, d), htmlConsejos(d.current, d) + `
       <div class="pronostico-caja">
       <div class="caja-titulo"><h4>${icono('reloj')}<span>Pronóstico</span></h4>
       <div class="pestanas" role="tablist" aria-label="Vista del pronóstico">
